@@ -174,8 +174,18 @@ void cmd_Swap() {
     CConVars::setValue("team_1_score", score2);
     CConVars::setValue("team_2_score", score1);
 
+    // Swap the name cvars themselves so hltv_reload keeps the swapped names.
+    // Build 4554 has no Cvar_Set; swap the engine-owned string pointers instead.
+    cvar_s *nameCvar1 = ENGINE.pfnGetCvarPointer("hltv_team_1_name");
+    cvar_s *nameCvar2 = ENGINE.pfnGetCvarPointer("hltv_team_2_name");
+    if ((nameCvar1 != nullptr) && (nameCvar2 != nullptr)) {
+        swap(nameCvar1->string, nameCvar2->string);
+        swap(nameCvar1->value, nameCvar2->value);
+    }
+
     swap(g_HUD_Vars.iClanScores[0], g_HUD_Vars.iClanScores[1]);
-    swap(g_HUD_Vars.szClanNames[0], g_HUD_Vars.szClanNames[1]);
+    g_HUD_Vars.szClanNames[0] = CConVars::getConVarString("team_1_name");
+    g_HUD_Vars.szClanNames[1] = CConVars::getConVarString("team_2_name");
     swap(g_HUD_Vars.team1_flag, g_HUD_Vars.team2_flag);
 
     CONPRINTF("Teams swapped.\r\n");
