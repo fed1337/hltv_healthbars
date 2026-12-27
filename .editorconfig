@@ -13,9 +13,9 @@ trim_trailing_whitespace = true
 [{*.yaml,*.yml}]
 indent_size = 2
 
-[{*.res,*.txt,*.cfg}]
-indent_style = tab
-end_of_line = crlf
-
 [*.md]
 trim_trailing_whitespace = false
+
+[cstrike/**.{res,txt,cfg}]
+indent_style = tab
+end_of_line = crlf

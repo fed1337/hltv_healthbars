@@ -1,5 +1,16 @@
-.* text eol=lf
-*.res text eol=crlf
-*.txt text eol=crlf
-*.cfg text eol=crlf
+* text=auto eol=lf
 
+*.png binary
+*.webp binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.dll binary
+*.exe binary
+*.lib binary
+*.pdb binary
+*.ico binary
+
+cstrike/**/*.res text eol=crlf
+cstrike/**/*.txt text eol=crlf
+cstrike/**/*.cfg text eol=crlf

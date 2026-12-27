@@ -59,7 +59,17 @@ Unfortunatelly, newer versions of the game are not supported (yet).
 ## Building from source
 
 1. Clone this repo with `git clone --recursive https://github.com/ValveSoftware/hltv_healthbars.git`
-2. Load cmake project and compile
+2. Use a Win32/x86 toolchain. CMake and Ninja must be on `PATH`.
+3. Configure, then build, check, or fix:
+
+```text
+cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build --target build
+cmake --build build --target check
+cmake --build build --target fix
+```
+
+On Windows, configure from an x86 Native Tools / Visual Studio developer prompt so Ninja picks the 32-bit compiler.
 
 ## Contributing
 
