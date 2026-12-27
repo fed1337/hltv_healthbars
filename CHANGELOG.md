@@ -1,3 +1,13 @@
+## v1.2.2 (2026-12-27)
+
+### Fix
+
+- keep swapped team names after hltv_reload
+
+### Refactor
+
+- replace stdafx with pch header
+
 ## v1.2.1 (2026-05-13)
 
 ### Fix
