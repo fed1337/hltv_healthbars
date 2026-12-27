@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "pch.h"
 
 int currentTick;
 int previousTick;

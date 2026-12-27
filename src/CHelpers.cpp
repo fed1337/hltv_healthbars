@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "pch.h"
 
 auto CHelpers::bHasKitOrBomb(cl_entity_s *ent) -> bool { return (ent->curstate.body == 1); }
 

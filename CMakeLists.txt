@@ -13,6 +13,10 @@ file(GLOB_RECURSE SRC_FILES
 
 add_library(hltv_healthbars SHARED ${SRC_FILES})
 
+target_precompile_headers(hltv_healthbars PRIVATE
+        src/pch.h
+)
+
 target_compile_definitions(hltv_healthbars PRIVATE
         WIN32_LEAN_AND_MEAN
         NOMINMAX

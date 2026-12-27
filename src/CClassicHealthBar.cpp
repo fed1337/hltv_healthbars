@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "pch.h"
 
 const BarColors COLOR_T = {168, 24, 4, 192};
 const BarColors COLOR_CT = {4, 24, 168, 192};

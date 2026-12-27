@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "pch.h"
 
 struct pos_s {
     int x;

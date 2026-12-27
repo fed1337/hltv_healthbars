@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "pch.h"
 
 struct sprite_data_s {
     char szSpriteName[64];

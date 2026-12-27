@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "pch.h"
 
 void CCommands::addCommand(char *szCommand, char *szDescription, void *pfnCommand) {
     auto *szPrefixedCommand = new char[64];

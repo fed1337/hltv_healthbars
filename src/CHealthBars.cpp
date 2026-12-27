@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "pch.h"
 
 void CHealthBars::Draw() {
     if ((g_Positions.iArrPosCT == nullptr) || (g_Positions.iArrPosT == nullptr)) {

@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "pch.h"
 
 // Adds a tag to the linked list
 void AddTag(char *szTag);

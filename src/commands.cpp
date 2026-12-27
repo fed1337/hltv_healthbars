@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "pch.h"
 
 auto commands = new CCommands();
 auto cvars = new CConVars();

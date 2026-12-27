@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "pch.h"
 
 // the complete struct is probably in the SDK somewhere, bleh
 struct UserMessageList_s {

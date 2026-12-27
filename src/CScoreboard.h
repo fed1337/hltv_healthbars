@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "pch.h"
 
 #define SCOREBOARD_MAX_INDEX 32
 

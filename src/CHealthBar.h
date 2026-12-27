@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "pch.h"
 
 // Move shared UI structs to the base class
 struct BarColors {

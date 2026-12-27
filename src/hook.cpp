@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "pch.h"
 
 using pfn_glDeleteTextures = void(WINAPI *)(GLsizei n, const GLuint *textures);
 pfn_glDeleteTextures original = nullptr;

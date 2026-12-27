@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "pch.h"
 
 extern DWORD g_dwHLTV;
 extern DWORD g_dwCommandList;

@@ -1,5 +1,9 @@
 # HLTV Health bars
 
+[![CI](https://github.com/fed1337/hltv_healthbars/actions/workflows/ci.yml/badge.svg)](https://github.com/fed1337/hltv_healthbars/actions/workflows/ci.yml)
+[![Build & Release](https://github.com/fed1337/hltv_healthbars/actions/workflows/build.yml/badge.svg)](https://github.com/fed1337/hltv_healthbars/actions/workflows/build.yml)
+
+
 A tool for watching HLTV demos and live HLTV servers.
 Mostly used by Counter-Strike 1.6 streamers in the 2010s.
 

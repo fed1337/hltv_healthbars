@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "pch.h"
 
 auto LoadTexture(char *file, int *width, int *height) -> unsigned int { return load_png_texture(file, width, height); }
 

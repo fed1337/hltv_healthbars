@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "pch.h"
 
 int g_iSpriteCount = 0;
 

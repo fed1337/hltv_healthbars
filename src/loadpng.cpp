@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "pch.h"
 
 auto load_png_texture(const char *filename, int *width, int *height) -> unsigned int {
     std::vector<unsigned char> image;

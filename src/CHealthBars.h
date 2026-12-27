@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "pch.h"
 
 struct playerInfo_s {
     char *szWeapon;

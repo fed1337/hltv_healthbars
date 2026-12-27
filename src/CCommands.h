@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "pch.h"
 
 // just keeps track of added commands for printing a listing in console
 // EDITED to work with XOR'd strings

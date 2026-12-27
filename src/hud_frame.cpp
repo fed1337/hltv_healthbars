@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "pch.h"
 
 void hook_hud_frame(const double time) {
     Tick(); // update the round timer
