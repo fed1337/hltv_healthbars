@@ -1,3 +1,13 @@
+## v1.3.0 (2026-12-27)
+
+### Feat
+
+- add configurable overlay font weights
+
+### Refactor
+
+- remove overlay's current T/CT score from top bar (only the in-game one displayed)
+
 ## v1.2.3 (2026-12-27)
 
 ### Fix
