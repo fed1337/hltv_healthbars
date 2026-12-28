@@ -89,9 +89,10 @@ void InitializeHack() {
     }
 
     CONPRINTF(
-            "\r\n================================================\r\nHLTV Health Bars Overlay v1.2.1\r\n"
+            "\r\n================================================\r\nHLTV Health Bars Overlay v%s\r\n"
             "https://github.com/fed1337/hltv_healthbars\r\nFor help, type hltv_help\r\n"
-            "================================================\r\n\r\n");
+            "================================================\r\n\r\n",
+            HLTV_HEALTHBARS_VERSION);
 
     Hook(); // client functions
     HookUserMessages();

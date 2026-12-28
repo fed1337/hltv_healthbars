@@ -15,6 +15,30 @@ file(GLOB_RECURSE SRC_FILES
         ${CMAKE_SOURCE_DIR}/external/lodepng/*.cpp
 )
 
+file(READ ${CMAKE_SOURCE_DIR}/src/version.h HLTV_HEALTHBARS_VERSION_HEADER)
+if(NOT HLTV_HEALTHBARS_VERSION_HEADER MATCHES "#define HLTV_HEALTHBARS_VERSION \"([0-9]+)\\.([0-9]+)\\.([0-9]+)\"")
+    message(FATAL_ERROR "src/version.h must define HLTV_HEALTHBARS_VERSION as \"major.minor.patch\"")
+endif()
+set(HLTV_HEALTHBARS_VERSION "${CMAKE_MATCH_1}.${CMAKE_MATCH_2}.${CMAKE_MATCH_3}")
+set(HLTV_HEALTHBARS_VERSION_MAJOR ${CMAKE_MATCH_1})
+set(HLTV_HEALTHBARS_VERSION_MINOR ${CMAKE_MATCH_2})
+set(HLTV_HEALTHBARS_VERSION_PATCH ${CMAKE_MATCH_3})
+
+file(READ ${CMAKE_SOURCE_DIR}/.cz.yaml HLTV_HEALTHBARS_CZ_YAML)
+if(NOT HLTV_HEALTHBARS_CZ_YAML MATCHES "version: ${HLTV_HEALTHBARS_VERSION}")
+    message(FATAL_ERROR "src/version.h (${HLTV_HEALTHBARS_VERSION}) does not match .cz.yaml")
+endif()
+
+if(WIN32)
+    enable_language(RC)
+    configure_file(
+            ${CMAKE_SOURCE_DIR}/src/version.rc.in
+            ${CMAKE_CURRENT_BINARY_DIR}/version.rc
+            @ONLY
+    )
+    list(APPEND SRC_FILES ${CMAKE_CURRENT_BINARY_DIR}/version.rc)
+endif()
+
 add_library(hltv_healthbars SHARED ${SRC_FILES})
 
 target_precompile_headers(hltv_healthbars PRIVATE

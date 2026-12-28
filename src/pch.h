@@ -68,5 +68,6 @@
 #include "hud_redraw.h"
 #include "CEngineFont.h"
 #include "CFont.h"
+#include "version.h"
 
 #pragma warning(disable : 4244 4996)

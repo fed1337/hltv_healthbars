@@ -10,14 +10,44 @@ permissions:
   pull-requests: read
 
 jobs:
-  build:
+  bump:
     if: "!startsWith(github.event.head_commit.message, 'bump:')"
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.cz.outputs.version }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Create bump and changelog
+        id: cz
+        uses: commitizen-tools/commitizen-action@master
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          changelog_increment_filename: body.md
+          check_consistency: true
+
+      - name: Upload release notes
+        if: steps.cz.outputs.version != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-notes
+          path: body.md
+
+  build:
+    needs: bump
+    if: needs.bump.outputs.version != ''
     runs-on: windows-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout tagged release
         uses: actions/checkout@v7
         with:
+          ref: v${{ needs.bump.outputs.version }}
           submodules: recursive
 
       - name: Setup MSVC (x86)
@@ -38,19 +68,15 @@ jobs:
           path: build/Release/*.dll
 
   release:
-    needs: build
-    if: "!startsWith(github.event.head_commit.message, 'bump:')"
+    needs: [bump, build]
+    if: needs.bump.outputs.version != ''
     runs-on: ubuntu-latest
 
-    outputs:
-      version: ${{ steps.cz.outputs.version }}
-
     steps:
-      - name: Checkout
+      - name: Checkout tagged release
         uses: actions/checkout@v7
         with:
-          fetch-depth: 0
-          token: ${{ secrets.GITHUB_TOKEN }}
+          ref: v${{ needs.bump.outputs.version }}
 
       - name: Download build artifact
         uses: actions/download-artifact@v8
@@ -58,16 +84,15 @@ jobs:
           name: hltv_healthbars
           path: artifacts
 
-      - name: Create bump and changelog
-        id: cz
-        uses: commitizen-tools/commitizen-action@master
+      - name: Download release notes
+        uses: actions/download-artifact@v8
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          changelog_increment_filename: body.md
+          name: release-notes
+          path: .
 
       - name: Prepare release bundle
         run: |
-          VERSION=v${{ env.REVISION }}
+          VERSION=v${{ needs.bump.outputs.version }}
 
           mkdir -p dist/cstrike/resource/UI
           mkdir -p dist/hltv_healthbars/flags
@@ -91,8 +116,8 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           body_path: body.md
-          tag_name: v${{ env.REVISION }}
+          tag_name: v${{ needs.bump.outputs.version }}
           files: |
-            hltv_healthbars-v${{ env.REVISION }}.zip
+            hltv_healthbars-v${{ needs.bump.outputs.version }}.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
