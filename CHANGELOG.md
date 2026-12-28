@@ -1,3 +1,9 @@
+## v1.2.3 (2026-12-27)
+
+### Fix
+
+- keep overlay above sniper scope
+
 ## v1.2.2 (2026-12-27)
 
 ### Fix
