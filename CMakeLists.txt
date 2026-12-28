@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.20)
 project(hltv_healthbars LANGUAGES C CXX)
 
-if(NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
+if(WIN32 AND NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
     message(FATAL_ERROR "hltv_healthbars is a Win32/x86 DLL. Configure from an x86 toolchain, for example a Visual Studio x86 Native Tools prompt.")
 endif()
 
