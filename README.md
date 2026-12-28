@@ -1,7 +1,7 @@
 # HLTV Health bars
 
 [![CI](https://github.com/fed1337/hltv_healthbars/actions/workflows/ci.yml/badge.svg)](https://github.com/fed1337/hltv_healthbars/actions/workflows/ci.yml)
-[![Build & Release](https://github.com/fed1337/hltv_healthbars/actions/workflows/build.yml/badge.svg)](https://github.com/fed1337/hltv_healthbars/actions/workflows/build.yml)
+[![Build & Release](https://github.com/fed1337/hltv_healthbars/actions/workflows/release.yml/badge.svg)](https://github.com/fed1337/hltv_healthbars/actions/workflows/release.yml)
 
 
 A tool for watching HLTV demos and live HLTV servers.
