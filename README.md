@@ -64,8 +64,9 @@ Unfortunatelly, newer versions of the game are not supported (yet).
 
 ```text
 cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build build --target build
-cmake --build build --target check
+cmake --build build --target hltv_healthbars
+cmake --build build --target format
+cmake --build build --target tidy
 cmake --build build --target fix
 ```
 

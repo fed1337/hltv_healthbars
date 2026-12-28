@@ -53,10 +53,6 @@ target_link_libraries(hltv_healthbars
         winmm
 )
 
-add_custom_target(build
-        DEPENDS hltv_healthbars
-)
-
 add_custom_target(format
         COMMAND ${CMAKE_COMMAND}
         -DSRC_DIR=${CMAKE_SOURCE_DIR}/src
@@ -74,10 +70,6 @@ add_custom_target(tidy
         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
         COMMENT "Running clang-tidy"
         VERBATIM
-)
-
-add_custom_target(check
-        DEPENDS format tidy
 )
 
 add_custom_target(fix
