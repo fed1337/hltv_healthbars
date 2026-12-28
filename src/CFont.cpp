@@ -26,6 +26,117 @@ void CFont::SetFont(char *szFont) { strncpy(name, szFont, 63); }
 void CFont::SetSize(int iSize) { this->size = iSize; }
 void CFont::SetWeight(int i_weight) { this->weight = i_weight; }
 
+namespace {
+
+    const int kAtlasSize = 512;
+    const int kFirstChar = 32;
+    const int kCharCount = 96;
+
+    MAT2 IdentityTransform() {
+        MAT2 transform = {};
+        transform.eM11.value = 1;
+        transform.eM22.value = 1;
+        return transform;
+    }
+
+    void CopyGray8Glyph(const unsigned char *src, int glyphW, int glyphH, unsigned char *atlas, int atlasX,
+                        int atlasY) {
+        const int stride = (glyphW + 3) & ~3;
+        for (int row = 0; row < glyphH; row++) {
+            for (int col = 0; col < glyphW; col++) {
+                const unsigned char coverage = src[(row * stride) + col];
+                atlas[((atlasY + row) * kAtlasSize) + atlasX + col] = static_cast<unsigned char>((coverage * 255) / 64);
+            }
+        }
+    }
+
+    void CopyMonoGlyph(const unsigned char *src, int glyphW, int glyphH, unsigned char *atlas, int atlasX, int atlasY) {
+        const int stride = ((glyphW + 31) / 32) * 4;
+        for (int row = 0; row < glyphH; row++) {
+            for (int col = 0; col < glyphW; col++) {
+                const unsigned char bits = src[(row * stride) + (col / 8)];
+                const bool on = (bits & (0x80 >> (col % 8))) != 0;
+                atlas[((atlasY + row) * kAtlasSize) + atlasX + col] = on ? 255 : 0;
+            }
+        }
+    }
+
+    bool LoadGlyphBitmap(HDC hDC, UINT ch, const MAT2 &transform, UINT *format, GLYPHMETRICS *metrics,
+                         DWORD *glyphSize) {
+        *format = GGO_GRAY8_BITMAP;
+        *glyphSize = GetGlyphOutlineA(hDC, ch, *format, metrics, 0, nullptr, &transform);
+        if (*glyphSize != GDI_ERROR) {
+            return true;
+        }
+
+        *format = GGO_BITMAP;
+        *glyphSize = GetGlyphOutlineA(hDC, ch, *format, metrics, 0, nullptr, &transform);
+        if (*glyphSize != GDI_ERROR) {
+            return true;
+        }
+
+        INT charWidth = 0;
+        if (GetCharWidth32A(hDC, ch, ch, &charWidth) != 0) {
+            metrics->gmCellIncX = static_cast<SHORT>(charWidth);
+        }
+        return false;
+    }
+
+    void BakeGlyphAtlas(HDC hDC, unsigned char *atlas, stbtt_bakedchar *bakedChars) {
+        const MAT2 transform = IdentityTransform();
+        int atlasX = 1;
+        int atlasY = 1;
+        int rowHeight = 0;
+
+        for (int i = 0; i < kCharCount; i++) {
+            const UINT ch = static_cast<UINT>(i + kFirstChar);
+            GLYPHMETRICS metrics = {};
+            UINT format = GGO_GRAY8_BITMAP;
+            DWORD glyphSize = 0;
+            const bool hasOutline = LoadGlyphBitmap(hDC, ch, transform, &format, &metrics, &glyphSize);
+
+            int glyphW = static_cast<int>(metrics.gmBlackBoxX);
+            int glyphH = static_cast<int>(metrics.gmBlackBoxY);
+            const int packedW = glyphW;
+            const int packedH = glyphH;
+            if (hasOutline && (glyphW > 0) && (glyphH > 0) && (glyphSize > 0)) {
+                if (atlasX + glyphW + 1 >= kAtlasSize) {
+                    atlasX = 1;
+                    atlasY += rowHeight + 1;
+                    rowHeight = 0;
+                }
+                if (atlasY + glyphH + 1 >= kAtlasSize) {
+                    break;
+                }
+
+                std::vector<unsigned char> glyphBuf(glyphSize);
+                if (GetGlyphOutlineA(hDC, ch, format, &metrics, glyphSize, glyphBuf.data(), &transform) != GDI_ERROR) {
+                    glyphW = std::min(packedW, static_cast<int>(metrics.gmBlackBoxX));
+                    glyphH = std::min(packedH, static_cast<int>(metrics.gmBlackBoxY));
+                    if (format == GGO_GRAY8_BITMAP) {
+                        CopyGray8Glyph(glyphBuf.data(), glyphW, glyphH, atlas, atlasX, atlasY);
+                    } else {
+                        CopyMonoGlyph(glyphBuf.data(), glyphW, glyphH, atlas, atlasX, atlasY);
+                    }
+
+                    bakedChars[i].x0 = static_cast<unsigned short>(atlasX);
+                    bakedChars[i].y0 = static_cast<unsigned short>(atlasY);
+                    bakedChars[i].x1 = static_cast<unsigned short>(atlasX + glyphW);
+                    bakedChars[i].y1 = static_cast<unsigned short>(atlasY + glyphH);
+
+                    atlasX += glyphW + 1;
+                    rowHeight = std::max(rowHeight, glyphH);
+                }
+            }
+
+            bakedChars[i].xoff = static_cast<float>(metrics.gmptGlyphOrigin.x);
+            bakedChars[i].yoff = static_cast<float>(-metrics.gmptGlyphOrigin.y);
+            bakedChars[i].xadvance = static_cast<float>(metrics.gmCellIncX);
+        }
+    }
+
+} // namespace
+
 void CFont::InitText() {
     HDC hDC = CreateCompatibleDC(nullptr);
     if (hDC == nullptr) {
@@ -40,21 +151,16 @@ void CFont::InitText() {
         return;
     }
 
-    SelectObject(hDC, hFont);
-    DWORD fontSize = GetFontData(hDC, 0, 0, nullptr, 0);
-    if (fontSize == GDI_ERROR) {
-        DeleteObject(hFont);
-        DeleteDC(hDC);
-        return;
-    }
+    HGDIOBJ oldFont = SelectObject(hDC, hFont);
 
-    std::vector<unsigned char> fontBuffer(fontSize);
-    GetFontData(hDC, 0, 0, fontBuffer.data(), fontSize);
+    unsigned char t_bitmap[kAtlasSize * kAtlasSize];
+    ZeroMemory(t_bitmap, sizeof(t_bitmap));
+    ZeroMemory(cdata, sizeof(cdata));
+    BakeGlyphAtlas(hDC, t_bitmap, cdata);
+
+    SelectObject(hDC, oldFont);
     DeleteObject(hFont);
     DeleteDC(hDC);
-
-    unsigned char t_bitmap[512 * 512];
-    stbtt_BakeFontBitmap(fontBuffer.data(), 0, (float) size, t_bitmap, 512, 512, 32, 96, cdata);
 
     if (textureID != 0) {
         glDeleteTextures(1, &textureID);
@@ -62,13 +168,13 @@ void CFont::InitText() {
     glGenTextures(1, &textureID);
     glBindTexture(GL_TEXTURE_2D, textureID);
 
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_ALPHA, 512, 512, 0, GL_ALPHA, GL_UNSIGNED_BYTE, t_bitmap);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_ALPHA, kAtlasSize, kAtlasSize, 0, GL_ALPHA, GL_UNSIGNED_BYTE, t_bitmap);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
     cheight = (float) size;
     for (int i = 0; i < 256; i++) {
-        cwidth[i] = (i >= 32 && i < 128) ? cdata[i - 32].xadvance : 0.0F;
+        cwidth[i] = (i >= kFirstChar && i < kFirstChar + kCharCount) ? cdata[i - kFirstChar].xadvance : 0.0F;
     }
 }
 

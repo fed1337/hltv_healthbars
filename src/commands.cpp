@@ -63,18 +63,23 @@ void cmd_HUD_Reload() {
 
     g_fontGeneral.SetFont(CConVars::getConVarString("general_font"));
     g_fontGeneral.SetSize(static_cast<int>(CConVars::getConVarFloat("general_font_size")));
+    g_fontGeneral.SetWeight(static_cast<int>(CConVars::getConVarFloat("general_font_weight")));
 
     g_fontHealthBar.SetFont(CConVars::getConVarString("healthbar_font"));
     g_fontHealthBar.SetSize(static_cast<int>(CConVars::getConVarFloat("healthbar_font_size")));
+    g_fontHealthBar.SetWeight(static_cast<int>(CConVars::getConVarFloat("healthbar_font_weight")));
 
     g_fontRoundTimer.SetFont(CConVars::getConVarString("roundtimer_font"));
     g_fontRoundTimer.SetSize(static_cast<int>(CConVars::getConVarFloat("roundtimer_font_size")));
+    g_fontRoundTimer.SetWeight(static_cast<int>(CConVars::getConVarFloat("roundtimer_font_weight")));
 
     g_fontTeamScore.SetFont(CConVars::getConVarString("teamscore_font"));
     g_fontTeamScore.SetSize(static_cast<int>(CConVars::getConVarFloat("teamscore_font_size")));
+    g_fontTeamScore.SetWeight(static_cast<int>(CConVars::getConVarFloat("teamscore_font_weight")));
 
     g_fontTeamNames.SetFont(CConVars::getConVarString("teamname_font"));
     g_fontTeamNames.SetSize(static_cast<int>(CConVars::getConVarFloat("teamname_font_size")));
+    g_fontTeamNames.SetWeight(static_cast<int>(CConVars::getConVarFloat("teamname_font_weight")));
 
     ReinitializeFonts();
     InitializeSprites();
@@ -244,6 +249,12 @@ void RegisterCommands() {
     cvars->addConVar("roundtimer_font_size", "22", "Point size of the round timer font");
     cvars->addConVar("teamscore_font_size", "26", "Point size of the cumulative team score font");
     cvars->addConVar("teamname_font_size", "38", "Point size of the team name font");
+
+    cvars->addConVar("general_font_weight", "700", "Font weight, 400=regular, 700=bold");
+    cvars->addConVar("healthbar_font_weight", "700", "Font weight, 400=regular, 700=bold");
+    cvars->addConVar("roundtimer_font_weight", "700", "Font weight, 400=regular, 700=bold");
+    cvars->addConVar("teamscore_font_weight", "700", "Font weight, 400=regular, 700=bold");
+    cvars->addConVar("teamname_font_weight", "700", "Font weight, 400=regular, 700=bold");
 
     commands->addCommand("debug_cmd", "Unhook overlay user messages (debug)", Debug);
     cvars->addConVar("debug_cvar", "debug", "Unused debug cvar");
