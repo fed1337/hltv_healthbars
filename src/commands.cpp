@@ -37,18 +37,11 @@ void cmd_HUD_Reload() {
     g_Positions.roundTimer_pos.x = static_cast<int>(CConVars::getConVarFloat("roundtimer_xpos"));
     g_Positions.roundTimer_pos.y = static_cast<int>(CConVars::getConVarFloat("roundtimer_ypos"));
 
-    g_Positions.team_1_clanScore_pos.x = static_cast<int>(CConVars::getConVarFloat("team_1_clanscore_xpos"));
-    g_Positions.team_1_clanScore_pos.y = static_cast<int>(CConVars::getConVarFloat("team_1_clanscore_ypos"));
-
-    g_Positions.team_2_clanScore_pos.x = static_cast<int>(CConVars::getConVarFloat("team_2_clanscore_xpos"));
-    g_Positions.team_2_clanScore_pos.y = static_cast<int>(CConVars::getConVarFloat("team_2_clanscore_ypos"));
-
     g_Positions.team_1_teamScore_pos.x = static_cast<int>(CConVars::getConVarFloat("team_1_teamscore_xpos"));
     g_Positions.team_1_teamScore_pos.y = static_cast<int>(CConVars::getConVarFloat("team_1_teamscore_ypos"));
 
     g_Positions.team_2_teamScore_pos.x = static_cast<int>(CConVars::getConVarFloat("team_2_teamscore_xpos"));
     g_Positions.team_2_teamScore_pos.y = static_cast<int>(CConVars::getConVarFloat("team_2_teamscore_ypos"));
-
 
     char buffer[64];
     for (int i = 0; i < 5; i++) {
@@ -80,12 +73,8 @@ void cmd_HUD_Reload() {
     g_fontTeamScore.SetFont(CConVars::getConVarString("teamscore_font"));
     g_fontTeamScore.SetSize(static_cast<int>(CConVars::getConVarFloat("teamscore_font_size")));
 
-    g_fontTeamNames.SetFont(CConVars::getConVarString("teamnames_font"));
-    g_fontTeamNames.SetSize(static_cast<int>(CConVars::getConVarFloat("teamnames_font_size")));
-
-    g_fontClanScore.SetFont(CConVars::getConVarString("clanscore_font"));
-    g_fontClanScore.SetSize(static_cast<int>(CConVars::getConVarFloat("clanscore_font_size")));
-
+    g_fontTeamNames.SetFont(CConVars::getConVarString("teamname_font"));
+    g_fontTeamNames.SetSize(static_cast<int>(CConVars::getConVarFloat("teamname_font_size")));
 
     ReinitializeFonts();
     InitializeSprites();
@@ -240,110 +229,114 @@ void Debug() {
 
 void RegisterCommands() {
     // Fonts
-    cvars->addConVar("healthbar_font_yoffset", "0", "font vertical offset");
-    cvars->addConVar("healthbar_use_engine_font", "1", "use engine font or not");
-    cvars->addConVar("general_font", "Verdana", "font");
-    cvars->addConVar("healthbar_font", "Verdana", "font");
-    cvars->addConVar("roundtimer_font", "Verdana", "font");
-    cvars->addConVar("teamscore_font", "Verdana", "font");
-    cvars->addConVar("teamnames_font", "Verdana", "font");
-    cvars->addConVar("clanscore_font", "Verdana", "font");
+    cvars->addConVar("healthbar_font_yoffset", "0", "Vertical pixel offset for health-bar text");
+    cvars->addConVar("healthbar_use_engine_font", "1",
+                     "Draw health-bar text with the engine font (1) or overlay font (0)");
+    cvars->addConVar("general_font", "Verdana", "Font used for general overlay text such as the scoreboard");
+    cvars->addConVar("healthbar_font", "Verdana", "Font used for health-bar names and HP");
+    cvars->addConVar("roundtimer_font", "Verdana", "Font used for the round and bomb timer");
+    cvars->addConVar("teamscore_font", "Verdana", "Font used for cumulative team scores");
+    cvars->addConVar("teamname_font", "Verdana", "Font used for team names on the top bar");
 
     // Sizes
-    cvars->addConVar("general_font_size", "22", "font size");
-    cvars->addConVar("healthbar_font_size", "18", "font size");
-    cvars->addConVar("roundtimer_font_size", "22", "font size");
-    cvars->addConVar("teamscore_font_size", "26", "font size");
-    cvars->addConVar("teamnames_font_size", "38", "font size");
-    cvars->addConVar("clanscore_font_size", "26", "font size");
+    cvars->addConVar("general_font_size", "22", "Point size of the general overlay font");
+    cvars->addConVar("healthbar_font_size", "18", "Point size of the health-bar font");
+    cvars->addConVar("roundtimer_font_size", "22", "Point size of the round timer font");
+    cvars->addConVar("teamscore_font_size", "26", "Point size of the cumulative team score font");
+    cvars->addConVar("teamname_font_size", "38", "Point size of the team name font");
 
-    commands->addCommand("debug_cmd", "debug", Debug);
-    cvars->addConVar("debug_cvar", "debug", "debug");
+    commands->addCommand("debug_cmd", "Unhook overlay user messages (debug)", Debug);
+    cvars->addConVar("debug_cvar", "debug", "Unused debug cvar");
 
     // Rename connect => dj_connect, let connect display a message
     void *pfnConnect = CCommands::hookCommand("connect", Hook_Connect);
-    commands->addCommand("connect", "Renamed connect command", pfnConnect);
+    commands->addCommand("connect", "Original connect handler; the default connect command is blocked", pfnConnect);
 
-    commands->addCommand("help", "Displays this help", PrintHelp);
-    commands->addCommand("reload", "Reloads HUD settings from ConVars", cmd_HUD_Reload);
+    commands->addCommand("help", "List registered overlay commands and cvars", PrintHelp);
+    commands->addCommand("reload", "Reload overlay positions, fonts, and team names from cvars", cmd_HUD_Reload);
 
-    commands->addCommand("strip_tag", "Strips specified tag from all player names", cmd_StripTag);
-    commands->addCommand("strip_clear_tags", "Clear any added tags", cmd_ClearTags);
-    commands->addCommand("swap", "Swaps teams around", cmd_Swap);
+    commands->addCommand("strip_tag", "Hide a tag in player names, e.g. hltv_strip_tag [TAG]", cmd_StripTag);
+    commands->addCommand("clear_tags", "Remove all stripped name tags", cmd_ClearTags);
+    commands->addCommand("swap", "Swap team names, flags, and cumulative scores", cmd_Swap);
 
-    commands->addCommand("increment", "Increment specified cvar", cmd_Increment);
-    commands->addCommand("decrement", "Decrement specified cvar", cmd_Decrement);
-    commands->addCommand("toggle", "Toggle specified cvar between 0/1", cmd_Toggle);
+    commands->addCommand("increment", "Add 1 to a numeric cvar, e.g. hltv_increment hltv_team_1_score", cmd_Increment);
+    commands->addCommand("decrement", "Subtract 1 from a numeric cvar, e.g. hltv_decrement hltv_team_1_score",
+                         cmd_Decrement);
+    commands->addCommand("toggle", "Toggle a 0/1 cvar, e.g. hltv_toggle hltv_draw_scoreboard", cmd_Toggle);
 
-    commands->addCommand("print_available_fonts", "Print installed fonts", PrintAvailableFonts);
+    commands->addCommand("print_available_fonts", "List installed fonts that can be used in font cvars",
+                         PrintAvailableFonts);
 
-    cvars->addConVar("c4timer", "30", "Set to equal the server's mp_c4timer");
+    cvars->addConVar("c4timer", "30", "Bomb timer length in seconds; match server mp_c4timer");
 
-    cvars->addConVar("enable_roundtimer", "1",
-                     "Enable/disable separate roundtimer (bomb notification is shown anyway)");
-    cvars->addConVar("draw_topbar", "0", "Enable/disable drawing the top bar");
-    cvars->addConVar("draw_healthbars", "0", "Enable/disable drawing health bars");
-    cvars->addConVar("draw_scoreboard", "0", "Enable/disable drawing the scoreboard");
+    cvars->addConVar("enable_roundtimer", "1", "Draw the overlay round timer (1=on, 0=off); bomb timer still shows");
+    cvars->addConVar("draw_topbar", "0", "Draw the top bar (1=on, 0=off)");
+    cvars->addConVar("draw_healthbars", "0", "Draw player health bars (1=on, 0=off)");
+    cvars->addConVar("draw_scoreboard", "0", "Draw the overlay scoreboard (1=on, 0=off)");
 
-    commands->addCommand("set_team_1_flag", "Set Team 1 flag", Set_Team1_Flag);
-    commands->addCommand("set_team_2_flag", "Set Team 2 flag", Set_Team2_Flag);
+    commands->addCommand("team_1_flag", "Set team 1 flag from a country code, e.g. hltv_team_1_flag ru",
+                         Set_Team1_Flag);
+    commands->addCommand("team_2_flag", "Set team 2 flag from a country code, e.g. hltv_team_2_flag us",
+                         Set_Team2_Flag);
 
     // team names
-    cvars->addConVar("team_1_name", "Team 1", "Team 1 name");
-    cvars->addConVar("team_2_name", "Team 2", "Team 2 name");
+    cvars->addConVar("team_1_name", "Team 1", "Team 1 display name on the top bar");
+    cvars->addConVar("team_2_name", "Team 2", "Team 2 display name on the top bar");
 
-    // team scores (not the T/CT, but the clans or whatchamacallit)
-    cvars->addConVar("team_1_score", "0", "Team 1 team score");
-    cvars->addConVar("team_2_score", "0", "Team 2 team score");
+    // cumulative / series scores
+    cvars->addConVar("team_1_score", "0", "Team 1 cumulative / series score");
+    cvars->addConVar("team_2_score", "0", "Team 2 cumulative / series score");
 
     // positions
-    cvars->addConVar("team_1_name_xpos", "0", "team 1 name position");
-    cvars->addConVar("team_1_name_ypos", "0", "team 1 name position");
+    cvars->addConVar("team_1_name_xpos", "0", "Team 1 name X position");
+    cvars->addConVar("team_1_name_ypos", "0", "Team 1 name Y position");
 
-    cvars->addConVar("team_2_name_xpos", "0", "team 2 name position");
-    cvars->addConVar("team_2_name_ypos", "0", "team 2 name position");
+    cvars->addConVar("team_2_name_xpos", "0", "Team 2 name X position");
+    cvars->addConVar("team_2_name_ypos", "0", "Team 2 name Y position");
 
-    cvars->addConVar("topbar_xpos", "0", "topbar position");
-    cvars->addConVar("topbar_ypos", "0", "topbar position");
-    cvars->addConVar("topbar_width", "0", "topbar width");
-    cvars->addConVar("topbar_height", "0", "topbar height");
+    cvars->addConVar("topbar_xpos", "0", "Top bar background X position");
+    cvars->addConVar("topbar_ypos", "0", "Top bar background Y position");
+    cvars->addConVar("topbar_width", "0", "Top bar background width in pixels");
+    cvars->addConVar("topbar_height", "0", "Top bar background height in pixels");
 
-    cvars->addConVar("flag_1_xpos", "0", "flag position");
-    cvars->addConVar("flag_1_ypos", "0", "flag position");
-    cvars->addConVar("flag_2_xpos", "0", "flag position");
-    cvars->addConVar("flag_2_ypos", "0", "flag position");
+    cvars->addConVar("flag_1_xpos", "0", "Team 1 flag X position");
+    cvars->addConVar("flag_1_ypos", "0", "Team 1 flag Y position");
+    cvars->addConVar("flag_2_xpos", "0", "Team 2 flag X position");
+    cvars->addConVar("flag_2_ypos", "0", "Team 2 flag Y position");
 
-    cvars->addConVar("roundtimer_xpos", "0", "round timer position");
-    cvars->addConVar("roundtimer_ypos", "0", "round timer position");
+    cvars->addConVar("roundtimer_xpos", "0", "Round timer X position");
+    cvars->addConVar("roundtimer_ypos", "0", "Round timer Y position");
 
-    cvars->addConVar("team_1_clanscore_xpos", "0", "clan score position");
-    cvars->addConVar("team_1_clanscore_ypos", "0", "clan score position");
+    cvars->addConVar("team_1_teamscore_xpos", "0", "Team 1 cumulative score X position");
+    cvars->addConVar("team_1_teamscore_ypos", "0", "Team 1 cumulative score Y position");
 
-    cvars->addConVar("team_2_clanscore_xpos", "0", "clan score position");
-    cvars->addConVar("team_2_clanscore_ypos", "0", "clan score position");
-
-    cvars->addConVar("team_1_teamscore_xpos", "0", "team score position");
-    cvars->addConVar("team_1_teamscore_ypos", "0", "team score position");
-
-    cvars->addConVar("team_2_teamscore_xpos", "0", "team score position");
-    cvars->addConVar("team_2_teamscore_ypos", "0", "team score position");
+    cvars->addConVar("team_2_teamscore_xpos", "0", "Team 2 cumulative score X position");
+    cvars->addConVar("team_2_teamscore_ypos", "0", "Team 2 cumulative score Y position");
 
     // HP bar positions
     for (int i = 0; i < 5; i++) {
         char *temp = new char[64];
         sprintf(temp, "ct_%d_xpos", i + 1);
-        cvars->addConVar(temp, "0", "Health bar position");
+        char *desc = new char[64];
+        sprintf(desc, "CT player %d health bar X position", i + 1);
+        cvars->addConVar(temp, "0", desc);
 
         temp = new char[64];
         sprintf(temp, "ct_%d_ypos", i + 1);
-        cvars->addConVar(temp, "0", "Health bar position");
+        desc = new char[64];
+        sprintf(desc, "CT player %d health bar Y position", i + 1);
+        cvars->addConVar(temp, "0", desc);
 
         temp = new char[64];
         sprintf(temp, "t_%d_xpos", i + 1);
-        cvars->addConVar(temp, "0", "Health bar position");
+        desc = new char[64];
+        sprintf(desc, "T player %d health bar X position", i + 1);
+        cvars->addConVar(temp, "0", desc);
 
         temp = new char[64];
         sprintf(temp, "t_%d_ypos", i + 1);
-        cvars->addConVar(temp, "0", "Health bar position");
+        desc = new char[64];
+        sprintf(desc, "T player %d health bar Y position", i + 1);
+        cvars->addConVar(temp, "0", desc);
     }
 }

@@ -7,8 +7,8 @@ void CTopBar::Draw() {
     drawRoundTimer(g_HUD_Vars.iRoundTime);
     drawTeam1(g_HUD_Vars.szClanNames[0]);
     drawTeam2(g_HUD_Vars.szClanNames[1]);
-    drawTeam1Score(g_HUD_Vars.iTeamScores[0], CConVars::getConVarFloat("team_1_score"));
-    drawTeam2Score(g_HUD_Vars.iTeamScores[1], CConVars::getConVarFloat("team_2_score"));
+    drawTeam1Score(static_cast<int>(CConVars::getConVarFloat("team_1_score")));
+    drawTeam2Score(static_cast<int>(CConVars::getConVarFloat("team_2_score")));
     drawTeam1Flag(g_HUD_Vars.team1_flag);
     drawTeam2Flag(g_HUD_Vars.team2_flag);
 }
@@ -53,27 +53,17 @@ void CTopBar::drawTeam2(char *szTeam) {
     }
 }
 
-void CTopBar::drawTeam1Score(int teamScore, int clanScore) {
-    char szTeamScore[16];
-    char szClanScore[16];
-    sprintf(szClanScore, "%d", clanScore);
-    sprintf(szTeamScore, "%d", teamScore);
-
-    g_fontClanScore.Print(g_Positions.team_1_clanScore_pos.x, g_Positions.team_1_clanScore_pos.y, 255, 255, 255, 255,
-                          FL_CENTER_X | FL_BACKDROP, 0, szClanScore);
+void CTopBar::drawTeam1Score(int score) {
+    char szScore[16];
+    sprintf(szScore, "%d", score);
     g_fontTeamScore.Print(g_Positions.team_1_teamScore_pos.x, g_Positions.team_1_teamScore_pos.y, 255, 255, 255, 255,
-                          FL_CENTER_X | FL_BACKDROP, 0, szTeamScore);
+                          FL_CENTER_X | FL_BACKDROP, 0, szScore);
 }
-void CTopBar::drawTeam2Score(int teamScore, int clanScore) {
-    char szTeamScore[16];
-    char szClanScore[16];
-    sprintf(szClanScore, "%d", clanScore);
-    sprintf(szTeamScore, "%d", teamScore);
-
-    g_fontClanScore.Print(g_Positions.team_2_clanScore_pos.x, g_Positions.team_2_clanScore_pos.y, 255, 255, 255, 255,
-                          FL_CENTER_X | FL_BACKDROP, 0, szClanScore);
+void CTopBar::drawTeam2Score(int score) {
+    char szScore[16];
+    sprintf(szScore, "%d", score);
     g_fontTeamScore.Print(g_Positions.team_2_teamScore_pos.x, g_Positions.team_2_teamScore_pos.y, 255, 255, 255, 255,
-                          FL_CENTER_X | FL_BACKDROP, 0, szTeamScore);
+                          FL_CENTER_X | FL_BACKDROP, 0, szScore);
 }
 void CTopBar::drawTeam1Flag(hud_texture_s flag) {
     if (flag.texID != 0) {

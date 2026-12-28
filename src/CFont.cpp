@@ -168,4 +168,3 @@ CFont g_fontHealthBar("Verdana", 16);
 CFont g_fontRoundTimer("Verdana", 24);
 CFont g_fontTeamScore("Verdana", 16);
 CFont g_fontTeamNames("Verdana", 32);
-CFont g_fontClanScore("Verdana", 32);

@@ -42,6 +42,5 @@ extern CFont g_fontHealthBar;
 extern CFont g_fontRoundTimer;
 extern CFont g_fontTeamScore;
 extern CFont g_fontTeamNames;
-extern CFont g_fontClanScore;
 
 #endif // CFONT_H

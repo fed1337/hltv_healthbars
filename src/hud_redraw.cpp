@@ -10,7 +10,6 @@ void ReinitializeFonts() {
     g_fontRoundTimer.InitText();
     g_fontTeamScore.InitText();
     g_fontTeamNames.InitText();
-    g_fontClanScore.InitText();
     g_bReinitializeFonts = false;
 
     CONPRINTF("Fonts initialized \r\n");
