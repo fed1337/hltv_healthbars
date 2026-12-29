@@ -1,3 +1,18 @@
+## v1.6.0 (2026-12-29)
+
+### Feat
+
+- add current and match-total clutch scoreboards
+
+### Fix
+
+- center the basic scoreboard columns, label the player column PLAYER, add titles to the score and clutch boards
+
+### Refactor
+
+- make integer flag checks explicit
+- rename source files to snake_case
+
 ## v1.5.0 (2026-12-29)
 
 ### Feat
