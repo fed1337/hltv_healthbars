@@ -11,9 +11,9 @@
 #include "striptags.h"
 
 scoreboard_entry_s g_ScoreboardData[SCOREBOARD_MAX_INDEX + 1];
-scoreboard_bank_s g_ScoreboardBanked[SCOREBOARD_MAX_INDEX + 1];
+scoreboard_record_s g_ScoreboardRecord[SCOREBOARD_MAX_INDEX + 1];
 
-static int g_scoreboardMatchReset = 0;
+static int g_recordWasOn = 0;
 
 namespace {
 
@@ -64,11 +64,43 @@ namespace {
 
     int half_overlay_slot(int side) {
         int team1Side = MatchRecorder::GetTeam1Side();
-        int matchTeam = (team1Side == side) ? 1 : 2;
-        if (MatchRecorder::IsOverlaySwapped()) {
-            matchTeam = 3 - matchTeam;
+        return (team1Side == side) ? 1 : 2;
+    }
+
+    int recorded_has_row(const scoreboard_record_s *record) {
+        return record->name[0] != 0 || record->frags != 0 || record->deaths != 0 || record->headshots != 0 ||
+               record->bankFrags != 0 || record->bankDeaths != 0 || record->bankHeadshots != 0;
+    }
+
+    void bank_recorded_half(scoreboard_record_s *record) {
+        record->bankFrags += record->frags;
+        record->bankDeaths += record->deaths;
+        record->bankHeadshots += record->headshots;
+        record->frags = 0;
+        record->deaths = 0;
+        record->headshots = 0;
+    }
+
+    void remember_player(int index) {
+        hud_player_info_t pi{};
+        scoreboard_record_s *record = &g_ScoreboardRecord[index];
+        char stripped[64];
+        int side;
+
+        ENGINE.pfnGetPlayerInfo(index, &pi);
+        if (pi.name == nullptr || pi.name[0] == 0 || pi.spectator != 0) {
+            return;
         }
-        return matchTeam;
+
+        side = half_player_side(index);
+        if (side != 1 && side != 2) {
+            return;
+        }
+
+        StripTags(stripped, pi.name);
+        strncpy(record->name, stripped, sizeof(record->name) - 1);
+        record->name[sizeof(record->name) - 1] = 0;
+        record->side = side;
     }
 
     void half_side_color(int side, int *r, int *g, int *b) {
@@ -189,44 +221,52 @@ void DrawBasicBoard(int matchTotal) {
     int n2 = 0;
     int slot1Side = MatchRecorder::GetTeam1Side();
     int slot2Side = (slot1Side == 1) ? 2 : 1;
-    if (MatchRecorder::IsOverlaySwapped()) {
-        int tmp = slot1Side;
-        slot1Side = slot2Side;
-        slot2Side = tmp;
-    }
+
+    CScoreboard::SyncRecordState();
 
     for (int i = 1; i <= SCOREBOARD_MAX_INDEX; i++) {
         hud_player_info_t pi{};
-        ENGINE.pfnGetPlayerInfo(i, &pi);
-        if (pi.name == nullptr || pi.name[0] == 0) {
-            continue;
+        scoreboard_record_s *record = &g_ScoreboardRecord[i];
+        int side;
+        int slot;
+        int connected = 0;
+
+        if (MatchRecorder::IsRecording()) {
+            remember_player(i);
         }
-        if (pi.spectator != 0) {
+
+        if (!recorded_has_row(record) || record->name[0] == 0) {
             continue;
         }
 
-        int side = half_player_side(i);
+        ENGINE.pfnGetPlayerInfo(i, &pi);
+        connected = pi.name != nullptr && pi.name[0] != 0 && pi.spectator == 0;
+        side = record->side;
+        if (connected) {
+            int liveSide = half_player_side(i);
+            if (liveSide == 1 || liveSide == 2) {
+                side = liveSide;
+            }
+        }
         if (side != 1 && side != 2) {
             continue;
         }
 
-        int slot = half_overlay_slot(side);
-        char stripped[64];
-        StripTags(stripped, pi.name);
+        slot = half_overlay_slot(side);
 
         score_row_s row{};
         row.slot = i;
-        strncpy(row.name, stripped, sizeof(row.name) - 1);
+        strncpy(row.name, record->name, sizeof(row.name) - 1);
         row.name[sizeof(row.name) - 1] = 0;
-        row.ping = static_cast<int>(pi.ping);
+        row.ping = connected ? static_cast<int>(pi.ping) : 0;
 
-        row.frags = g_ScoreboardData[i].frags;
-        row.headshots = g_ScoreboardData[i].headshots;
-        row.deaths = g_ScoreboardData[i].deaths;
+        row.frags = record->frags;
+        row.headshots = record->headshots;
+        row.deaths = record->deaths;
         if (matchTotal != 0) {
-            row.frags += g_ScoreboardBanked[i].frags;
-            row.headshots += g_ScoreboardBanked[i].headshots;
-            row.deaths += g_ScoreboardBanked[i].deaths;
+            row.frags += record->bankFrags;
+            row.headshots += record->bankHeadshots;
+            row.deaths += record->bankDeaths;
         }
 
         if (slot == 1 && n1 < SCOREBOARD_MAX_INDEX) {
@@ -286,40 +326,73 @@ void DrawBasicBoard(int matchTotal) {
     draw_half_team(tableX, y, name2, slot2, n2, slot2Side, rowH);
 }
 
+void CScoreboard::SyncRecordState() {
+    int recording = MatchRecorder::IsRecording();
+    int i;
+
+    if (recording != 0 && g_recordWasOn == 0) {
+        for (i = 1; i <= SCOREBOARD_MAX_INDEX; i++) {
+            scoreboard_record_s *record = &g_ScoreboardRecord[i];
+            if (record->seen != 0 && record->seenFrags == 0 && record->seenDeaths == 0 &&
+                (record->frags != 0 || record->deaths != 0 || record->headshots != 0)) {
+                bank_recorded_half(record);
+            }
+            remember_player(i);
+        }
+    }
+
+    g_recordWasOn = recording;
+}
+
 void CScoreboard::OnScoreInfo(int playerID, int frags, int deaths, int teamID) {
     scoreboard_entry_s *live = &g_ScoreboardData[playerID];
-    scoreboard_bank_s *bank = &g_ScoreboardBanked[playerID];
-    bool hadStats = live->frags != 0 || live->deaths != 0 || live->headshots != 0;
-    bool reset = frags == 0 && deaths == 0;
+    scoreboard_record_s *record = &g_ScoreboardRecord[playerID];
+    int recording;
 
-    if (reset) {
-        if (hadStats && g_scoreboardMatchReset == 0) {
-            bank->frags += live->frags;
-            bank->deaths += live->deaths;
-            bank->headshots += live->headshots;
-        } else if (g_scoreboardMatchReset != 0) {
-            bank->frags = 0;
-            bank->deaths = 0;
-            bank->headshots = 0;
-        }
-        live->headshots = 0;
-    } else {
-        g_scoreboardMatchReset = 0;
-    }
+    SyncRecordState();
+    recording = MatchRecorder::IsRecording();
 
     live->id = playerID;
     live->frags = frags;
     live->score = frags;
     live->deaths = deaths;
     live->teamId = teamID;
+
+    if (record->seen != 0 && recording != 0) {
+        if (frags == 0 && deaths == 0) {
+            if (record->frags != 0 || record->deaths != 0 || record->headshots != 0) {
+                bank_recorded_half(record);
+            }
+        } else {
+            record->frags += frags - record->seenFrags;
+            record->deaths += deaths - record->seenDeaths;
+        }
+        remember_player(playerID);
+    }
+
+    record->seenFrags = frags;
+    record->seenDeaths = deaths;
+    record->seen = 1;
 }
 
-void CScoreboard::OnMatchReset() {
-    ZeroMemory(g_ScoreboardBanked, sizeof(g_ScoreboardBanked));
-    g_scoreboardMatchReset = 1;
+void CScoreboard::OnDeath(int killer, int victim, int headshot) {
+    SyncRecordState();
+    if (MatchRecorder::IsRecording() == 0) {
+        return;
+    }
+    if (killer >= 1 && killer <= SCOREBOARD_MAX_INDEX && killer != victim && headshot == 1) {
+        g_ScoreboardRecord[killer].headshots++;
+        remember_player(killer);
+    }
+    if (victim >= 1 && victim <= SCOREBOARD_MAX_INDEX) {
+        remember_player(victim);
+    }
 }
 
-void CScoreboard::ClearMatchTotals() { ZeroMemory(g_ScoreboardBanked, sizeof(g_ScoreboardBanked)); }
+void CScoreboard::ClearMatchTotals() {
+    ZeroMemory(g_ScoreboardRecord, sizeof(g_ScoreboardRecord));
+    g_recordWasOn = MatchRecorder::IsRecording();
+}
 
 void CScoreboard::DrawHalf() { DrawBasicBoard(0); }
 

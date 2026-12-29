@@ -37,6 +37,8 @@ auto Hook_HUD_Redraw(float flArg, int iArg) -> int {
     // Draw the client HUD first so the sniper scope does not cover the overlay.
     const int result = CLIENT.HUD_Redraw(flArg, iArg);
 
+    CScoreboard::SyncRecordState();
+
     if (CConVars::getConVarFloat("draw_topbar") == 1.F) {
         CTopBar::Draw();
     }

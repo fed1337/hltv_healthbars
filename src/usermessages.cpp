@@ -104,7 +104,6 @@ auto TextMsg(const char *szMsgName, int iSize, void *pbuf) -> int {
         int result = oTextMsg(szMsgName, iSize, pbuf);
         if (gameCommencing) {
             MatchRecorder::OnGameCommencing();
-            CScoreboard::OnMatchReset();
         }
         return result;
     }
@@ -167,12 +166,9 @@ auto DeathMsg(const char *szMsgName, int iSize, void *pbuf) -> int {
     }
     weaponName[i] = 0;
 
-    if (KillerID >= 1 && KillerID <= SCOREBOARD_MAX_INDEX && KillerID != VictimID && IsHeadshot == 1) {
-        g_ScoreboardData[KillerID].headshots++;
-    }
-
     {
         int result = oDeathMsg(szMsgName, iSize, pbuf);
+        CScoreboard::OnDeath(KillerID, VictimID, IsHeadshot);
         MatchRecorder::OnDeath(KillerID, VictimID, IsHeadshot, weaponName);
         return result;
     }

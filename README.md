@@ -68,12 +68,12 @@ If you do not play at 1280x720, copy `720.cfg` and adjust the position cvars.
 | `hltv_team_1_name` / `hltv_team_2_name` | Team names on the top bar and scoreboard |
 | `hltv_team_1_flag <cc>` / `hltv_team_2_flag <cc>` | Flag from a country code, for example `hltv_team_1_flag ru` |
 | `hltv_team_1_score` / `hltv_team_2_score` | Cumulative / series score |
-| `hltv_swap` | Swap overlay names, flags, and series scores |
+| `hltv_swap` | Swap overlay names, flags, series scores, and which side is team 1 |
 | `hltv_increment <cvar>` / `hltv_decrement <cvar>` | Add or subtract 1, used for manual score edits |
-| `hltv_record` | `1` records match stats and follows round wins; `0` pauses that and draws the series scores gray |
+| `hltv_record` | `1` records series scores and basic scoreboard stats; `0` freezes those values and draws the series scores gray |
 | `hltv_clear_record` | Set both series scores to 0 and clear recorded stats |
 
-`team_1` starts as T and `team_2` starts as CT. A game side swap keeps the series totals with the teams. `hltv_swap` only changes the overlay layout.
+`team_1` starts as T and `team_2` starts as CT. A game side swap does not flip the teams. Press `hltv_swap` to flip overlay layout and team sides together. `#Game_Commencing` does not clear recorded totals.
 
 ### Overlay toggles
 

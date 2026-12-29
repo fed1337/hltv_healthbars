@@ -116,13 +116,7 @@ static int TeamForSide(int side) {
     return 2;
 }
 
-static int OverlaySlotForSide(int side) {
-    int team = TeamForSide(side);
-    if (g_overlaySwapped) {
-        team = 3 - team;
-    }
-    return team;
-}
+static int OverlaySlotForSide(int side) { return TeamForSide(side); }
 
 static side_stat_s *SideBucket(player_record_s *player, int side) {
     if (side == SIDE_T) {
@@ -151,46 +145,15 @@ static void ResetLiveState() {
 
 static void RefreshTeamMapping() {
     int i;
-    int swappedTtoCT = 0;
-    int swappedCTtoT = 0;
-    int currentSide[33];
-    int havePrevious = 0;
-
-    ZeroMemory(currentSide, sizeof(currentSide));
-
-    for (i = 1; i <= 32; i++) {
-        if (g_prevRoundSide[i] == SIDE_T || g_prevRoundSide[i] == SIDE_CT) {
-            havePrevious = 1;
-            break;
-        }
-    }
+    int side;
 
     for (i = 1; i <= 32; i++) {
         if (!IsActivePlayer(i)) {
             continue;
         }
-        currentSide[i] = GetPlayerSide(i);
-        if (!havePrevious) {
-            continue;
-        }
-        if (g_prevRoundSide[i] == SIDE_T && currentSide[i] == SIDE_CT) {
-            swappedTtoCT++;
-        } else if (g_prevRoundSide[i] == SIDE_CT && currentSide[i] == SIDE_T) {
-            swappedCTtoT++;
-        }
-    }
-
-    if (havePrevious && swappedTtoCT >= 2 && swappedCTtoT >= 2) {
-        if (g_team1Side == SIDE_T) {
-            g_team1Side = SIDE_CT;
-        } else {
-            g_team1Side = SIDE_T;
-        }
-    }
-
-    for (i = 1; i <= 32; i++) {
-        if (currentSide[i] != SIDE_NONE) {
-            g_prevRoundSide[i] = currentSide[i];
+        side = GetPlayerSide(i);
+        if (side != SIDE_NONE) {
+            g_prevRoundSide[i] = side;
         }
     }
 }
@@ -359,16 +322,23 @@ void MatchRecorder::Clear() {
     g_killCount = 0;
     g_roundIndex = 0;
     g_team1Side = SIDE_T;
+    g_overlaySwapped = 0;
     ResetLiveState();
 }
 
 void MatchRecorder::OnGameCommencing() {
-    g_team1Side = SIDE_T;
     ZeroMemory(g_prevRoundSide, sizeof(g_prevRoundSide));
     ResetLiveState();
 }
 
-void MatchRecorder::OnOverlaySwap() { g_overlaySwapped = !g_overlaySwapped; }
+void MatchRecorder::OnOverlaySwap() {
+    if (g_team1Side == SIDE_T) {
+        g_team1Side = SIDE_CT;
+    } else {
+        g_team1Side = SIDE_T;
+    }
+    g_overlaySwapped = !g_overlaySwapped;
+}
 
 void MatchRecorder::OnRoundTime(int time) {
     if (time > g_lastRoundTime) {

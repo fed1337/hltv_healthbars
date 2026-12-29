@@ -93,6 +93,7 @@ void InitializeHack() {
     ZeroMemory(&g_HUD_Vars, sizeof(g_HUD_Vars));
     ZeroMemory(&g_Positions, sizeof(g_Positions));
     ZeroMemory(&g_ScoreboardData, sizeof(g_ScoreboardData));
+    ZeroMemory(&g_ScoreboardRecord, sizeof(g_ScoreboardRecord));
 
     // names are later copied every now and then for use with the strip tag function
     g_pszPlayerNames = new char *[32];

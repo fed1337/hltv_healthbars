@@ -15,14 +15,22 @@ struct scoreboard_entry_s {
 
 extern scoreboard_entry_s g_ScoreboardData[SCOREBOARD_MAX_INDEX + 1];
 
-// Finished halves only. Match-total frags/deaths/HS are this plus the live half.
-struct scoreboard_bank_s {
+// Recorded overlay snapshot. Match total is bank plus the current recorded half.
+struct scoreboard_record_s {
+    char name[64];
+    int side;
     int frags;
     int deaths;
     int headshots;
+    int bankFrags;
+    int bankDeaths;
+    int bankHeadshots;
+    int seenFrags;
+    int seenDeaths;
+    int seen;
 };
 
-extern scoreboard_bank_s g_ScoreboardBanked[SCOREBOARD_MAX_INDEX + 1];
+extern scoreboard_record_s g_ScoreboardRecord[SCOREBOARD_MAX_INDEX + 1];
 
 class CScoreboard {
 public:
@@ -30,7 +38,8 @@ public:
     static void DrawHalf();
     static void DrawTotal();
     static void OnScoreInfo(int playerID, int frags, int deaths, int teamID);
-    static void OnMatchReset();
+    static void OnDeath(int killer, int victim, int headshot);
+    static void SyncRecordState();
     static void ClearMatchTotals();
     void setVisible(bool value);
 
