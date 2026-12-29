@@ -181,8 +181,14 @@ void cmd_Swap() {
     g_HUD_Vars.szClanNames[0] = CConVars::getConVarString("team_1_name");
     g_HUD_Vars.szClanNames[1] = CConVars::getConVarString("team_2_name");
     swap(g_HUD_Vars.team1_flag, g_HUD_Vars.team2_flag);
+    MatchRecorder::OnOverlaySwap();
 
     CONPRINTF("Teams swapped.\r\n");
+}
+
+void cmd_ClearRecord() {
+    MatchRecorder::Clear();
+    CONPRINTF("Match record cleared.\r\n");
 }
 
 // adds a substr to be stripped
@@ -269,6 +275,7 @@ void RegisterCommands() {
     commands->addCommand("strip_tag", "Hide a tag in player names, e.g. hltv_strip_tag [TAG]", cmd_StripTag);
     commands->addCommand("clear_tags", "Remove all stripped name tags", cmd_ClearTags);
     commands->addCommand("swap", "Swap team names, flags, and cumulative scores", cmd_Swap);
+    commands->addCommand("clear_record", "Clear recorded scores and stats", cmd_ClearRecord);
 
     commands->addCommand("increment", "Add 1 to a numeric cvar, e.g. hltv_increment hltv_team_1_score", cmd_Increment);
     commands->addCommand("decrement", "Subtract 1 from a numeric cvar, e.g. hltv_decrement hltv_team_1_score",
@@ -284,6 +291,7 @@ void RegisterCommands() {
     cvars->addConVar("draw_topbar", "0", "Draw the top bar (1=on, 0=off)");
     cvars->addConVar("draw_healthbars", "0", "Draw player health bars (1=on, 0=off)");
     cvars->addConVar("draw_scoreboard", "0", "Draw the overlay scoreboard (1=on, 0=off)");
+    cvars->addConVar("record", "0", "Record match stats and follow round wins (1=on, 0=off)");
 
     commands->addCommand("team_1_flag", "Set team 1 flag from a country code, e.g. hltv_team_1_flag ru",
                          Set_Team1_Flag);

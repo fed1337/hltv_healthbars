@@ -58,6 +58,7 @@
 #include "CHealthBar.h"
 #include "CClassicHealthBar.h"
 #include "CScoreboard.h"
+#include "MatchRecorder.h"
 #include "dllmain.h"
 #include "hook.h"
 #include "positions.h"

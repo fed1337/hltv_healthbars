@@ -39,14 +39,23 @@ auto TeamScore(const char *szMsgName, int iSize, void *pbuf) -> int {
     BEGIN_READ(pbuf, iSize);
     char *teamName = READ_STRING();
     int score = READ_BYTE();
+    int side = 0;
 
     if (strcmp(teamName, "TERRORIST") == 0) {
         g_HUD_Vars.iTeamScores[0] = score;
+        side = 1;
     } else if (strcmp(teamName, "CT") == 0) {
         g_HUD_Vars.iTeamScores[1] = score;
+        side = 2;
     }
 
-    return oTeamScore(szMsgName, iSize, pbuf);
+    {
+        int result = oTeamScore(szMsgName, iSize, pbuf);
+        if (side != 0) {
+            MatchRecorder::OnTeamScore(side, score);
+        }
+        return result;
+    }
 }
 
 // Round time is updated
@@ -60,7 +69,11 @@ auto RoundTime(const char *szMsgName, int iSize, void *pbuf) -> int {
     // Do not clear bBombPlanted here: RoundTime repeats for the whole round; clearing it made the top bar alternate
     // between DrawTexture and pfnSPR_Draw, which broke sprite rendering for the rest of the HUD redraw.
 
-    return oRoundTime(szMsgName, iSize, pbuf);
+    {
+        int result = oRoundTime(szMsgName, iSize, pbuf);
+        MatchRecorder::OnRoundTime(time);
+        return result;
+    }
 }
 
 // Centered text
@@ -78,7 +91,14 @@ auto TextMsg(const char *szMsgName, int iSize, void *pbuf) -> int {
         g_HUD_Vars.bBombPlanted = false;
     }
 
-    return oTextMsg(szMsgName, iSize, pbuf);
+    {
+        int gameCommencing = strcmp(message, "#Game_Commencing") == 0;
+        int result = oTextMsg(szMsgName, iSize, pbuf);
+        if (gameCommencing) {
+            MatchRecorder::OnGameCommencing();
+        }
+        return result;
+    }
 }
 
 pfnUserMsgHook oScoreInfo;
@@ -138,14 +158,23 @@ auto DeathMsg(const char *szMsgName, int iSize, void *pbuf) -> int {
     int VictimID = READ_BYTE();
     int IsHeadshot = READ_BYTE();
     char *TruncatedWeaponName = READ_STRING();
-    (void) VictimID;
-    (void) TruncatedWeaponName;
+    char weaponName[32];
+    int i;
+
+    for (i = 0; i < 31 && TruncatedWeaponName[i] != 0; i++) {
+        weaponName[i] = TruncatedWeaponName[i];
+    }
+    weaponName[i] = 0;
 
     if (KillerID >= 1 && KillerID <= SCOREBOARD_MAX_INDEX && KillerID != VictimID && IsHeadshot == 1) {
         g_ScoreboardData[KillerID].headshots++;
     }
 
-    return oDeathMsg(szMsgName, iSize, pbuf);
+    {
+        int result = oDeathMsg(szMsgName, iSize, pbuf);
+        MatchRecorder::OnDeath(KillerID, VictimID, IsHeadshot, weaponName);
+        return result;
+    }
 }
 
 void HookUserMessages() {
