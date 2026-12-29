@@ -5,7 +5,7 @@ if(WIN32 AND NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
     message(FATAL_ERROR "hltv_healthbars is a Win32/x86 DLL. Configure from an x86 toolchain, for example a Visual Studio x86 Native Tools prompt.")
 endif()
 
-set(CMAKE_CXX_STANDARD 11)
+set(CMAKE_CXX_STANDARD 14)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(HLSDK_DIR ${CMAKE_SOURCE_DIR}/external/hlsdk)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)

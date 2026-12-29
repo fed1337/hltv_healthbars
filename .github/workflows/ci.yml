@@ -16,7 +16,7 @@ jobs:
 
       - name: Check formatting
         run: |
-          files=$(git ls-files 'src/*.cpp' 'src/*.h')
+          files=$(git ls-files 'src/*.cpp' 'src/*.h' 'src/**/*.cpp' 'src/**/*.h')
           clang-format --dry-run --Werror $files
 
   lint:
@@ -35,5 +35,5 @@ jobs:
 
       - name: Run clang-tidy
         run: |
-          files=$(git ls-files 'src/*.cpp')
-          clang-tidy -p build -extra-arg="--std=c++11" $files
+          files=$(git ls-files 'src/*.cpp' 'src/**/*.cpp')
+          clang-tidy -p build -extra-arg="--std=c++14" $files

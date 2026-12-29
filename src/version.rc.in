@@ -13,7 +13,6 @@ BEGIN
     BEGIN
         BLOCK "040904b0"
         BEGIN
-            VALUE "CompanyName", "hltv_healthbars"
             VALUE "FileDescription", "HLTV Health Bars Overlay"
             VALUE "FileVersion", "@HLTV_HEALTHBARS_VERSION@"
             VALUE "InternalName", "hltv_healthbars"

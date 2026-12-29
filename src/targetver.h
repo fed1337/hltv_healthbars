@@ -1,8 +1,14 @@
 #pragma once
 
-// Including SDKDDKVer.h defines the highest available Windows platform.
+// Keep the Windows target aligned with CMake: WINVER / _WIN32_WINNT = 0x0601.
+#include <WinSDKVer.h>
 
-// If you wish to build your application for a previous Windows platform, include WinSDKVer.h and
-// set the _WIN32_WINNT macro to the platform you wish to support before including SDKDDKVer.h.
+#ifndef WINVER
+#define WINVER 0x0601
+#endif
+
+#ifndef _WIN32_WINNT
+#define _WIN32_WINNT 0x0601
+#endif
 
 #include <SDKDDKVer.h>

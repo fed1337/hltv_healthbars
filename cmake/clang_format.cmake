@@ -7,7 +7,7 @@ if(NOT CLANG_FORMAT_EXE)
     message(FATAL_ERROR "clang-format was not found on PATH")
 endif()
 
-file(GLOB FORMAT_FILES
+file(GLOB_RECURSE FORMAT_FILES
         "${SRC_DIR}/*.cpp"
         "${SRC_DIR}/*.h"
 )

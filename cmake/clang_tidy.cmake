@@ -11,7 +11,7 @@ if(NOT CLANG_TIDY_EXE)
     message(FATAL_ERROR "clang-tidy was not found on PATH")
 endif()
 
-file(GLOB TIDY_FILES "${SRC_DIR}/*.cpp")
+file(GLOB_RECURSE TIDY_FILES "${SRC_DIR}/*.cpp")
 if(NOT TIDY_FILES)
     message(FATAL_ERROR "No .cpp files found in ${SRC_DIR}")
 endif()
