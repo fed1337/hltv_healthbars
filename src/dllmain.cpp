@@ -1,16 +1,16 @@
 // dllmain.cpp : Defines the entry point for the DLL application.
 #include "pch.h"
-#include "CHelpers.h"
-#include "CScoreboard.h"
-#include "clientfuncs.h"
+#include "helpers.h"
+#include "scoreboard.h"
+#include "client_funcs.h"
 #include "commands.h"
 #include "dllmain.h"
 #include "hook.h"
-#include "hudglobals.h"
+#include "hud_globals.h"
 #include "positions.h"
 #include "snabbmakaroner.h"
 #include "sprite.h"
-#include "usermessages.h"
+#include "user_messages.h"
 #include "version.h"
 
 // HLTV HUD

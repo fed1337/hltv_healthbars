@@ -1,14 +1,14 @@
 #include "pch.h"
-#include "CConVars.h"
-#include "CFont.h"
-#include "CHelpers.h"
-#include "CScoreboard.h"
-#include "Drawing.h"
-#include "MatchRecorder.h"
+#include "con_vars.h"
+#include "font.h"
+#include "helpers.h"
+#include "scoreboard.h"
+#include "drawing.h"
+#include "match_recorder.h"
 #include "dllmain.h"
 #include "hud_vidinit.h"
 #include "snabbmakaroner.h"
-#include "striptags.h"
+#include "strip_tags.h"
 
 scoreboard_entry_s g_ScoreboardData[SCOREBOARD_MAX_INDEX + 1];
 scoreboard_record_s g_ScoreboardRecord[SCOREBOARD_MAX_INDEX + 1];
@@ -310,12 +310,8 @@ void DrawBasicBoard(int matchTotal) {
     if (n2 > 1) {
         qsort(slot2, n2, sizeof(score_row_s), compare_by_frags);
     }
-    if (n1 > kHalfRows) {
-        n1 = kHalfRows;
-    }
-    if (n2 > kHalfRows) {
-        n2 = kHalfRows;
-    }
+    n1 = std::min(n1, kHalfRows);
+    n2 = std::min(n2, kHalfRows);
 
     const int rowH = static_cast<int>(CConVars::getConVarFloat("general_font_size")) + 10;
     const int tableW = kNickColW + (5 * kStatColW);
@@ -465,8 +461,8 @@ struct clutch_row_s {
 };
 
 int compare_clutch_rows(const void *a, const void *b) {
-    const clutch_row_s *ra = static_cast<const clutch_row_s *>(a);
-    const clutch_row_s *rb = static_cast<const clutch_row_s *>(b);
+    const auto *ra = static_cast<const clutch_row_s *>(a);
+    const auto *rb = static_cast<const clutch_row_s *>(b);
     if (ra->frags != rb->frags) {
         return rb->frags - ra->frags;
     }

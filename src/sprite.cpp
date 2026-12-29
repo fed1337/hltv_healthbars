@@ -1,5 +1,5 @@
 #include "pch.h"
-#include "CHelpers.h"
+#include "helpers.h"
 #include "dllmain.h"
 #include "snabbmakaroner.h"
 #include "sprite.h"

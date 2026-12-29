@@ -1,5 +1,5 @@
 #include "pch.h"
-#include "CConVars.h"
+#include "con_vars.h"
 #include "snabbmakaroner.h"
 
 // This is a near exact copy of CCommands

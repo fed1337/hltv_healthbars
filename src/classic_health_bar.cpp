@@ -1,10 +1,10 @@
 #include "pch.h"
-#include "CClassicHealthBar.h"
-#include "CConVars.h"
-#include "CFont.h"
-#include "CHelpers.h"
-#include "Drawing.h"
-#include "striptags.h"
+#include "classic_health_bar.h"
+#include "con_vars.h"
+#include "font.h"
+#include "helpers.h"
+#include "drawing.h"
+#include "strip_tags.h"
 
 const BarColors COLOR_T = {168, 24, 4, 192};
 const BarColors COLOR_CT = {4, 24, 168, 192};

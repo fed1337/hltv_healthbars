@@ -1,5 +1,5 @@
 #include "pch.h"
-#include "loadpng.h"
+#include "load_png.h"
 
 auto load_png_texture(const char *filename, int *width, int *height) -> unsigned int {
     std::vector<unsigned char> image;

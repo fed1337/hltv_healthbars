@@ -1,7 +1,7 @@
 #pragma once
 
-#include "CHealthBars.h"
-#include "CTopBar.h"
+#include "health_bars.h"
+#include "top_bar.h"
 
 void ReinitializeFonts();
 

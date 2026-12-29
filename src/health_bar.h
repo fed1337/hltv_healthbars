@@ -1,6 +1,6 @@
 #pragma once
 
-#include "CHealthBars.h"
+#include "health_bars.h"
 
 // Move shared UI structs to the base class
 struct BarColors {

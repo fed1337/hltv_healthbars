@@ -1,6 +1,6 @@
 #include "pch.h"
-#include "CFont.h"
-#include "loadpng.h"
+#include "font.h"
+#include "load_png.h"
 #include "textures.h"
 
 auto LoadTexture(char *file, int *width, int *height) -> unsigned int { return load_png_texture(file, width, height); }

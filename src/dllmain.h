@@ -1,8 +1,8 @@
 #pragma once
 
 #include "pch.h"
-#include "clientfuncs.h"
-#include "hudglobals.h"
+#include "client_funcs.h"
+#include "hud_globals.h"
 #include "sprite.h"
 
 extern DWORD g_dwHLTV;

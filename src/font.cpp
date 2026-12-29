@@ -1,5 +1,5 @@
 #include "pch.h"
-#include "CFont.h"
+#include "font.h"
 #include <vector>
 
 #define STB_TRUETYPE_IMPLEMENTATION

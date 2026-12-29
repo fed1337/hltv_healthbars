@@ -1,6 +1,6 @@
 #pragma once
 
-#include "CHealthBar.h"
+#include "health_bar.h"
 
 class CClassicHealthBar final : public CHealthBar {
 public:

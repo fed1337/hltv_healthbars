@@ -1,6 +1,6 @@
 #include "pch.h"
-#include "CEngineFont.h"
-#include "CFont.h"
+#include "engine_font.h"
+#include "font.h"
 #include "snabbmakaroner.h"
 
 void CEngineFont::Print(int x, int y, int r, int g, int b, BYTE flags, int maxlen, char *string) {

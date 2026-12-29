@@ -1,8 +1,8 @@
 #include "pch.h"
-#include "CConVars.h"
-#include "CHelpers.h"
-#include "CScoreboard.h"
-#include "MatchRecorder.h"
+#include "con_vars.h"
+#include "helpers.h"
+#include "scoreboard.h"
+#include "match_recorder.h"
 #include "dllmain.h"
 #include "snabbmakaroner.h"
 
@@ -33,9 +33,9 @@ static int g_roundCount = 0;
 static kill_event_s g_kills[1024];
 static int g_killCount = 0;
 
-static void CopyName(char *dst, char *src) {
+static void CopyName(char *dst, const char *src) {
     int i;
-    if (src == 0) {
+    if (src == nullptr) {
         dst[0] = 0;
         return;
     }
@@ -45,7 +45,7 @@ static void CopyName(char *dst, char *src) {
     dst[i] = 0;
 }
 
-static int IsRecordingNow() { return CConVars::getConVarFloat("record") != 0.0f; }
+static int IsRecordingNow() { return CConVars::getConVarFloat("record") != 0.0F; }
 
 static int GetPlayerSide(int index) {
     char *model;
@@ -57,7 +57,7 @@ static int GetPlayerSide(int index) {
     }
 
     model = CHelpers::szGetPlayerModel(index);
-    if (model != 0 && model[0] != 0) {
+    if (model != nullptr && model[0] != 0) {
         team = CHelpers::iGetTeam(model);
         if (team == SIDE_T || team == SIDE_CT) {
             return team;
@@ -78,7 +78,7 @@ static int IsActivePlayer(int index) {
     hud_player_info_t info;
     ZeroMemory(&info, sizeof(info));
     ENGINE.pfnGetPlayerInfo(index, &info);
-    if (info.name == 0 || info.name[0] == 0 || info.spectator != 0) {
+    if (info.name == nullptr || info.name[0] == 0 || info.spectator != 0) {
         return 0;
     }
     return GetPlayerSide(index) != SIDE_NONE;
@@ -470,7 +470,7 @@ void MatchRecorder::OnDeath(int killer, int victim, int headshot, char *weapon) 
 
 player_record_s *MatchRecorder::GetPlayerRecord(int index) {
     if (index < 1 || index > 32) {
-        return 0;
+        return nullptr;
     }
     return &g_players[index];
 }
@@ -479,7 +479,7 @@ int MatchRecorder::GetRoundCount() { return g_roundCount; }
 
 round_record_s *MatchRecorder::GetRound(int index) {
     if (index < 0 || index >= g_roundCount) {
-        return 0;
+        return nullptr;
     }
     return &g_rounds[index];
 }
@@ -488,7 +488,7 @@ int MatchRecorder::GetKillCount() { return g_killCount; }
 
 kill_event_s *MatchRecorder::GetKill(int index) {
     if (index < 0 || index >= g_killCount) {
-        return 0;
+        return nullptr;
     }
     return &g_kills[index];
 }

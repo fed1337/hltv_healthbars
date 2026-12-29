@@ -1,5 +1,5 @@
 #include "pch.h"
-#include "CCommands.h"
+#include "c_commands.h"
 #include "dllmain.h"
 #include "snabbmakaroner.h"
 
