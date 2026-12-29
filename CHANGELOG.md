@@ -1,3 +1,10 @@
+## v1.4.0 (2026-12-29)
+
+### Feat
+
+- add basic scoreboard for current half
+- add match autofollow mode with scores and stats recorder
+
 ## v1.3.0 (2026-12-27)
 
 ### Feat
