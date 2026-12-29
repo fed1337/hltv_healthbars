@@ -3,6 +3,7 @@
 #include "CConVars.h"
 #include "CFont.h"
 #include "CHelpers.h"
+#include "CScoreboard.h"
 #include "MatchRecorder.h"
 #include "commands.h"
 #include "dllmain.h"
@@ -203,6 +204,7 @@ void cmd_Swap() {
 
 void cmd_ClearRecord() {
     MatchRecorder::Clear();
+    CScoreboard::ClearMatchTotals();
     CONPRINTF("Match record cleared.\r\n");
 }
 

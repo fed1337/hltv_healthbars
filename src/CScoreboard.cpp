@@ -11,6 +11,9 @@
 #include "striptags.h"
 
 scoreboard_entry_s g_ScoreboardData[SCOREBOARD_MAX_INDEX + 1];
+scoreboard_bank_s g_ScoreboardBanked[SCOREBOARD_MAX_INDEX + 1];
+
+static int g_scoreboardMatchReset = 0;
 
 namespace {
 
@@ -217,17 +220,13 @@ void DrawBasicBoard(int matchTotal) {
         row.name[sizeof(row.name) - 1] = 0;
         row.ping = static_cast<int>(pi.ping);
 
+        row.frags = g_ScoreboardData[i].frags;
+        row.headshots = g_ScoreboardData[i].headshots;
+        row.deaths = g_ScoreboardData[i].deaths;
         if (matchTotal != 0) {
-            player_record_s *record = MatchRecorder::GetPlayerRecord(i);
-            if (record != nullptr) {
-                row.frags = record->total.kills;
-                row.headshots = record->total.headshots;
-                row.deaths = record->total.deaths;
-            }
-        } else {
-            row.frags = g_ScoreboardData[i].frags;
-            row.headshots = g_ScoreboardData[i].headshots;
-            row.deaths = g_ScoreboardData[i].deaths;
+            row.frags += g_ScoreboardBanked[i].frags;
+            row.headshots += g_ScoreboardBanked[i].headshots;
+            row.deaths += g_ScoreboardBanked[i].deaths;
         }
 
         if (slot == 1 && n1 < SCOREBOARD_MAX_INDEX) {
@@ -286,6 +285,41 @@ void DrawBasicBoard(int matchTotal) {
     y += titleH + tableH + gap;
     draw_half_team(tableX, y, name2, slot2, n2, slot2Side, rowH);
 }
+
+void CScoreboard::OnScoreInfo(int playerID, int frags, int deaths, int teamID) {
+    scoreboard_entry_s *live = &g_ScoreboardData[playerID];
+    scoreboard_bank_s *bank = &g_ScoreboardBanked[playerID];
+    bool hadStats = live->frags != 0 || live->deaths != 0 || live->headshots != 0;
+    bool reset = frags == 0 && deaths == 0;
+
+    if (reset) {
+        if (hadStats && g_scoreboardMatchReset == 0) {
+            bank->frags += live->frags;
+            bank->deaths += live->deaths;
+            bank->headshots += live->headshots;
+        } else if (g_scoreboardMatchReset != 0) {
+            bank->frags = 0;
+            bank->deaths = 0;
+            bank->headshots = 0;
+        }
+        live->headshots = 0;
+    } else {
+        g_scoreboardMatchReset = 0;
+    }
+
+    live->id = playerID;
+    live->frags = frags;
+    live->score = frags;
+    live->deaths = deaths;
+    live->teamId = teamID;
+}
+
+void CScoreboard::OnMatchReset() {
+    ZeroMemory(g_ScoreboardBanked, sizeof(g_ScoreboardBanked));
+    g_scoreboardMatchReset = 1;
+}
+
+void CScoreboard::ClearMatchTotals() { ZeroMemory(g_ScoreboardBanked, sizeof(g_ScoreboardBanked)); }
 
 void CScoreboard::DrawHalf() { DrawBasicBoard(0); }
 

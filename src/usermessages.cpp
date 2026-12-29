@@ -104,6 +104,7 @@ auto TextMsg(const char *szMsgName, int iSize, void *pbuf) -> int {
         int result = oTextMsg(szMsgName, iSize, pbuf);
         if (gameCommencing) {
             MatchRecorder::OnGameCommencing();
+            CScoreboard::OnMatchReset();
         }
         return result;
     }
@@ -143,15 +144,7 @@ auto ScoreInfo(const char *szMsgName, int iSize, void *pbuf) -> int {
     }
 
     if (ok) {
-        if (frags == 0 && deaths == 0) {
-            g_ScoreboardData[playerID].headshots = 0;
-        }
-
-        g_ScoreboardData[playerID].id = playerID;
-        g_ScoreboardData[playerID].frags = frags;
-        g_ScoreboardData[playerID].score = frags;
-        g_ScoreboardData[playerID].deaths = deaths;
-        g_ScoreboardData[playerID].teamId = teamID;
+        CScoreboard::OnScoreInfo(playerID, frags, deaths, teamID);
         (void) classID;
     }
 
