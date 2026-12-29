@@ -1,3 +1,21 @@
+## v1.5.0 (2026-12-29)
+
+### Feat
+
+- save the current period into match totals with hltv_save_totals command
+- add match-total scoreboard
+
+### Fix
+
+- swap overlay slots when hltv_swap flips team sides
+- record scoreboard stats only while hltv_record is on
+- compute match-total scoreboard from banked period score
+- sort players like the original scoreboard
+
+### Refactor
+
+- include project headers explicitly instead of through pch.h
+
 ## v1.4.0 (2026-12-29)
 
 ### Feat
