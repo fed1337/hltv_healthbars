@@ -50,6 +50,8 @@ public:
     static void OnDeath(int killer, int victim, int headshot, char *weapon);
     static void OnOverlaySwap();
     static int IsRecording();
+    static int GetTeam1Side();
+    static int IsOverlaySwapped();
     static player_record_s *GetPlayerRecord(int index);
     static int GetRoundCount();
     static round_record_s *GetRound(int index);

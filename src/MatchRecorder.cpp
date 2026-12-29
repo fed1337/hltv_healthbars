@@ -339,6 +339,10 @@ static void FinishRound(int winnerSide) {
 
 int MatchRecorder::IsRecording() { return IsRecordingNow(); }
 
+int MatchRecorder::GetTeam1Side() { return g_team1Side; }
+
+int MatchRecorder::IsOverlaySwapped() { return g_overlaySwapped; }
+
 void MatchRecorder::Clear() {
     CConVars::setValue("team_1_score", 0);
     CConVars::setValue("team_2_score", 0);

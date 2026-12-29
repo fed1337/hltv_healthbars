@@ -19,42 +19,135 @@ namespace {
         return _stricmp(ra->name, rb->name);
     }
 
-    void draw_team_block(int panelLeft, int topY, char *teamTitle, score_row_s *rows, int rowCount, int titleR,
-                         int titleG, int titleB) {
-        const int rowH = static_cast<int>(CConVars::getConVarFloat("general_font_size")) + 4;
-        const int hdrR = 255;
-        const int hdrG = 140;
-        const int hdrB = 0;
+    const int kHalfRows = 5;
+    const int kHalfCols = 6;
+    const int kNickColW = 300;
+    const int kStatColW = 80;
 
-        int y = topY;
-        g_fontGeneral.Print(panelLeft, y, titleR, titleG, titleB, 255, FL_NONE, 0, teamTitle);
+    int half_player_side(int index) {
+        char *model = CHelpers::szGetPlayerModel(index);
+        if (model != nullptr && model[0] != 0) {
+            int team = CHelpers::iGetTeam(model);
+            if (team == 1 || team == 2) {
+                return team;
+            }
+        }
+
+        int teamId = g_ScoreboardData[index].teamId;
+        if (teamId == 1) {
+            return 1;
+        }
+        if (teamId == 2) {
+            return 2;
+        }
+        return 0;
+    }
+
+    int half_overlay_slot(int side) {
+        int team1Side = MatchRecorder::GetTeam1Side();
+        int matchTeam = (team1Side == side) ? 1 : 2;
+        if (MatchRecorder::IsOverlaySwapped()) {
+            matchTeam = 3 - matchTeam;
+        }
+        return matchTeam;
+    }
+
+    void half_side_color(int side, int *r, int *g, int *b) {
+        if (side == 2) {
+            *r = 4;
+            *g = 24;
+            *b = 168;
+        } else {
+            *r = 168;
+            *g = 24;
+            *b = 4;
+        }
+    }
+
+    void half_fill_rect(int x, int y, int w, int h, int r, int g, int b, int a) {
+        fillrgba(static_cast<GLfloat>(x), static_cast<GLfloat>(y), w, h, r, g, b, a);
+    }
+
+    void half_hline(int x, int y, int w) { half_fill_rect(x, y, w, 1, 255, 255, 255, 255); }
+
+    void half_vline(int x, int y, int h) { half_fill_rect(x, y, 1, h, 255, 255, 255, 255); }
+
+    void half_draw_inner_grid(int x, int y, int rowH, int tableW) {
+        int colX[kHalfCols + 1];
+        colX[0] = x;
+        colX[1] = x + kNickColW;
+        for (int i = 2; i <= kHalfCols; i++) {
+            colX[i] = colX[1] + ((i - 1) * kStatColW);
+        }
+
+        int tableH = rowH * (kHalfRows + 1);
+        for (int r = 1; r <= kHalfRows; r++) {
+            half_hline(x, y + (r * rowH), tableW);
+        }
+        for (int c = 1; c < kHalfCols; c++) {
+            half_vline(colX[c], y, tableH);
+        }
+    }
+
+    void half_print_stat(int rightX, int y, char *text) {
+        g_fontGeneral.Print(rightX, y, 255, 255, 255, 255, FL_RIGHT | FL_CENTER_Y, 0, text);
+    }
+
+    void draw_half_team(int x, int y, char *teamTitle, score_row_s *rows, int rowCount, int side, int rowH) {
+        int titleR = 255;
+        int titleG = 255;
+        int titleB = 255;
+        int rowR = 168;
+        int rowG = 24;
+        int rowB = 4;
+        int yOffset = static_cast<int>(CConVars::getConVarFloat("healthbar_font_yoffset"));
+        half_side_color(side, &titleR, &titleG, &titleB);
+        rowR = titleR;
+        rowG = titleG;
+        rowB = titleB;
+
+        g_fontGeneral.Print(x, y + (rowH / 2) + yOffset, titleR, titleG, titleB, 255, FL_CENTER_Y, 0, teamTitle);
         y += rowH;
 
-        g_fontGeneral.Print(panelLeft + 200, y, hdrR, hdrG, hdrB, 255, FL_RIGHT, 0, (char *) "Frags");
-        g_fontGeneral.Print(panelLeft + 260, y, hdrR, hdrG, hdrB, 255, FL_RIGHT, 0, (char *) "HS");
-        g_fontGeneral.Print(panelLeft + 320, y, hdrR, hdrG, hdrB, 255, FL_RIGHT, 0, (char *) "Death");
-        g_fontGeneral.Print(panelLeft + 380, y, hdrR, hdrG, hdrB, 255, FL_RIGHT, 0, (char *) "Ping");
-        y += rowH;
+        int tableW = kNickColW + (5 * kStatColW);
+        int textY = y + (rowH / 2) + yOffset;
+        g_fontGeneral.Print(x + 6, textY, 255, 255, 255, 255, FL_CENTER_Y, 0, (char *) "NICK");
+        half_print_stat(x + kNickColW + kStatColW - 6, textY, (char *) "FRAGS");
+        half_print_stat(x + kNickColW + (2 * kStatColW) - 6, textY, (char *) "HS");
+        half_print_stat(x + kNickColW + (3 * kStatColW) - 6, textY, (char *) "HS%%");
+        half_print_stat(x + kNickColW + (4 * kStatColW) - 6, textY, (char *) "DEATH");
+        half_print_stat(x + kNickColW + (5 * kStatColW) - 6, textY, (char *) "PING");
 
-        for (int i = 0; i < rowCount; i++) {
-            score_row_s *r = &rows[i];
-            g_fontGeneral.Print(panelLeft, y, 220, 220, 220, 255, FL_NONE, 0, r->name);
+        for (int i = 0; i < kHalfRows; i++) {
+            int rowY = y + ((i + 1) * rowH);
+            half_fill_rect(x, rowY, tableW, rowH, rowR, rowG, rowB, 192);
+            if (i >= rowCount) {
+                continue;
+            }
+
+            score_row_s *row = &rows[i];
+            int hsPercent = 0;
+            if (row->frags > 0) {
+                hsPercent = (row->headshots * 100) / row->frags;
+            }
 
             char buf[32];
-            sprintf(buf, "%d", r->frags);
-            g_fontGeneral.Print(panelLeft + 200, y, 255, 255, 255, 255, FL_RIGHT, 0, buf);
+            int rowTextY = rowY + (rowH / 2) + yOffset;
+            g_fontGeneral.Print(x + 6, rowTextY, 255, 255, 255, 255, FL_CENTER_Y, kNickColW - 12, row->name);
 
-            sprintf(buf, "%d", r->headshots);
-            g_fontGeneral.Print(panelLeft + 260, y, 255, 255, 255, 255, FL_RIGHT, 0, buf);
-
-            sprintf(buf, "%d", r->deaths);
-            g_fontGeneral.Print(panelLeft + 320, y, 255, 255, 255, 255, FL_RIGHT, 0, buf);
-
-            sprintf(buf, "%d", r->ping);
-            g_fontGeneral.Print(panelLeft + 380, y, 255, 255, 255, 255, FL_RIGHT, 0, buf);
-
-            y += rowH;
+            sprintf(buf, "%d", row->frags);
+            half_print_stat(x + kNickColW + kStatColW - 6, rowTextY, buf);
+            sprintf(buf, "%d", row->headshots);
+            half_print_stat(x + kNickColW + (2 * kStatColW) - 6, rowTextY, buf);
+            sprintf(buf, "%d", hsPercent);
+            half_print_stat(x + kNickColW + (3 * kStatColW) - 6, rowTextY, buf);
+            sprintf(buf, "%d", row->deaths);
+            half_print_stat(x + kNickColW + (4 * kStatColW) - 6, rowTextY, buf);
+            sprintf(buf, "%d", row->ping);
+            half_print_stat(x + kNickColW + (5 * kStatColW) - 6, rowTextY, buf);
         }
+
+        half_draw_inner_grid(x, y, rowH, tableW);
     }
 
 } // namespace
@@ -63,7 +156,7 @@ CScoreboard::CScoreboard() : bIsVisible(false) {}
 
 void CScoreboard::setVisible(bool value) { bIsVisible = value; }
 
-void CScoreboard::Draw() {
+void CScoreboard::DrawHalf() {
     g_ScreenInfo.iSize = sizeof(g_ScreenInfo);
     ENGINE.pfnGetScreenInfo(&g_ScreenInfo);
 
@@ -71,10 +164,17 @@ void CScoreboard::Draw() {
         return;
     }
 
-    score_row_s team1[SCOREBOARD_MAX_INDEX];
-    score_row_s team2[SCOREBOARD_MAX_INDEX];
+    score_row_s slot1[SCOREBOARD_MAX_INDEX];
+    score_row_s slot2[SCOREBOARD_MAX_INDEX];
     int n1 = 0;
     int n2 = 0;
+    int slot1Side = MatchRecorder::GetTeam1Side();
+    int slot2Side = (slot1Side == 1) ? 2 : 1;
+    if (MatchRecorder::IsOverlaySwapped()) {
+        int tmp = slot1Side;
+        slot1Side = slot2Side;
+        slot2Side = tmp;
+    }
 
     for (int i = 1; i <= SCOREBOARD_MAX_INDEX; i++) {
         hud_player_info_t pi{};
@@ -86,20 +186,12 @@ void CScoreboard::Draw() {
             continue;
         }
 
-        char *rawModel = CHelpers::szGetPlayerModel(i);
-        int team = CHelpers::iGetTeam(rawModel);
-        if (team == 0) {
-            int tid = g_ScoreboardData[i].teamId;
-            if (tid == 1) {
-                team = 1;
-            } else if (tid == 2 || tid == 3) {
-                team = 2;
-            }
-        }
-        if (team != 1 && team != 2) {
+        int side = half_player_side(i);
+        if (side != 1 && side != 2) {
             continue;
         }
 
+        int slot = half_overlay_slot(side);
         char stripped[64];
         StripTags(stripped, pi.name);
 
@@ -107,56 +199,60 @@ void CScoreboard::Draw() {
         row.slot = i;
         strncpy(row.name, stripped, sizeof(row.name) - 1);
         row.name[sizeof(row.name) - 1] = 0;
-
         row.frags = g_ScoreboardData[i].frags;
         row.headshots = g_ScoreboardData[i].headshots;
         row.deaths = g_ScoreboardData[i].deaths;
         row.ping = static_cast<int>(pi.ping);
 
-        if (team == 1) {
-            team1[n1++] = row;
-        } else {
-            team2[n2++] = row;
+        if (slot == 1 && n1 < SCOREBOARD_MAX_INDEX) {
+            slot1[n1++] = row;
+        } else if (slot == 2 && n2 < SCOREBOARD_MAX_INDEX) {
+            slot2[n2++] = row;
         }
     }
 
-    if (n1 == 0 && n2 == 0) {
-        return;
-    }
-
     if (n1 > 1) {
-        qsort(team1, n1, sizeof(score_row_s), compare_by_nickname);
+        qsort(slot1, n1, sizeof(score_row_s), compare_by_nickname);
     }
     if (n2 > 1) {
-        qsort(team2, n2, sizeof(score_row_s), compare_by_nickname);
+        qsort(slot2, n2, sizeof(score_row_s), compare_by_nickname);
+    }
+    if (n1 > kHalfRows) {
+        n1 = kHalfRows;
+    }
+    if (n2 > kHalfRows) {
+        n2 = kHalfRows;
     }
 
-    const int rowH = static_cast<int>(CConVars::getConVarFloat("general_font_size")) + 4;
-    const int headerRows = 2;
-    const int maxRows = (n1 > n2) ? n1 : n2;
-    const int blockH = ((headerRows + maxRows) * rowH) + 16;
-    const int panelW = 400;
-    const int gap = 24;
-    const int totalW = (panelW * 2) + gap;
+    const int rowH = static_cast<int>(CConVars::getConVarFloat("general_font_size")) + 10;
+    const int tableW = kNickColW + (5 * kStatColW);
+    const int pad = 20;
+    const int titleH = rowH;
+    const int tableH = rowH * (kHalfRows + 1);
+    const int gap = 22;
+    const int panelW = tableW + (pad * 2);
+    const int panelH = pad + titleH + tableH + gap + titleH + tableH + pad;
+    const int panelX = (g_ScreenInfo.iWidth - panelW) / 2;
+    const int panelY = (g_ScreenInfo.iHeight - panelH) / 2;
 
-    const int cx = g_ScreenInfo.iWidth / 2;
-    const int cy = g_ScreenInfo.iHeight / 2;
+    half_fill_rect(panelX, panelY, panelW, panelH, 0, 0, 0, 128);
+    half_hline(panelX, panelY, panelW);
+    half_hline(panelX, panelY + panelH - 1, panelW);
+    half_vline(panelX, panelY, panelH);
+    half_vline(panelX + panelW - 1, panelY, panelH);
 
-    const int leftT = cx - (totalW / 2);
-    const int leftCT = leftT + panelW + gap;
-    const int topY = cy - (blockH / 2);
-
-    fillrgba(static_cast<GLfloat>(leftT - 16), static_cast<GLfloat>(topY - 12), totalW + 32, blockH + 24, 0, 0, 0, 200);
-
-    char *nameT = CConVars::getConVarString("team_1_name");
-    char *nameCT = CConVars::getConVarString("team_2_name");
-    if (nameT == nullptr) {
-        nameT = (char *) "Terrorists";
+    char *name1 = CConVars::getConVarString("team_1_name");
+    char *name2 = CConVars::getConVarString("team_2_name");
+    if (name1 == nullptr || name1[0] == 0) {
+        name1 = (char *) "Team 1";
     }
-    if (nameCT == nullptr) {
-        nameCT = (char *) "Counter-Terrorists";
+    if (name2 == nullptr || name2[0] == 0) {
+        name2 = (char *) "Team 2";
     }
 
-    draw_team_block(leftT, topY, nameT, team1, n1, 255, 120, 40);
-    draw_team_block(leftCT, topY, nameCT, team2, n2, 160, 200, 255);
+    int tableX = panelX + pad;
+    int y = panelY + pad;
+    draw_half_team(tableX, y, name1, slot1, n1, slot1Side, rowH);
+    y += titleH + tableH + gap;
+    draw_half_team(tableX, y, name2, slot2, n2, slot2Side, rowH);
 }

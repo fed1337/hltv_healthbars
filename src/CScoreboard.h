@@ -18,7 +18,7 @@ extern scoreboard_entry_s g_ScoreboardData[SCOREBOARD_MAX_INDEX + 1];
 class CScoreboard {
 public:
     CScoreboard();
-    static void Draw();
+    static void DrawHalf();
     void setVisible(bool value);
 
 private:

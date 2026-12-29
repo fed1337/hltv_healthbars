@@ -36,8 +36,8 @@ auto Hook_HUD_Redraw(float flArg, int iArg) -> int {
         CHealthBars::Draw();
     }
 
-    if (CConVars::getConVarFloat("draw_scoreboard") == 1.F) {
-        CScoreboard::Draw();
+    if (CConVars::getConVarFloat("draw_half_scoreboard") == 1.F) {
+        CScoreboard::DrawHalf();
     }
 
     return result;

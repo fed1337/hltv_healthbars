@@ -280,7 +280,7 @@ void RegisterCommands() {
     commands->addCommand("increment", "Add 1 to a numeric cvar, e.g. hltv_increment hltv_team_1_score", cmd_Increment);
     commands->addCommand("decrement", "Subtract 1 from a numeric cvar, e.g. hltv_decrement hltv_team_1_score",
                          cmd_Decrement);
-    commands->addCommand("toggle", "Toggle a 0/1 cvar, e.g. hltv_toggle hltv_draw_scoreboard", cmd_Toggle);
+    commands->addCommand("toggle", "Toggle a 0/1 cvar, e.g. hltv_toggle hltv_draw_half_scoreboard", cmd_Toggle);
 
     commands->addCommand("print_available_fonts", "List installed fonts that can be used in font cvars",
                          PrintAvailableFonts);
@@ -290,7 +290,7 @@ void RegisterCommands() {
     cvars->addConVar("enable_roundtimer", "1", "Draw the overlay round timer (1=on, 0=off); bomb timer still shows");
     cvars->addConVar("draw_topbar", "0", "Draw the top bar (1=on, 0=off)");
     cvars->addConVar("draw_healthbars", "0", "Draw player health bars (1=on, 0=off)");
-    cvars->addConVar("draw_scoreboard", "0", "Draw the overlay scoreboard (1=on, 0=off)");
+    cvars->addConVar("draw_half_scoreboard", "0", "Draw the current-half basic scoreboard (1=on, 0=off)");
     cvars->addConVar("record", "0", "Record match stats and follow round wins (1=on, 0=off)");
 
     commands->addCommand("team_1_flag", "Set team 1 flag from a country code, e.g. hltv_team_1_flag ru",
