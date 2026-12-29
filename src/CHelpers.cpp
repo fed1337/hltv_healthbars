@@ -1,4 +1,8 @@
 #include "pch.h"
+#include "CHelpers.h"
+#include "dllmain.h"
+#include "snabbmakaroner.h"
+#include "sprite.h"
 
 auto CHelpers::bHasKitOrBomb(cl_entity_s *ent) -> bool { return (ent->curstate.body == 1); }
 

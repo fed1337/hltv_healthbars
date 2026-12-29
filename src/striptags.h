@@ -1,4 +1,4 @@
-#include "pch.h"
+#pragma once
 
 // Adds a tag to the linked list
 void AddTag(char *szTag);

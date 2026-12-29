@@ -1,4 +1,7 @@
-#include "pch.h"
+#pragma once
+
+#include "CHealthBars.h"
+#include "CTopBar.h"
 
 void ReinitializeFonts();
 

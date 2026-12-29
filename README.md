@@ -27,7 +27,7 @@ Mostly used by Counter-Strike 1.6 streamers in the 2010s.
 ## Quickstart
 
 1. Download the latest release
-2. Extract the archive into your counter strike 1.6 folder (replace existing files, it's harmless,
+2. Extract the archive into your counterstrike 1.6 folder (replace existing files, it's harmless,
    but you may want to make a backup first)
 3. Run the game
 4. Inject the dll in `<your game folder>/hltv_healthbars/hltv_healthbars.dll` to `hl.exe` process using
@@ -57,7 +57,7 @@ Unfortunatelly, newer versions of the game are not supported (yet).
 
 The overlay is configured from the in-game console. Commands and cvars use the `hltv_` prefix. Type `hltv_help` to list them.
 
-For 1280x720, run `exec 720.cfg`. That file sets fonts, layout, team defaults, and binds, then calls `hltv_reload`. If you change a font, name, or position cvar by hand, run `hltv_reload` afterwards.
+For 1280x720, run `exec 720.cfg`. That file sets fonts, layout, team defaults, and binds, then calls `hltv_reload`. If you change a font, name, or position cvar by hand, run `hltv_reload` afterward.
 
 If you do not play at 1280x720, copy `720.cfg` and adjust the position cvars.
 

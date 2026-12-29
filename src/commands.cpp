@@ -1,4 +1,19 @@
 #include "pch.h"
+#include "CCommands.h"
+#include "CConVars.h"
+#include "CFont.h"
+#include "CHelpers.h"
+#include "MatchRecorder.h"
+#include "commands.h"
+#include "dllmain.h"
+#include "hud_redraw.h"
+#include "hudglobals.h"
+#include "positions.h"
+#include "snabbmakaroner.h"
+#include "sprite.h"
+#include "striptags.h"
+#include "textures.h"
+#include "usermessages.h"
 
 auto commands = new CCommands();
 auto cvars = new CConVars();

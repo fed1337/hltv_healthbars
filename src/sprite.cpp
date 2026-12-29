@@ -1,4 +1,8 @@
 #include "pch.h"
+#include "CHelpers.h"
+#include "dllmain.h"
+#include "snabbmakaroner.h"
+#include "sprite.h"
 
 int g_iSpriteCount = 0;
 

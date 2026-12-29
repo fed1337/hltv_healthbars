@@ -1,4 +1,9 @@
+#pragma once
+
 #include "pch.h"
+#include "clientfuncs.h"
+#include "hudglobals.h"
+#include "sprite.h"
 
 extern DWORD g_dwHLTV;
 extern DWORD g_dwCommandList;

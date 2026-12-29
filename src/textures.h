@@ -1,3 +1,5 @@
+#pragma once
+
 #include "pch.h"
 
 struct hud_texture_s {

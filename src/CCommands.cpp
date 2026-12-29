@@ -1,4 +1,7 @@
 #include "pch.h"
+#include "CCommands.h"
+#include "dllmain.h"
+#include "snabbmakaroner.h"
 
 void CCommands::addCommand(char *szCommand, char *szDescription, void *pfnCommand) {
     auto *szPrefixedCommand = new char[64];

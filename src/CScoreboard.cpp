@@ -1,4 +1,14 @@
 #include "pch.h"
+#include "CConVars.h"
+#include "CFont.h"
+#include "CHelpers.h"
+#include "CScoreboard.h"
+#include "Drawing.h"
+#include "MatchRecorder.h"
+#include "dllmain.h"
+#include "hud_vidinit.h"
+#include "snabbmakaroner.h"
+#include "striptags.h"
 
 scoreboard_entry_s g_ScoreboardData[SCOREBOARD_MAX_INDEX + 1];
 

@@ -1,4 +1,7 @@
 #include "pch.h"
+#include "dllmain.h"
+#include "hudglobals.h"
+#include "roundtimer.h"
 
 int currentTick;
 int previousTick;

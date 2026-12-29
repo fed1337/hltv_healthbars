@@ -1,3 +1,7 @@
+#pragma once
+
+#include "dllmain.h"
+
 // dicks
 #define CLIENT g_oClient
 #define ENGINE g_oEngine

@@ -1,4 +1,4 @@
-#include "pch.h"
+#pragma once
 
 // just keeps track of added commands for printing a listing in console
 // EDITED to work with XOR'd strings

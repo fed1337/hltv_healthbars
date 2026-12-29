@@ -1,4 +1,13 @@
 #include "pch.h"
+#include "CConVars.h"
+#include "CFont.h"
+#include "CHealthBars.h"
+#include "CScoreboard.h"
+#include "CTopBar.h"
+#include "dllmain.h"
+#include "hud_redraw.h"
+#include "snabbmakaroner.h"
+#include "sprite.h"
 
 CTopBar *topbar = new CTopBar();
 CHealthBars *healthbars = new CHealthBars();

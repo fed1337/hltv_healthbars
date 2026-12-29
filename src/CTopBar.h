@@ -1,4 +1,6 @@
-#include "pch.h"
+#pragma once
+
+#include "textures.h"
 
 class CTopBar {
 public:

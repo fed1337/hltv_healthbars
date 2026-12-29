@@ -1,4 +1,4 @@
-#include "pch.h"
+#pragma once
 
 void DumpUserMessages();
 void HookUserMessages();

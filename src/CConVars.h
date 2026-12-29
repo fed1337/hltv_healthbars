@@ -1,4 +1,4 @@
-#include "pch.h"
+#pragma once
 
 // same but with cvars
 

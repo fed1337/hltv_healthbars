@@ -1,5 +1,10 @@
 #include "pch.h"
+#include "CConVars.h"
+#include "CHelpers.h"
+#include "CScoreboard.h"
 #include "MatchRecorder.h"
+#include "dllmain.h"
+#include "snabbmakaroner.h"
 
 enum { SIDE_NONE = 0, SIDE_T = 1, SIDE_CT = 2 };
 

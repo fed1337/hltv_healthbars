@@ -1,4 +1,10 @@
 #include "pch.h"
+#include "dllmain.h"
+#include "hook.h"
+#include "hud_frame.h"
+#include "hud_redraw.h"
+#include "hud_vidinit.h"
+#include "snabbmakaroner.h"
 
 using pfn_glDeleteTextures = void(WINAPI *)(GLsizei n, const GLuint *textures);
 pfn_glDeleteTextures original = nullptr;

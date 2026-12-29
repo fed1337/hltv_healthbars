@@ -1,6 +1,6 @@
-#include "pch.h"
-
 #pragma once
+
+#include "pch.h"
 
 template<class T>
 void swap(T &a, T &b) noexcept {

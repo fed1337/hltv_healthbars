@@ -1,3 +1,5 @@
+#pragma once
+
 #include "pch.h"
 
 struct sprite_data_s {

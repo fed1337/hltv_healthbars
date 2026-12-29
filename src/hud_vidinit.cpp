@@ -1,4 +1,12 @@
 #include "pch.h"
+#include "CHelpers.h"
+#include "dllmain.h"
+#include "hud_redraw.h"
+#include "hud_vidinit.h"
+#include "hudglobals.h"
+#include "snabbmakaroner.h"
+#include "sprite.h"
+#include "textures.h"
 
 SCREENINFO g_ScreenInfo;
 

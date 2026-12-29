@@ -1,4 +1,4 @@
-#include "pch.h"
+#pragma once
 
 struct pos_s {
     int x;

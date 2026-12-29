@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "striptags.h"
 
 struct tag_s {
     tag_s *pNext;

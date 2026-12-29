@@ -1,6 +1,6 @@
-#include "pch.h"
-
 #pragma once
+
+#include "textures.h"
 
 // globals related to what is shown on the hud
 // updated from usermessages or commands

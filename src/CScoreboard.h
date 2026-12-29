@@ -1,4 +1,4 @@
-#include "pch.h"
+#pragma once
 
 #define SCOREBOARD_MAX_INDEX 32
 

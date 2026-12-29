@@ -1,4 +1,6 @@
-#include "pch.h"
+#pragma once
+
+#include "CHealthBar.h"
 
 class CClassicHealthBar final : public CHealthBar {
 public:

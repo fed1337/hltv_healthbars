@@ -1,3 +1,5 @@
+#pragma once
+
 #include "pch.h"
 
 void fillrgba(GLfloat x, GLfloat y, int w, int h, UCHAR r, UCHAR g, UCHAR b, UCHAR a);

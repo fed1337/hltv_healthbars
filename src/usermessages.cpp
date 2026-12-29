@@ -1,4 +1,12 @@
 #include "pch.h"
+#include "CConVars.h"
+#include "CScoreboard.h"
+#include "MatchRecorder.h"
+#include "dllmain.h"
+#include "hudglobals.h"
+#include "parsemsg.h"
+#include "snabbmakaroner.h"
+#include "usermessages.h"
 
 // the complete struct is probably in the SDK somewhere, bleh
 struct UserMessageList_s {

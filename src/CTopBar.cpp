@@ -1,4 +1,14 @@
 #include "pch.h"
+#include "CConVars.h"
+#include "CFont.h"
+#include "CHelpers.h"
+#include "CTopBar.h"
+#include "Drawing.h"
+#include "MatchRecorder.h"
+#include "dllmain.h"
+#include "hudglobals.h"
+#include "positions.h"
+#include "textures.h"
 
 CTopBar::CTopBar() = default;
 

@@ -1,6 +1,6 @@
-#include "pch.h"
-
 #pragma once
+
+#include "pch.h"
 
 using cl_clientfunc_t = struct cl_clientfuncs_s {
     int (*Initialize)(cl_enginefunc_t *, int);

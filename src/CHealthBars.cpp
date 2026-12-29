@@ -1,4 +1,10 @@
 #include "pch.h"
+#include "CClassicHealthBar.h"
+#include "CHealthBars.h"
+#include "CHelpers.h"
+#include "dllmain.h"
+#include "positions.h"
+#include "snabbmakaroner.h"
 
 void CHealthBars::Draw() {
     if ((g_Positions.iArrPosCT == nullptr) || (g_Positions.iArrPosT == nullptr)) {
