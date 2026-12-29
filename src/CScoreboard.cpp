@@ -23,10 +23,16 @@ namespace {
         int ping;
     };
 
-    int compare_by_nickname(const void *a, const void *b) {
+    int compare_by_frags(const void *a, const void *b) {
         const auto *ra = static_cast<const score_row_s *>(a);
         const auto *rb = static_cast<const score_row_s *>(b);
-        return _stricmp(ra->name, rb->name);
+        if (ra->frags != rb->frags) {
+            return rb->frags - ra->frags;
+        }
+        if (ra->deaths != rb->deaths) {
+            return ra->deaths - rb->deaths;
+        }
+        return ra->slot - rb->slot;
     }
 
     const int kHalfRows = 5;
@@ -232,10 +238,10 @@ void DrawBasicBoard(int matchTotal) {
     }
 
     if (n1 > 1) {
-        qsort(slot1, n1, sizeof(score_row_s), compare_by_nickname);
+        qsort(slot1, n1, sizeof(score_row_s), compare_by_frags);
     }
     if (n2 > 1) {
-        qsort(slot2, n2, sizeof(score_row_s), compare_by_nickname);
+        qsort(slot2, n2, sizeof(score_row_s), compare_by_frags);
     }
     if (n1 > kHalfRows) {
         n1 = kHalfRows;
