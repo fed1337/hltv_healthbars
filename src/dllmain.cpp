@@ -55,10 +55,9 @@ BOOL APIENTRY DllMain(HMODULE hModule, DWORD ul_reason_for_call, LPVOID lpReserv
             CreateThread(nullptr, 0, reinterpret_cast<LPTHREAD_START_ROUTINE>(InitializeHack), nullptr, 0, nullptr);
             break;
         case DLL_THREAD_ATTACH:
-            break;
         case DLL_THREAD_DETACH:
-            break;
         case DLL_PROCESS_DETACH:
+        default:
             break;
     }
     return TRUE;

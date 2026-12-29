@@ -65,14 +65,14 @@ void CTopBar::drawTeam2(char *szTeam) {
 
 void CTopBar::drawTeam1Score(int score) {
     char szScore[16];
-    int color = MatchRecorder::IsRecording() ? 255 : 160;
+    int color = MatchRecorder::IsRecording() != 0 ? 255 : 160;
     sprintf(szScore, "%d", score);
     g_fontTeamScore.Print(g_Positions.team_1_teamScore_pos.x, g_Positions.team_1_teamScore_pos.y, color, color, color,
                           255, FL_CENTER_X | FL_BACKDROP, 0, szScore);
 }
 void CTopBar::drawTeam2Score(int score) {
     char szScore[16];
-    int color = MatchRecorder::IsRecording() ? 255 : 160;
+    int color = MatchRecorder::IsRecording() != 0 ? 255 : 160;
     sprintf(szScore, "%d", score);
     g_fontTeamScore.Print(g_Positions.team_2_teamScore_pos.x, g_Positions.team_2_teamScore_pos.y, color, color, color,
                           255, FL_CENTER_X | FL_BACKDROP, 0, szScore);

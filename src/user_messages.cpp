@@ -88,7 +88,7 @@ auto RoundTime(const char *szMsgName, int iSize, void *pbuf) -> int {
 pfnUserMsgHook oTextMsg;
 auto TextMsg(const char *szMsgName, int iSize, void *pbuf) -> int {
     BEGIN_READ(pbuf, iSize);
-    int destinationType = READ_BYTE();
+    (void) READ_BYTE(); // TextMsg destination; the byte still has to be consumed
     char *message = READ_STRING();
     if (strcmp(message, "#Bomb_Planted") == 0) {
         g_HUD_Vars.bBombPlanted = true;
@@ -100,9 +100,9 @@ auto TextMsg(const char *szMsgName, int iSize, void *pbuf) -> int {
     }
 
     {
-        int gameCommencing = strcmp(message, "#Game_Commencing") == 0;
+        int gameCommencing = static_cast<int>(strcmp(message, "#Game_Commencing") == 0);
         int result = oTextMsg(szMsgName, iSize, pbuf);
-        if (gameCommencing) {
+        if (gameCommencing != 0) {
             MatchRecorder::OnGameCommencing();
         }
         return result;

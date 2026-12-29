@@ -66,15 +66,16 @@ namespace {
     int half_overlay_slot(int side) {
         int team1Side = MatchRecorder::GetTeam1Side();
         int slot = (team1Side == side) ? 1 : 2;
-        if (MatchRecorder::IsOverlaySwapped()) {
+        if (MatchRecorder::IsOverlaySwapped() != 0) {
             slot = 3 - slot;
         }
         return slot;
     }
 
     int recorded_has_row(const scoreboard_record_s *record) {
-        return record->name[0] != 0 || record->frags != 0 || record->deaths != 0 || record->headshots != 0 ||
-               record->bankFrags != 0 || record->bankDeaths != 0 || record->bankHeadshots != 0;
+        return static_cast<int>(record->name[0] != 0 || record->frags != 0 || record->deaths != 0 ||
+                                record->headshots != 0 || record->bankFrags != 0 || record->bankDeaths != 0 ||
+                                record->bankHeadshots != 0);
     }
 
     void add_current_half_to_bank(scoreboard_record_s *record) {
@@ -239,7 +240,7 @@ void DrawBasicBoard(int matchTotal) {
     int n2 = 0;
     int slot1Side = MatchRecorder::GetTeam1Side();
     int slot2Side = (slot1Side == 1) ? 2 : 1;
-    if (MatchRecorder::IsOverlaySwapped()) {
+    if (MatchRecorder::IsOverlaySwapped() != 0) {
         int tmp = slot1Side;
         slot1Side = slot2Side;
         slot2Side = tmp;
@@ -254,18 +255,18 @@ void DrawBasicBoard(int matchTotal) {
         int slot;
         int connected = 0;
 
-        if (MatchRecorder::IsRecording()) {
+        if (MatchRecorder::IsRecording() != 0) {
             remember_player(i);
         }
 
-        if (!recorded_has_row(record) || record->name[0] == 0) {
+        if (recorded_has_row(record) == 0 || record->name[0] == 0) {
             continue;
         }
 
         ENGINE.pfnGetPlayerInfo(i, &pi);
-        connected = pi.name != nullptr && pi.name[0] != 0 && pi.spectator == 0;
+        connected = static_cast<int>(pi.name != nullptr && pi.name[0] != 0 && pi.spectator == 0);
         side = record->side;
-        if (connected) {
+        if (connected != 0) {
             int liveSide = half_player_side(i);
             if (liveSide == 1 || liveSide == 2) {
                 side = liveSide;
@@ -281,7 +282,7 @@ void DrawBasicBoard(int matchTotal) {
         row.slot = i;
         strncpy(row.name, record->name, sizeof(row.name) - 1);
         row.name[sizeof(row.name) - 1] = 0;
-        row.ping = connected ? static_cast<int>(pi.ping) : 0;
+        row.ping = connected != 0 ? static_cast<int>(pi.ping) : 0;
 
         row.frags = record->frags;
         row.headshots = record->headshots;
@@ -518,7 +519,7 @@ void DrawClutchBoard(int matchTotal) {
         return;
     }
 
-    if (MatchRecorder::IsOverlaySwapped()) {
+    if (MatchRecorder::IsOverlaySwapped() != 0) {
         int tmp = slot1Side;
         slot1Side = slot2Side;
         slot2Side = tmp;
@@ -534,17 +535,17 @@ void DrawClutchBoard(int matchTotal) {
         int connected = 0;
         int col;
 
-        if (MatchRecorder::IsRecording()) {
+        if (MatchRecorder::IsRecording() != 0) {
             remember_player(i);
         }
-        if (!recorded_has_row(record) || record->name[0] == 0) {
+        if (recorded_has_row(record) == 0 || record->name[0] == 0) {
             continue;
         }
 
         ENGINE.pfnGetPlayerInfo(i, &pi);
-        connected = pi.name != nullptr && pi.name[0] != 0 && pi.spectator == 0;
+        connected = static_cast<int>(pi.name != nullptr && pi.name[0] != 0 && pi.spectator == 0);
         side = record->side;
-        if (connected) {
+        if (connected != 0) {
             int liveSide = half_player_side(i);
             if (liveSide == 1 || liveSide == 2) {
                 side = liveSide;
