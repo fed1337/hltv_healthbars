@@ -49,5 +49,9 @@ auto Hook_HUD_Redraw(float flArg, int iArg) -> int {
         CScoreboard::DrawHalf();
     }
 
+    if (CConVars::getConVarFloat("draw_total_scoreboard") == 1.F) {
+        CScoreboard::DrawTotal();
+    }
+
     return result;
 }

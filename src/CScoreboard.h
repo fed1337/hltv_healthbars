@@ -19,6 +19,7 @@ class CScoreboard {
 public:
     CScoreboard();
     static void DrawHalf();
+    static void DrawTotal();
     void setVisible(bool value);
 
 private:

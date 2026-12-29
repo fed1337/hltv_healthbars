@@ -166,7 +166,7 @@ CScoreboard::CScoreboard() : bIsVisible(false) {}
 
 void CScoreboard::setVisible(bool value) { bIsVisible = value; }
 
-void CScoreboard::DrawHalf() {
+void DrawBasicBoard(int matchTotal) {
     g_ScreenInfo.iSize = sizeof(g_ScreenInfo);
     ENGINE.pfnGetScreenInfo(&g_ScreenInfo);
 
@@ -209,10 +209,20 @@ void CScoreboard::DrawHalf() {
         row.slot = i;
         strncpy(row.name, stripped, sizeof(row.name) - 1);
         row.name[sizeof(row.name) - 1] = 0;
-        row.frags = g_ScoreboardData[i].frags;
-        row.headshots = g_ScoreboardData[i].headshots;
-        row.deaths = g_ScoreboardData[i].deaths;
         row.ping = static_cast<int>(pi.ping);
+
+        if (matchTotal != 0) {
+            player_record_s *record = MatchRecorder::GetPlayerRecord(i);
+            if (record != nullptr) {
+                row.frags = record->total.kills;
+                row.headshots = record->total.headshots;
+                row.deaths = record->total.deaths;
+            }
+        } else {
+            row.frags = g_ScoreboardData[i].frags;
+            row.headshots = g_ScoreboardData[i].headshots;
+            row.deaths = g_ScoreboardData[i].deaths;
+        }
 
         if (slot == 1 && n1 < SCOREBOARD_MAX_INDEX) {
             slot1[n1++] = row;
@@ -241,9 +251,10 @@ void CScoreboard::DrawHalf() {
     const int tableH = rowH * (kHalfRows + 1);
     const int gap = 22;
     const int panelW = tableW + (pad * 2);
-    const int panelH = pad + titleH + tableH + gap + titleH + tableH + pad;
+    const int panelH = pad + titleH + titleH + tableH + gap + titleH + tableH + pad;
     const int panelX = (g_ScreenInfo.iWidth - panelW) / 2;
     const int panelY = (g_ScreenInfo.iHeight - panelH) / 2;
+    const int yOffset = static_cast<int>(CConVars::getConVarFloat("healthbar_font_yoffset"));
 
     half_fill_rect(panelX, panelY, panelW, panelH, 0, 0, 0, 128);
     half_hline(panelX, panelY, panelW);
@@ -262,7 +273,14 @@ void CScoreboard::DrawHalf() {
 
     int tableX = panelX + pad;
     int y = panelY + pad;
+    g_fontGeneral.Print(panelX + (panelW / 2), y + (rowH / 2) + yOffset, 255, 255, 255, 255, FL_CENTER_X | FL_CENTER_Y,
+                        0, matchTotal != 0 ? (char *) "MATCH TOTAL" : (char *) "CURRENT HALF");
+    y += titleH;
     draw_half_team(tableX, y, name1, slot1, n1, slot1Side, rowH);
     y += titleH + tableH + gap;
     draw_half_team(tableX, y, name2, slot2, n2, slot2Side, rowH);
 }
+
+void CScoreboard::DrawHalf() { DrawBasicBoard(0); }
+
+void CScoreboard::DrawTotal() { DrawBasicBoard(1); }

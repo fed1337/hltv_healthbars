@@ -306,6 +306,7 @@ void RegisterCommands() {
     cvars->addConVar("draw_topbar", "0", "Draw the top bar (1=on, 0=off)");
     cvars->addConVar("draw_healthbars", "0", "Draw player health bars (1=on, 0=off)");
     cvars->addConVar("draw_half_scoreboard", "0", "Draw the current-half basic scoreboard (1=on, 0=off)");
+    cvars->addConVar("draw_total_scoreboard", "0", "Draw the match-total basic scoreboard (1=on, 0=off)");
     cvars->addConVar("record", "0", "Record match stats and follow round wins (1=on, 0=off)");
 
     commands->addCommand("team_1_flag", "Set team 1 flag from a country code, e.g. hltv_team_1_flag ru",

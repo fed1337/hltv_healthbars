@@ -14,7 +14,7 @@ Mostly used by Counter-Strike 1.6 streamers in the 2010s.
 - Set up team names and flags
 - Team total score
 - Round & bomb timers
-- Current-half scoreboard with headshot count (hold `Shift` by default, see `720.cfg`)
+- Current-half and match-total scoreboards with headshot count
 - Health bars
     - Side
     - Nickname
@@ -82,6 +82,7 @@ If you do not play at 1280x720, copy `720.cfg` and adjust the position cvars.
 | `hltv_draw_topbar` | Top bar |
 | `hltv_draw_healthbars` | Health bars |
 | `hltv_draw_half_scoreboard` | Current-half scoreboard |
+| `hltv_draw_total_scoreboard` | Match-total scoreboard |
 | `hltv_enable_roundtimer` | Round timer; the bomb timer still shows when this is off |
 | `hltv_c4timer` | Bomb timer length in seconds; match the server `mp_c4timer` |
 
@@ -118,7 +119,8 @@ Some shipped resources use `Roboto Condensed` from [Google Fonts](https://fonts.
 
 | Key | Command |
 | --- | --- |
-| `Shift` | Hold to show the current-half scoreboard |
+| `TAB` | Hold to show the current-half scoreboard |
+| `SHIFT` | Hold to show the match-total scoreboard |
 | `F9` | Toggle `hltv_record` |
 | `Insert` / `Delete` | Increment / decrement team 1 series score |
 | `Page Up` / `Page Down` | Increment / decrement team 2 series score |
