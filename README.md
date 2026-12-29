@@ -71,9 +71,22 @@ If you do not play at 1280x720, copy `720.cfg` and adjust the position cvars.
 | `hltv_swap` | Swap overlay names, flags, series scores, and which side is team 1 |
 | `hltv_increment <cvar>` / `hltv_decrement <cvar>` | Add or subtract 1, used for manual score edits |
 | `hltv_record` | `1` records series scores and basic scoreboard stats; `0` freezes those values and draws the series scores gray |
+| `hltv_save_totals` | Save the current recorded half into match totals, once |
 | `hltv_clear_record` | Set both series scores to 0 and clear recorded stats |
 
 `team_1` starts as T and `team_2` starts as CT. A game side swap does not flip the teams. Press `hltv_swap` to flip overlay layout and team sides together. `#Game_Commencing` does not clear recorded totals.
+
+### Recording a match
+
+Half length is manual. The overlay does not treat round 15, a score reset, or a restart as the end of a half.
+
+1. `hltv_record 1` when the half should start counting.
+2. After the last counted round, before the restart and warmup rounds, run `hltv_save_totals`.
+3. `hltv_record 0` so later kills and rounds do not change the boards or the series score.
+4. `hltv_swap` if the sides changed.
+5. After the restart, when the next half should start counting, `hltv_record 1` again.
+
+Save before turning recording off if that half should enter the totals. `hltv_record 0` freezes the boards and does not save by itself. `hltv_swap` only flips teams. A second `hltv_save_totals` does not add the same half again. Press `hltv_record 1` after the restart, not while the saved half is still the one on screen. `hltv_clear_record` clears saved totals, the current half, and the series scores.
 
 ### Overlay toggles
 
@@ -136,6 +149,7 @@ Some shipped resources use `Roboto Condensed` from [Google Fonts](https://fonts.
 | `hltv_reload` | Reload fonts, positions, and team names from cvars |
 | `hltv_strip_tag [TAG]` | Hide a tag in player names |
 | `hltv_clear_tags` | Remove stripped tags |
+| `hltv_save_totals` | Save the current recorded half into match totals |
 | `hltv_connect <ip>` | Connect through the plugin command; plain `connect` is blocked |
 
 ## Building from source

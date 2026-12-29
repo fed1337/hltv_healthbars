@@ -40,6 +40,7 @@ public:
     static void OnScoreInfo(int playerID, int frags, int deaths, int teamID);
     static void OnDeath(int killer, int victim, int headshot);
     static void SyncRecordState();
+    static int SaveTotals();
     static void ClearMatchTotals();
     void setVisible(bool value);
 

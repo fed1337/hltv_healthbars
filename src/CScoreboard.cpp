@@ -14,6 +14,7 @@ scoreboard_entry_s g_ScoreboardData[SCOREBOARD_MAX_INDEX + 1];
 scoreboard_record_s g_ScoreboardRecord[SCOREBOARD_MAX_INDEX + 1];
 
 static int g_recordWasOn = 0;
+static int g_currentHalfSaved = 0;
 
 namespace {
 
@@ -72,10 +73,13 @@ namespace {
                record->bankFrags != 0 || record->bankDeaths != 0 || record->bankHeadshots != 0;
     }
 
-    void bank_recorded_half(scoreboard_record_s *record) {
+    void add_current_half_to_bank(scoreboard_record_s *record) {
         record->bankFrags += record->frags;
         record->bankDeaths += record->deaths;
         record->bankHeadshots += record->headshots;
+    }
+
+    void clear_current_half(scoreboard_record_s *record) {
         record->frags = 0;
         record->deaths = 0;
         record->headshots = 0;
@@ -264,9 +268,14 @@ void DrawBasicBoard(int matchTotal) {
         row.headshots = record->headshots;
         row.deaths = record->deaths;
         if (matchTotal != 0) {
-            row.frags += record->bankFrags;
-            row.headshots += record->bankHeadshots;
-            row.deaths += record->bankDeaths;
+            row.frags = record->bankFrags;
+            row.headshots = record->bankHeadshots;
+            row.deaths = record->bankDeaths;
+            if (g_currentHalfSaved == 0) {
+                row.frags += record->frags;
+                row.headshots += record->headshots;
+                row.deaths += record->deaths;
+            }
         }
 
         if (slot == 1 && n1 < SCOREBOARD_MAX_INDEX) {
@@ -331,12 +340,13 @@ void CScoreboard::SyncRecordState() {
     int i;
 
     if (recording != 0 && g_recordWasOn == 0) {
-        for (i = 1; i <= SCOREBOARD_MAX_INDEX; i++) {
-            scoreboard_record_s *record = &g_ScoreboardRecord[i];
-            if (record->seen != 0 && record->seenFrags == 0 && record->seenDeaths == 0 &&
-                (record->frags != 0 || record->deaths != 0 || record->headshots != 0)) {
-                bank_recorded_half(record);
+        if (g_currentHalfSaved != 0) {
+            for (i = 1; i <= SCOREBOARD_MAX_INDEX; i++) {
+                clear_current_half(&g_ScoreboardRecord[i]);
             }
+            g_currentHalfSaved = 0;
+        }
+        for (i = 1; i <= SCOREBOARD_MAX_INDEX; i++) {
             remember_player(i);
         }
     }
@@ -358,15 +368,9 @@ void CScoreboard::OnScoreInfo(int playerID, int frags, int deaths, int teamID) {
     live->deaths = deaths;
     live->teamId = teamID;
 
-    if (record->seen != 0 && recording != 0) {
-        if (frags == 0 && deaths == 0) {
-            if (record->frags != 0 || record->deaths != 0 || record->headshots != 0) {
-                bank_recorded_half(record);
-            }
-        } else {
-            record->frags += frags - record->seenFrags;
-            record->deaths += deaths - record->seenDeaths;
-        }
+    if (record->seen != 0 && recording != 0 && g_currentHalfSaved == 0 && (frags != 0 || deaths != 0)) {
+        record->frags += frags - record->seenFrags;
+        record->deaths += deaths - record->seenDeaths;
         remember_player(playerID);
     }
 
@@ -377,7 +381,7 @@ void CScoreboard::OnScoreInfo(int playerID, int frags, int deaths, int teamID) {
 
 void CScoreboard::OnDeath(int killer, int victim, int headshot) {
     SyncRecordState();
-    if (MatchRecorder::IsRecording() == 0) {
+    if (MatchRecorder::IsRecording() == 0 || g_currentHalfSaved != 0) {
         return;
     }
     if (killer >= 1 && killer <= SCOREBOARD_MAX_INDEX && killer != victim && headshot == 1) {
@@ -389,8 +393,23 @@ void CScoreboard::OnDeath(int killer, int victim, int headshot) {
     }
 }
 
+int CScoreboard::SaveTotals() {
+    int i;
+
+    if (g_currentHalfSaved != 0) {
+        return 0;
+    }
+
+    for (i = 1; i <= SCOREBOARD_MAX_INDEX; i++) {
+        add_current_half_to_bank(&g_ScoreboardRecord[i]);
+    }
+    g_currentHalfSaved = 1;
+    return 1;
+}
+
 void CScoreboard::ClearMatchTotals() {
     ZeroMemory(g_ScoreboardRecord, sizeof(g_ScoreboardRecord));
+    g_currentHalfSaved = 0;
     g_recordWasOn = MatchRecorder::IsRecording();
 }
 

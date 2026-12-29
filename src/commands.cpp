@@ -208,6 +208,14 @@ void cmd_ClearRecord() {
     CONPRINTF("Match record cleared.\r\n");
 }
 
+void cmd_SaveTotals() {
+    if (CScoreboard::SaveTotals() != 0) {
+        CONPRINTF("Current half saved to match totals.\r\n");
+    } else {
+        CONPRINTF("Current half is already saved to match totals.\r\n");
+    }
+}
+
 // adds a substr to be stripped
 void cmd_StripTag() {
     if (ARGC != 2) {
@@ -293,6 +301,7 @@ void RegisterCommands() {
     commands->addCommand("clear_tags", "Remove all stripped name tags", cmd_ClearTags);
     commands->addCommand("swap", "Swap team names, flags, and cumulative scores", cmd_Swap);
     commands->addCommand("clear_record", "Clear recorded scores and stats", cmd_ClearRecord);
+    commands->addCommand("save_totals", "Save the current recorded half into match totals", cmd_SaveTotals);
 
     commands->addCommand("increment", "Add 1 to a numeric cvar, e.g. hltv_increment hltv_team_1_score", cmd_Increment);
     commands->addCommand("decrement", "Subtract 1 from a numeric cvar, e.g. hltv_decrement hltv_team_1_score",
