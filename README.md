@@ -74,7 +74,7 @@ If you do not play at 1280x720, copy `720.cfg` and adjust the position cvars.
 | `hltv_save_totals` | Save the current recorded half into match totals, once |
 | `hltv_clear_record` | Set both series scores to 0 and clear recorded stats |
 
-`team_1` starts as T and `team_2` starts as CT. A game side swap does not flip the teams. Press `hltv_swap` to flip overlay layout and team sides together. `#Game_Commencing` does not clear recorded totals.
+`team_1` starts as T and `team_2` starts as CT. A game side swap does not flip the teams. Press `hltv_swap` to flip team sides and move names, flags, and series scores to the other overlay slot. A later round win is added to the slot that currently shows the winning team. `#Game_Commencing` does not clear recorded totals.
 
 ### Recording a match
 

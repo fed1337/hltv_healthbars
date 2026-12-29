@@ -65,7 +65,11 @@ namespace {
 
     int half_overlay_slot(int side) {
         int team1Side = MatchRecorder::GetTeam1Side();
-        return (team1Side == side) ? 1 : 2;
+        int slot = (team1Side == side) ? 1 : 2;
+        if (MatchRecorder::IsOverlaySwapped()) {
+            slot = 3 - slot;
+        }
+        return slot;
     }
 
     int recorded_has_row(const scoreboard_record_s *record) {
@@ -225,6 +229,11 @@ void DrawBasicBoard(int matchTotal) {
     int n2 = 0;
     int slot1Side = MatchRecorder::GetTeam1Side();
     int slot2Side = (slot1Side == 1) ? 2 : 1;
+    if (MatchRecorder::IsOverlaySwapped()) {
+        int tmp = slot1Side;
+        slot1Side = slot2Side;
+        slot2Side = tmp;
+    }
 
     CScoreboard::SyncRecordState();
 

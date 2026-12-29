@@ -116,7 +116,13 @@ static int TeamForSide(int side) {
     return 2;
 }
 
-static int OverlaySlotForSide(int side) { return TeamForSide(side); }
+static int OverlaySlotForSide(int side) {
+    int team = TeamForSide(side);
+    if (g_overlaySwapped) {
+        team = 3 - team;
+    }
+    return team;
+}
 
 static side_stat_s *SideBucket(player_record_s *player, int side) {
     if (side == SIDE_T) {
