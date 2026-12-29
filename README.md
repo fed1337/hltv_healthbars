@@ -14,7 +14,7 @@ Mostly used by Counter-Strike 1.6 streamers in the 2010s.
 - Set up team names and flags
 - Team total score
 - Round & bomb timers
-- Fancy scoreboard with headshot count (binded to `o` by default, see `720.cfg`)
+- Current-half scoreboard with headshot count (hold `Shift` by default, see `720.cfg`)
 - Health bars
     - Side
     - Nickname
@@ -24,7 +24,7 @@ Mostly used by Counter-Strike 1.6 streamers in the 2010s.
     - Reloading status (Weapon icon turns orange)
     - Bomb planting (C4 icon turns orange)
 
-## Usage
+## Quickstart
 
 1. Download the latest release
 2. Extract the archive into your counter strike 1.6 folder (replace existing files, it's harmless,
@@ -32,13 +32,10 @@ Mostly used by Counter-Strike 1.6 streamers in the 2010s.
 3. Run the game
 4. Inject the dll in `<your game folder>/hltv_healthbars/hltv_healthbars.dll` to `hl.exe` process using
    [Extreme Injector](https://github.com/master131/extremeinjector) or any other suitable tool
-5. If you run page in 1280x720 resolution then just open in-game console and type `exec 720.cfg`
+5. If you run game in 1280x720 resolution then just open in-game console and type `exec 720.cfg`
 6. Connect to HLTV server with `hltv_connect IP` or play a demo
 7. Type `hltv_help` to print available commands
 8. Enjoy
-9. (optional) Download & install `Roboto Condensed` font
-   from [Google Fonts](https://fonts.google.com/specimen/Roboto+Condensed)
-10. (optional) If you do not want to run the game in 1280x720, copy `720.cfg` and adjust accordingly
 
 Tested on
 ```text
@@ -55,6 +52,89 @@ Unfortunatelly, newer versions of the game are not supported (yet).
 2. You will **not** get VAC-banned if you play a demo or connect to HLTV server.
 3. Therefore `connect` command is disabled and renamed to `hltv_connect` however, it does **not** distinguish
    between HLTV server and HLDS.
+
+## Configuration
+
+The overlay is configured from the in-game console. Commands and cvars use the `hltv_` prefix. Type `hltv_help` to list them.
+
+For 1280x720, run `exec 720.cfg`. That file sets fonts, layout, team defaults, and binds, then calls `hltv_reload`. If you change a font, name, or position cvar by hand, run `hltv_reload` afterwards.
+
+If you do not play at 1280x720, copy `720.cfg` and adjust the position cvars.
+
+### Teams, flags, and score
+
+| Cvar / command | Purpose |
+| --- | --- |
+| `hltv_team_1_name` / `hltv_team_2_name` | Team names on the top bar and scoreboard |
+| `hltv_team_1_flag <cc>` / `hltv_team_2_flag <cc>` | Flag from a country code, for example `hltv_team_1_flag ru` |
+| `hltv_team_1_score` / `hltv_team_2_score` | Cumulative / series score |
+| `hltv_swap` | Swap overlay names, flags, and series scores |
+| `hltv_increment <cvar>` / `hltv_decrement <cvar>` | Add or subtract 1, used for manual score edits |
+| `hltv_record` | `1` records match stats and follows round wins; `0` pauses that and draws the series scores gray |
+| `hltv_clear_record` | Set both series scores to 0 and clear recorded stats |
+
+`team_1` starts as T and `team_2` starts as CT. A game side swap keeps the series totals with the teams. `hltv_swap` only changes the overlay layout.
+
+### Overlay toggles
+
+| Cvar | Purpose |
+| --- | --- |
+| `hltv_draw_topbar` | Top bar |
+| `hltv_draw_healthbars` | Health bars |
+| `hltv_draw_half_scoreboard` | Current-half scoreboard |
+| `hltv_enable_roundtimer` | Round timer; the bomb timer still shows when this is off |
+| `hltv_c4timer` | Bomb timer length in seconds; match the server `mp_c4timer` |
+
+Use `hltv_toggle <cvar>` to flip a 0/1 cvar.
+
+### Fonts
+
+| Cvar | Used for |
+| --- | --- |
+| `hltv_general_font` / `_size` / `_weight` | Scoreboard |
+| `hltv_healthbar_font` / `_size` / `_weight` | Health-bar names and HP |
+| `hltv_teamname_font` / `_size` / `_weight` | Top-bar team names |
+| `hltv_teamscore_font` / `_size` / `_weight` | Top-bar series scores |
+| `hltv_roundtimer_font` / `_size` / `_weight` | Round and bomb timer |
+| `hltv_healthbar_font_yoffset` | Vertical text offset for health bars and the scoreboard |
+| `hltv_healthbar_use_engine_font` | `1` draws health-bar text with the engine font |
+
+`hltv_print_available_fonts` lists installed font names. Weight `400` is regular, `700` is bold.
+
+Some shipped resources use `Roboto Condensed` from [Google Fonts](https://fonts.google.com/specimen/Roboto+Condensed), with a fallback to `Verdana`.
+
+### Layout
+
+`720.cfg` contains the 1280x720 positions:
+
+- top bar: `hltv_topbar_xpos/ypos/width/height`
+- team names: `hltv_team_1_name_xpos/ypos`, `hltv_team_2_name_xpos/ypos`
+- flags: `hltv_flag_1_xpos/ypos`, `hltv_flag_2_xpos/ypos`
+- series scores: `hltv_team_1_teamscore_xpos/ypos`, `hltv_team_2_teamscore_xpos/ypos`
+- round timer: `hltv_roundtimer_xpos/ypos`
+- health bars: `hltv_t_1_xpos/ypos` … `hltv_t_5_xpos/ypos`, `hltv_ct_1_xpos/ypos` … `hltv_ct_5_xpos/ypos`
+
+### Default binds in `720.cfg`
+
+| Key | Command |
+| --- | --- |
+| `Shift` | Hold to show the current-half scoreboard |
+| `F9` | Toggle `hltv_record` |
+| `Insert` / `Delete` | Increment / decrement team 1 series score |
+| `Page Up` / `Page Down` | Increment / decrement team 2 series score |
+| `End` | `hltv_swap` |
+| `I` | `hltv_reload` |
+| `Home` | Toggle overview |
+
+### Other commands
+
+| Command | Purpose |
+| --- | --- |
+| `hltv_help` | List commands and cvars |
+| `hltv_reload` | Reload fonts, positions, and team names from cvars |
+| `hltv_strip_tag [TAG]` | Hide a tag in player names |
+| `hltv_clear_tags` | Remove stripped tags |
+| `hltv_connect <ip>` | Connect through the plugin command; plain `connect` is blocked |
 
 ## Building from source
 
