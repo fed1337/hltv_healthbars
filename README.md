@@ -3,7 +3,6 @@
 [![CI](https://github.com/fed1337/hltv_healthbars/actions/workflows/ci.yml/badge.svg)](https://github.com/fed1337/hltv_healthbars/actions/workflows/ci.yml)
 [![Build & Release](https://github.com/fed1337/hltv_healthbars/actions/workflows/release.yml/badge.svg)](https://github.com/fed1337/hltv_healthbars/actions/workflows/release.yml)
 
-
 A tool for watching HLTV demos and live HLTV servers.
 Mostly used by Counter-Strike 1.6 streamers in the 2010s.
 
@@ -14,7 +13,6 @@ Mostly used by Counter-Strike 1.6 streamers in the 2010s.
 - Set up team names and flags
 - Team total score
 - Round & bomb timers
-- Current-half and match-total scoreboards with headshot count
 - Health bars
     - Side
     - Nickname
@@ -23,6 +21,9 @@ Mostly used by Counter-Strike 1.6 streamers in the 2010s.
     - Bomb/Defuse kit
     - Reloading status (Weapon icon turns orange)
     - Bomb planting (C4 icon turns orange)
+- Advanced statistics
+    - Basic stats (Frags, headshots, HS %, Death, Ping) per current period and match total
+    - Clutch board per player (2/3/4/5 frags in one round; 1vs1/2/3/4/5 round wins) per current period and match total
 
 ## Quickstart
 
@@ -38,6 +39,7 @@ Mostly used by Counter-Strike 1.6 streamers in the 2010s.
 8. Enjoy
 
 Tested on
+
 ```text
 Protocol version 48
 Exe version 1.1.2.6 (cstrike)
@@ -55,26 +57,30 @@ Unfortunatelly, newer versions of the game are not supported (yet).
 
 ## Configuration
 
-The overlay is configured from the in-game console. Commands and cvars use the `hltv_` prefix. Type `hltv_help` to list them.
+The overlay is configured from the in-game console. Commands and cvars use the `hltv_` prefix. Type `hltv_help` to list
+them.
 
-For 1280x720, run `exec 720.cfg`. That file sets fonts, layout, team defaults, and binds, then calls `hltv_reload`. If you change a font, name, or position cvar by hand, run `hltv_reload` afterward.
+For 1280x720, run `exec 720.cfg`. That file sets fonts, layout, team defaults, and binds, then calls `hltv_reload`. If
+you change a font, name, or position cvar by hand, run `hltv_reload` afterward.
 
 If you do not play at 1280x720, copy `720.cfg` and adjust the position cvars.
 
 ### Teams, flags, and score
 
-| Cvar / command | Purpose |
-| --- | --- |
-| `hltv_team_1_name` / `hltv_team_2_name` | Team names on the top bar and scoreboard |
-| `hltv_team_1_flag <cc>` / `hltv_team_2_flag <cc>` | Flag from a country code, for example `hltv_team_1_flag ru` |
-| `hltv_team_1_score` / `hltv_team_2_score` | Cumulative / series score |
-| `hltv_swap` | Swap overlay names, flags, series scores, and which side is team 1 |
-| `hltv_increment <cvar>` / `hltv_decrement <cvar>` | Add or subtract 1, used for manual score edits |
-| `hltv_record` | `1` records series scores and basic scoreboard stats; `0` freezes those values and draws the series scores gray |
-| `hltv_save_totals` | Save the current recorded half into match totals, once |
-| `hltv_clear_record` | Set both series scores to 0 and clear recorded stats |
+| Cvar / command                                    | Purpose                                                                                                         |
+|---------------------------------------------------|-----------------------------------------------------------------------------------------------------------------|
+| `hltv_team_1_name` / `hltv_team_2_name`           | Team names on the top bar and scoreboard                                                                        |
+| `hltv_team_1_flag <cc>` / `hltv_team_2_flag <cc>` | Flag from a country code, for example `hltv_team_1_flag ru`                                                     |
+| `hltv_team_1_score` / `hltv_team_2_score`         | Cumulative / series score                                                                                       |
+| `hltv_swap`                                       | Swap overlay names, flags, series scores, and which side is team 1                                              |
+| `hltv_increment <cvar>` / `hltv_decrement <cvar>` | Add or subtract 1, used for manual score edits                                                                  |
+| `hltv_record`                                     | `1` records series scores and basic scoreboard stats; `0` freezes those values and draws the series scores gray |
+| `hltv_save_totals`                                | Save the current recorded half into match totals, once                                                          |
+| `hltv_clear_record`                               | Set both series scores to 0 and clear recorded stats                                                            |
 
-`team_1` starts as T and `team_2` starts as CT. A game side swap does not flip the teams. Press `hltv_swap` to flip team sides and move names, flags, and series scores to the other overlay slot. A later round win is added to the slot that currently shows the winning team. `#Game_Commencing` does not clear recorded totals.
+`team_1` starts as T and `team_2` starts as CT. A game side swap does not flip the teams. Press `hltv_swap` to flip team
+sides and move names, flags, and series scores to the other overlay slot. A later round win is added to the slot that
+currently shows the winning team. `#Game_Commencing` does not clear recorded totals.
 
 ### Recording a match
 
@@ -86,36 +92,42 @@ Half length is manual. The overlay does not treat round 15, a score reset, or a 
 4. `hltv_swap` if the sides changed.
 5. After the restart, when the next half should start counting, `hltv_record 1` again.
 
-Save before turning recording off if that half should enter the totals. `hltv_record 0` freezes the boards and does not save by itself. `hltv_swap` only flips teams. A second `hltv_save_totals` does not add the same half again. Press `hltv_record 1` after the restart, not while the saved half is still the one on screen. `hltv_clear_record` clears saved totals, the current half, and the series scores.
+Save before turning recording off if that half should enter the totals. `hltv_record 0` freezes the boards and does not
+save by itself. `hltv_swap` only flips teams. A second `hltv_save_totals` does not add the same half again. Press
+`hltv_record 1` after the restart, not while the saved half is still the one on screen. `hltv_clear_record` clears saved
+totals, the current half, and the series scores.
 
 ### Overlay toggles
 
-| Cvar | Purpose |
-| --- | --- |
-| `hltv_draw_topbar` | Top bar |
-| `hltv_draw_healthbars` | Health bars |
-| `hltv_draw_half_scoreboard` | Current-half scoreboard |
-| `hltv_draw_total_scoreboard` | Match-total scoreboard |
-| `hltv_enable_roundtimer` | Round timer; the bomb timer still shows when this is off |
-| `hltv_c4timer` | Bomb timer length in seconds; match the server `mp_c4timer` |
+| Cvar                         | Purpose                                                     |
+|------------------------------|-------------------------------------------------------------|
+| `hltv_draw_topbar`           | Top bar                                                     |
+| `hltv_draw_healthbars`       | Health bars                                                 |
+| `hltv_draw_half_scoreboard`  | Current-half scoreboard                                     |
+| `hltv_draw_total_scoreboard` | Match-total scoreboard                                      |
+| `hltv_draw_half_clutch`      | Current-half clutch scoreboard                              |
+| `hltv_draw_total_clutch`     | Match-total clutch scoreboard                               |
+| `hltv_enable_roundtimer`     | Round timer; the bomb timer still shows when this is off    |
+| `hltv_c4timer`               | Bomb timer length in seconds; match the server `mp_c4timer` |
 
 Use `hltv_toggle <cvar>` to flip a 0/1 cvar.
 
 ### Fonts
 
-| Cvar | Used for |
-| --- | --- |
-| `hltv_general_font` / `_size` / `_weight` | Scoreboard |
-| `hltv_healthbar_font` / `_size` / `_weight` | Health-bar names and HP |
-| `hltv_teamname_font` / `_size` / `_weight` | Top-bar team names |
-| `hltv_teamscore_font` / `_size` / `_weight` | Top-bar series scores |
-| `hltv_roundtimer_font` / `_size` / `_weight` | Round and bomb timer |
-| `hltv_healthbar_font_yoffset` | Vertical text offset for health bars and the scoreboard |
-| `hltv_healthbar_use_engine_font` | `1` draws health-bar text with the engine font |
+| Cvar                                         | Used for                                                |
+|----------------------------------------------|---------------------------------------------------------|
+| `hltv_general_font` / `_size` / `_weight`    | Scoreboard                                              |
+| `hltv_healthbar_font` / `_size` / `_weight`  | Health-bar names and HP                                 |
+| `hltv_teamname_font` / `_size` / `_weight`   | Top-bar team names                                      |
+| `hltv_teamscore_font` / `_size` / `_weight`  | Top-bar series scores                                   |
+| `hltv_roundtimer_font` / `_size` / `_weight` | Round and bomb timer                                    |
+| `hltv_healthbar_font_yoffset`                | Vertical text offset for health bars and the scoreboard |
+| `hltv_healthbar_use_engine_font`             | `1` draws health-bar text with the engine font          |
 
 `hltv_print_available_fonts` lists installed font names. Weight `400` is regular, `700` is bold.
 
-Some shipped resources use `Roboto Condensed` from [Google Fonts](https://fonts.google.com/specimen/Roboto+Condensed), with a fallback to `Verdana`.
+Some shipped resources use `Roboto Condensed` from [Google Fonts](https://fonts.google.com/specimen/Roboto+Condensed),
+with a fallback to `Verdana`.
 
 ### Layout
 
@@ -130,27 +142,30 @@ Some shipped resources use `Roboto Condensed` from [Google Fonts](https://fonts.
 
 ### Default binds in `720.cfg`
 
-| Key | Command |
-| --- | --- |
-| `TAB` | Hold to show the current-half scoreboard |
-| `SHIFT` | Hold to show the match-total scoreboard |
-| `F9` | Toggle `hltv_record` |
-| `Insert` / `Delete` | Increment / decrement team 1 series score |
-| `Page Up` / `Page Down` | Increment / decrement team 2 series score |
-| `End` | `hltv_swap` |
-| `I` | `hltv_reload` |
-| `Home` | Toggle overview |
+| Key                     | Command                                         |
+|-------------------------|-------------------------------------------------|
+| `TAB`                   | Hold to show the current-half scoreboard        |
+| `SHIFT`                 | Hold to show the match-total scoreboard         |
+| `[`                     | Hold to show the current-half clutch scoreboard |
+| `]`                     | Hold to show the match-total clutch scoreboard  |
+| `F9`                    | Toggle `hltv_record`                            |
+| `Insert` / `Delete`     | Increment / decrement team 1 series score       |
+| `Page Up` / `Page Down` | Increment / decrement team 2 series score       |
+| `End`                   | `hltv_swap`                                     |
+| `\`                     | `hltv_save_totals`                              |
+| `I`                     | `hltv_reload`                                   |
+| `Home`                  | Toggle overview                                 |
 
 ### Other commands
 
-| Command | Purpose |
-| --- | --- |
-| `hltv_help` | List commands and cvars |
-| `hltv_reload` | Reload fonts, positions, and team names from cvars |
-| `hltv_strip_tag [TAG]` | Hide a tag in player names |
-| `hltv_clear_tags` | Remove stripped tags |
-| `hltv_save_totals` | Save the current recorded half into match totals |
-| `hltv_connect <ip>` | Connect through the plugin command; plain `connect` is blocked |
+| Command                | Purpose                                                        |
+|------------------------|----------------------------------------------------------------|
+| `hltv_help`            | List commands and cvars                                        |
+| `hltv_reload`          | Reload fonts, positions, and team names from cvars             |
+| `hltv_strip_tag [TAG]` | Hide a tag in player names                                     |
+| `hltv_clear_tags`      | Remove stripped tags                                           |
+| `hltv_save_totals`     | Save the current recorded half into match totals               |
+| `hltv_connect <ip>`    | Connect through the plugin command; plain `connect` is blocked |
 
 ## Building from source
 
@@ -178,6 +193,7 @@ Most of the code is based on the source code once published on gamedeception.net
 The original code is stored in kallkod branch along with some references.
 
 I believe that's the original post was on currently unavailable page 5 of this thread:
+
 - https://web.archive.org/web/20120107075444/http://www.gamedeception.net/threads/22277-Healthbars/page4
 - https://web.archive.org/web/20120106231641/http://www.gamedeception.net/threads/22277-Healthbars/page3
 - https://web.archive.org/web/20120106231250/http://www.gamedeception.net/threads/22277-Healthbars/page2

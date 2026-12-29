@@ -255,6 +255,7 @@ static void CreditRoundStats(int winnerSide) {
             if (g_roundSide[i] == SIDE_T || g_roundSide[i] == SIDE_CT) {
                 SideBucket(&g_players[i], g_roundSide[i])->multiKills[slot]++;
             }
+            CScoreboard::OnMultiKill(i, kills);
         }
     }
 
@@ -270,6 +271,7 @@ static void CreditRoundStats(int winnerSide) {
         slot = clutchEnemies - 1;
         g_players[clutchPlayer].total.clutchWins[slot]++;
         SideBucket(&g_players[clutchPlayer], winnerSide)->clutchWins[slot]++;
+        CScoreboard::OnClutchWin(clutchPlayer, clutchEnemies);
     }
 }
 

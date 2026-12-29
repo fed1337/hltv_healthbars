@@ -55,5 +55,13 @@ auto Hook_HUD_Redraw(float flArg, int iArg) -> int {
         CScoreboard::DrawTotal();
     }
 
+    if (CConVars::getConVarFloat("draw_half_clutch") == 1.F) {
+        CScoreboard::DrawHalfClutch();
+    }
+
+    if (CConVars::getConVarFloat("draw_total_clutch") == 1.F) {
+        CScoreboard::DrawTotalClutch();
+    }
+
     return result;
 }

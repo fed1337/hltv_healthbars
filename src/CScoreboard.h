@@ -25,6 +25,10 @@ struct scoreboard_record_s {
     int bankFrags;
     int bankDeaths;
     int bankHeadshots;
+    int multiKills[4];
+    int clutchWins[5];
+    int bankMultiKills[4];
+    int bankClutchWins[5];
     int seenFrags;
     int seenDeaths;
     int seen;
@@ -37,6 +41,10 @@ public:
     CScoreboard();
     static void DrawHalf();
     static void DrawTotal();
+    static void DrawHalfClutch();
+    static void DrawTotalClutch();
+    static void OnMultiKill(int player, int kills);
+    static void OnClutchWin(int player, int enemies);
     static void OnScoreInfo(int playerID, int frags, int deaths, int teamID);
     static void OnDeath(int killer, int victim, int headshot);
     static void SyncRecordState();
