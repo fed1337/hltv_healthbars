@@ -109,9 +109,9 @@
 	{
 		"ControlName"	"Label"
 		"fieldName"		"CTScoreValue"
-		"xpos"			"c105"
+		"xpos"			"c95"
 		"ypos"			"20"
-		"wide"			"14"
+		"wide"			"20"
 		"tall"			"14"
 		"autoResize"	"0"
 		"pinCorner"		"0"
@@ -126,9 +126,9 @@
 	{
 		"ControlName"	"Label"
 		"fieldName"		"TERScoreValue"
-		"xpos"			"c-110"
+		"xpos"			"c-115"
 		"ypos"			"20"
-		"wide"			"14"
+		"wide"			"20"
 		"tall"			"14"
 		"autoResize"	"0"
 		"pinCorner"		"0"
@@ -233,7 +233,7 @@
 	{
 		"ControlName"	"ImagePanel"
 		"fieldName"		"CTSeparator"
-		"xpos"			"c50"
+		"xpos"			"c46"
 		"ypos"			"0"
 		"wide"			"4"
 		"tall"			"40"
