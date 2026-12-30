@@ -1,4 +1,5 @@
 #include "pch.h"
+#include <array>
 #include "con_vars.h"
 #include "snabbmakaroner.h"
 
@@ -29,19 +30,19 @@ void CConVars::addConVar(char *szConVar, char *szValue, char *szDescription) {
 }
 
 auto CConVars::getConVarFloat(char *szConVar) -> float {
-    char szPrefixedConVar[64];
-    sprintf(szPrefixedConVar, "%s_%s", PLUGIN_PREFIX, szConVar);
-    return ENGINE.pfnGetCvarFloat(szPrefixedConVar);
+    std::array<char, 64> szPrefixedConVar{};
+    sprintf(szPrefixedConVar.data(), "%s_%s", PLUGIN_PREFIX, szConVar);
+    return ENGINE.pfnGetCvarFloat(szPrefixedConVar.data());
 }
 auto CConVars::getConVarString(char *szConVar) -> char * {
-    char szPrefixedConVar[64];
-    sprintf(szPrefixedConVar, "%s_%s", PLUGIN_PREFIX, szConVar);
-    return ENGINE.pfnGetCvarString(szPrefixedConVar);
+    std::array<char, 64> szPrefixedConVar{};
+    sprintf(szPrefixedConVar.data(), "%s_%s", PLUGIN_PREFIX, szConVar);
+    return ENGINE.pfnGetCvarString(szPrefixedConVar.data());
 }
 void CConVars::setValue(char *szConVar, float value) {
-    char szPrefixedConVar[64];
-    sprintf(szPrefixedConVar, "%s_%s", PLUGIN_PREFIX, szConVar);
-    ENGINE.Cvar_SetValue(szPrefixedConVar, value);
+    std::array<char, 64> szPrefixedConVar{};
+    sprintf(szPrefixedConVar.data(), "%s_%s", PLUGIN_PREFIX, szConVar);
+    ENGINE.Cvar_SetValue(szPrefixedConVar.data(), value);
 }
 
 void CConVars::printHelp() {

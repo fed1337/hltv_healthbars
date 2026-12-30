@@ -1,4 +1,5 @@
 #include "pch.h"
+#include <array>
 #include "con_vars.h"
 #include "scoreboard.h"
 #include "match_recorder.h"
@@ -19,7 +20,7 @@ struct UserMessageList_s {
 
 // inspired by stev3s post on addCommand hooking
 pfnUserMsgHook HookUserMsg(char *szMsgName, void *pfnUserMessage) {
-    UserMessageList_s *pList = *(UserMessageList_s **) ((DWORD) g_hHW_DLL + g_dwUserMessages);
+    UserMessageList_s *pList = *ModulePtr<UserMessageList_s *>(g_hHW_DLL, g_dwUserMessages);
     while (pList != nullptr) {
         if (strcmp(pList->pszFuncName, szMsgName) == 0) {
             pfnUserMsgHook ret = pList->pfnUserMessage;
@@ -32,7 +33,7 @@ pfnUserMsgHook HookUserMsg(char *szMsgName, void *pfnUserMessage) {
 }
 
 void DumpUserMessages() {
-    UserMessageList_s *pList = *(UserMessageList_s **) ((DWORD) g_hHW_DLL + 0x1AFF74);
+    UserMessageList_s *pList = *ModulePtr<UserMessageList_s *>(g_hHW_DLL, 0x1AFF74);
     CONPRINT("UserMsg list:\r\n");
     while (pList != nullptr) {
         CONPRINTF("%s (Located at: %X \r\n", pList->pszFuncName, pList->pfnUserMessage);
@@ -158,7 +159,7 @@ auto DeathMsg(const char *szMsgName, int iSize, void *pbuf) -> int {
     int VictimID = READ_BYTE();
     int IsHeadshot = READ_BYTE();
     char *TruncatedWeaponName = READ_STRING();
-    char weaponName[32];
+    std::array<char, 32> weaponName{};
     int i;
 
     for (i = 0; i < 31 && TruncatedWeaponName[i] != 0; i++) {
@@ -169,7 +170,7 @@ auto DeathMsg(const char *szMsgName, int iSize, void *pbuf) -> int {
     {
         int result = oDeathMsg(szMsgName, iSize, pbuf);
         CScoreboard::OnDeath(KillerID, VictimID, IsHeadshot);
-        MatchRecorder::OnDeath(KillerID, VictimID, IsHeadshot, weaponName);
+        MatchRecorder::OnDeath(KillerID, VictimID, IsHeadshot, weaponName.data());
         return result;
     }
 }

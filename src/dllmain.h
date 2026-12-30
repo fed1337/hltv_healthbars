@@ -14,6 +14,18 @@ extern DWORD g_dwStudio;
 extern DWORD g_dwInterface;
 extern DWORD g_dw_glDeleteTextures;
 
+// 4554 stores engine tables at module+offset. Keep the integer address math.
+template<typename T>
+inline T *ModulePtr(HANDLE module, DWORD offset) {
+    const auto base = reinterpret_cast<std::uintptr_t>(module);
+    return reinterpret_cast<T *>(base + offset); // NOLINT(performance-no-int-to-ptr)
+}
+
+template<typename T>
+inline T *AddressPtr(DWORD address) {
+    return reinterpret_cast<T *>(static_cast<std::uintptr_t>(address)); // NOLINT(performance-no-int-to-ptr)
+}
+
 extern HANDLE g_hHW_DLL;
 extern HANDLE g_hClient;
 

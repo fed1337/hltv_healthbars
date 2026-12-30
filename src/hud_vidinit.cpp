@@ -1,4 +1,5 @@
 #include "pch.h"
+#include <array>
 #include "helpers.h"
 #include "dllmain.h"
 #include "hud_redraw.h"
@@ -11,19 +12,19 @@
 SCREENINFO g_ScreenInfo;
 
 void LoadTimerIcon() {
-    char path[MAX_PATH];
-    _snprintf(path, sizeof(path), "%stimer.png", g_szPluginPath);
+    std::array<char, MAX_PATH> path{};
+    _snprintf(path.data(), path.size(), "%stimer.png", g_szPluginPath);
     path[MAX_PATH - 1] = '\0';
 
-    if (CHelpers::bFileExists(path)) {
+    if (CHelpers::bFileExists(path.data())) {
         // Use your existing LOAD_TEXTURE macro
-        LOAD_TEXTURE(g_HUD_Vars.timer_icon, path);
+        LOAD_TEXTURE(g_HUD_Vars.timer_icon, path.data());
 
         if (g_HUD_Vars.timer_icon.texID == 0) {
-            CONPRINTF("Failed to load timer texture at %s", path);
+            CONPRINTF("Failed to load timer texture at %s", path.data());
         }
     } else {
-        CONPRINTF("Timer icon not found at %s", path);
+        CONPRINTF("Timer icon not found at %s", path.data());
     }
 }
 

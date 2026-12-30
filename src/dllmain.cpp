@@ -1,5 +1,6 @@
 // dllmain.cpp : Defines the entry point for the DLL application.
 #include "pch.h"
+#include <array>
 #include "helpers.h"
 #include "scoreboard.h"
 #include "client_funcs.h"
@@ -71,16 +72,16 @@ void InitializeHack() {
     } while (g_hHW_DLL == nullptr);
 
     // get the Counter-Strike path
-    char szPath[256];
-    int len = static_cast<int>(GetModuleFileNameA(nullptr, szPath, sizeof(szPath)));
+    std::array<char, 256> szPath{};
+    int len = static_cast<int>(GetModuleFileNameA(nullptr, szPath.data(), static_cast<DWORD>(szPath.size())));
     szPath[len - 6] = 0; // remove "hl.exe"
-    sprintf(g_szPluginPath, "%shltv_healthbars\\", szPath);
+    sprintf(g_szPluginPath, "%shltv_healthbars\\", szPath.data());
 
     // struct pointers
-    g_pEngine = (cl_enginefuncs_s *) ((DWORD) g_hHW_DLL + g_dwEngine);
-    g_pClient = (cl_clientfuncs_s *) ((DWORD) g_hHW_DLL + g_dwClient);
-    g_pStudio = (engine_studio_api_s *) ((DWORD) g_hHW_DLL + g_dwStudio);
-    g_pInterface = (r_studio_interface_s *) ((DWORD) g_hHW_DLL + g_dwInterface);
+    g_pEngine = ModulePtr<cl_enginefuncs_s>(g_hHW_DLL, g_dwEngine);
+    g_pClient = ModulePtr<cl_clientfuncs_s>(g_hHW_DLL, g_dwClient);
+    g_pStudio = ModulePtr<engine_studio_api_s>(g_hHW_DLL, g_dwStudio);
+    g_pInterface = ModulePtr<r_studio_interface_s>(g_hHW_DLL, g_dwInterface);
 
 
     // copies for later calling the original functions from our hooked ones

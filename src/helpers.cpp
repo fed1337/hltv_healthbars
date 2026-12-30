@@ -1,4 +1,5 @@
 #include "pch.h"
+#include <array>
 #include "helpers.h"
 #include "dllmain.h"
 #include "snabbmakaroner.h"
@@ -7,9 +8,10 @@
 auto CHelpers::bHasKitOrBomb(cl_entity_s *ent) -> bool { return (ent->curstate.body == 1); }
 
 auto CHelpers::iGetPlayerHP(int index) -> int {
-    auto dwAddy = ((static_cast<DWORD>(index) * static_cast<DWORD>(0x68)) + (DWORD) g_hClient + g_dwHLTV);
+    auto dwAddy = ((static_cast<DWORD>(index) * static_cast<DWORD>(0x68)) +
+                   static_cast<DWORD>(reinterpret_cast<std::uintptr_t>(g_hClient)) + g_dwHLTV);
 
-    return *(int *) dwAddy;
+    return *AddressPtr<int>(dwAddy);
 }
 
 auto CHelpers::bIsValidEnt(cl_entity_s *ent) -> bool {
@@ -103,25 +105,25 @@ auto CHelpers::bDirectoryExists(char *szDirectory) -> bool {
 }
 
 void CHelpers::drawSprite(int x, int y, char *szWeapon, bool reversed, dim_s *dim, int r, int g, int b) {
-    char buffer[256];
+    std::array<char, 256> buffer{};
 
     if (strstr(szWeapon, "nade") != nullptr) {
-        sprintf(buffer, "d_grenade");
+        sprintf(buffer.data(), "d_grenade");
     } else if (strcmp(szWeapon, "smallskull") == 0) {
-        sprintf(buffer, "smallskull");
+        sprintf(buffer.data(), "smallskull");
     } else if (strstr(szWeapon, "c4") != nullptr) {
-        sprintf(buffer, "c4");
+        sprintf(buffer.data(), "c4");
     } else if (strstr(szWeapon, "defuser") != nullptr) {
-        sprintf(buffer, "defuser");
+        sprintf(buffer.data(), "defuser");
     } else if (strstr(szWeapon, "mp5") != nullptr) {
-        sprintf(buffer, "d_mp5navy");
+        sprintf(buffer.data(), "d_mp5navy");
     } else if (strstr(szWeapon, "shield") != nullptr) {
-        sprintf(buffer, "d_skull");
+        sprintf(buffer.data(), "d_skull");
     } else {
-        sprintf(buffer, "d_%s", szWeapon);
+        sprintf(buffer.data(), "d_%s", szWeapon);
     }
 
-    const int index = GetSpriteIndex(buffer);
+    const int index = GetSpriteIndex(buffer.data());
     if (index == -1) {
         return;
     }

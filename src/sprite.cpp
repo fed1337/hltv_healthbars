@@ -1,4 +1,5 @@
 #include "pch.h"
+#include <array>
 #include "helpers.h"
 #include "dllmain.h"
 #include "snabbmakaroner.h"
@@ -9,10 +10,10 @@ int g_iSpriteCount = 0;
 void LoadSprites() {
     using namespace std;
 
-    char spritePath[MAX_PATH];
-    sprintf(spritePath, "%s%s", g_szPluginPath, "sprites.txt");
+    std::array<char, MAX_PATH> spritePath{};
+    sprintf(spritePath.data(), "%s%s", g_szPluginPath, "sprites.txt");
 
-    if (!CHelpers::bFileExists(spritePath)) {
+    if (!CHelpers::bFileExists(spritePath.data())) {
         CONPRINTF("Couldn't find sprites.txt. \r\n");
         return;
     }
@@ -22,7 +23,7 @@ void LoadSprites() {
     int lines = 0;
     g_iSpriteCount = 0;
 
-    ifs.open(spritePath);
+    ifs.open(spritePath.data());
 
     if (!ifs.is_open()) {
         printf("Couldn't open file sprites.txt\r\n");
@@ -43,7 +44,7 @@ void LoadSprites() {
 
     g_Sprites = new sprite_data_s[lines];
 
-    FILE *fp = fopen(spritePath, "r");
+    FILE *fp = fopen(spritePath.data(), "r");
 
     int i = 0;
     while ((feof(fp) == 0) && i < lines) {
@@ -78,9 +79,9 @@ void InitializeSprites() {
         return;
     }
     for (int i = 0; i < g_iSpriteCount; i++) {
-        char buffer[64];
-        sprintf(buffer, "sprites/%s.spr", g_Sprites[i].szSpriteFile);
-        g_Sprites[i].hspr = ENGINE.pfnSPR_Load(buffer);
+        std::array<char, 64> buffer{};
+        sprintf(buffer.data(), "sprites/%s.spr", g_Sprites[i].szSpriteFile);
+        g_Sprites[i].hspr = ENGINE.pfnSPR_Load(buffer.data());
     }
     CONPRINTF("Sprites initialized \r\n");
 }

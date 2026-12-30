@@ -1,4 +1,5 @@
 #include "pch.h"
+#include <array>
 #include "con_vars.h"
 #include "helpers.h"
 #include "scoreboard.h"
@@ -213,15 +214,15 @@ static void StartRound() {
 
 static void AddWeaponKill(side_stat_s *bucket, char *weapon, int headshot) {
     int i;
-    char name[32];
+    std::array<char, 32> name{};
 
-    CopyName(name, weapon);
+    CopyName(name.data(), weapon);
     if (name[0] == 0) {
-        CopyName(name, "unknown");
+        CopyName(name.data(), "unknown");
     }
 
     for (i = 0; i < bucket->weaponCount; i++) {
-        if (strcmp(bucket->weapons[i].name, name) == 0) {
+        if (strcmp(bucket->weapons[i].name, name.data()) == 0) {
             bucket->weapons[i].kills++;
             if (headshot != 0) {
                 bucket->weapons[i].headshots++;
@@ -234,7 +235,7 @@ static void AddWeaponKill(side_stat_s *bucket, char *weapon, int headshot) {
         return;
     }
 
-    CopyName(bucket->weapons[bucket->weaponCount].name, name);
+    CopyName(bucket->weapons[bucket->weaponCount].name, name.data());
     bucket->weapons[bucket->weaponCount].kills = 1;
     bucket->weapons[bucket->weaponCount].headshots = headshot != 0 ? 1 : 0;
     bucket->weaponCount++;

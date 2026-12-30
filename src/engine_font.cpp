@@ -1,4 +1,5 @@
 #include "pch.h"
+#include <array>
 #include "engine_font.h"
 #include "font.h"
 #include "snabbmakaroner.h"
@@ -11,12 +12,12 @@ void CEngineFont::Print(int x, int y, int r, int g, int b, BYTE flags, int maxle
 
     y -= cheight; // x & y coordinates specify the bottom, not top
 
-    char buffer[256];
-    strcpy(buffer, string);
+    std::array<char, 256> buffer{};
+    strcpy(buffer.data(), string);
 
     while (maxlen != 0 && drawlen > 0 && drawlen > maxlen) {
-        buffer[strlen(buffer) - 1] = '\0';
-        ENGINE.pfnDrawConsoleStringLen(buffer, &drawlen, &cheight);
+        buffer[strlen(buffer.data()) - 1] = '\0';
+        ENGINE.pfnDrawConsoleStringLen(buffer.data(), &drawlen, &cheight);
     }
 
     if ((flags & FL_CENTER_X) != 0) {
@@ -30,5 +31,5 @@ void CEngineFont::Print(int x, int y, int r, int g, int b, BYTE flags, int maxle
     }
 
     ENGINE.pfnDrawSetTextColor(r / 255.F, g / 255.F, b / 255.F);
-    ENGINE.pfnDrawConsoleString(x, y, buffer);
+    ENGINE.pfnDrawConsoleString(x, y, buffer.data());
 }

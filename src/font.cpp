@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "font.h"
+#include <array>
 #include <vector>
 
 #define STB_TRUETYPE_IMPLEMENTATION
@@ -183,14 +184,14 @@ void CFont::Print(int x, int y, int r, int g, int b, int a, BYTE flags, int maxl
         return;
     }
 
-    char strText[256];
+    std::array<char, 256> strText{};
     va_list args;
     va_start(args, string);
-    vsprintf(strText, string, args);
+    vsprintf(strText.data(), string, args);
     va_end(args);
 
     float drawlen = 0;
-    for (char *p = strText; *p != 0; p++) {
+    for (char *p = strText.data(); *p != 0; p++) {
         drawlen += cwidth[(unsigned char) *p];
         if (maxlen > 0 && drawlen >= maxlen) {
             *p = 0;
@@ -228,18 +229,18 @@ void CFont::Print(int x, int y, int r, int g, int b, int a, BYTE flags, int maxl
 
     // Shadow / Outline
     if ((flags & FL_OUTLINE) != 0) {
-        Render(fx - 1, fy, 0, 0, 0, a, strText);
-        Render(fx + 1, fy, 0, 0, 0, a, strText);
-        Render(fx, fy - 1, 0, 0, 0, a, strText);
-        Render(fx, fy + 1, 0, 0, 0, a, strText);
+        Render(fx - 1, fy, 0, 0, 0, a, strText.data());
+        Render(fx + 1, fy, 0, 0, 0, a, strText.data());
+        Render(fx, fy - 1, 0, 0, 0, a, strText.data());
+        Render(fx, fy + 1, 0, 0, 0, a, strText.data());
     }
 
     if ((flags & FL_BACKDROP) != 0) {
-        Render(fx + 1, fy + 1, 0, 0, 0, a, strText);
+        Render(fx + 1, fy + 1, 0, 0, 0, a, strText.data());
     }
 
     // Main text
-    Render(fx, fy, r, g, b, a, strText);
+    Render(fx, fy, r, g, b, a, strText.data());
 
     // 4. RESTORE: Put the engine's texture back
     glBindTexture(GL_TEXTURE_2D, last_texture);

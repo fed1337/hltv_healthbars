@@ -21,9 +21,9 @@ void Hook() {
     g_pClient->HUD_Redraw = Hook_HUD_Redraw;
     g_pClient->HUD_VidInit = Hook_HUD_VidInit;
 
-    auto *offset = (DWORD *) ((DWORD) g_hHW_DLL + g_dw_glDeleteTextures);
-    original = (pfn_glDeleteTextures) *offset;
-    *offset = (DWORD) &Hook_glDeleteTextures;
+    auto *offset = ModulePtr<DWORD>(g_hHW_DLL, g_dw_glDeleteTextures);
+    original = reinterpret_cast<pfn_glDeleteTextures>(AddressPtr<void>(*offset));
+    *offset = static_cast<DWORD>(reinterpret_cast<std::uintptr_t>(&Hook_glDeleteTextures));
 }
 
 void Unhook() {
@@ -31,5 +31,6 @@ void Unhook() {
     g_pClient->HUD_Redraw = CLIENT.HUD_Redraw;
     g_pClient->HUD_VidInit = CLIENT.HUD_VidInit;
 
-    *(DWORD *) ((DWORD) g_hHW_DLL + g_dw_glDeleteTextures) = (DWORD) original;
+    *ModulePtr<DWORD>(g_hHW_DLL, g_dw_glDeleteTextures) =
+            static_cast<DWORD>(reinterpret_cast<std::uintptr_t>(original));
 }

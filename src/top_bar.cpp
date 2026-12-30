@@ -1,4 +1,5 @@
 #include "pch.h"
+#include <array>
 #include "con_vars.h"
 #include "font.h"
 #include "helpers.h"
@@ -28,8 +29,8 @@ void CTopBar::drawRoundTimer(int time) {
         return;
     }
 
-    char szRoundTime[32];
-    sprintf(szRoundTime, "%d:%02d", time / 60, time % 60);
+    std::array<char, 32> szRoundTime{};
+    sprintf(szRoundTime.data(), "%d:%02d", time / 60, time % 60);
 
     int centerX = g_Positions.roundTimer_pos.x;
     int centerY = g_Positions.roundTimer_pos.y - 18;
@@ -40,13 +41,13 @@ void CTopBar::drawRoundTimer(int time) {
     if (g_HUD_Vars.bBombPlanted) {
         CHelpers::drawSprite(iconX, g_Positions.roundTimer_pos.y - 6, (char *) "c4", false, nullptr, 255, 255, 255);
         g_fontRoundTimer.Print(g_Positions.roundTimer_pos.x, g_Positions.roundTimer_pos.y, 168, 24, 4, 255,
-                               FL_CENTER_X | FL_BACKDROP, 0, szRoundTime);
+                               FL_CENTER_X | FL_BACKDROP, 0, szRoundTime.data());
     } else {
         if (g_HUD_Vars.timer_icon.texID != 0) {
             DrawTexture(g_HUD_Vars.timer_icon, iconX, centerY, 255, FL_NONE);
         }
         g_fontRoundTimer.Print(g_Positions.roundTimer_pos.x, g_Positions.roundTimer_pos.y, 255, 255, 255, 255,
-                               FL_CENTER_X | FL_BACKDROP, 0, szRoundTime);
+                               FL_CENTER_X | FL_BACKDROP, 0, szRoundTime.data());
     }
 }
 
@@ -64,18 +65,18 @@ void CTopBar::drawTeam2(char *szTeam) {
 }
 
 void CTopBar::drawTeam1Score(int score) {
-    char szScore[16];
+    std::array<char, 16> szScore{};
     int color = MatchRecorder::IsRecording() != 0 ? 255 : 160;
-    sprintf(szScore, "%d", score);
+    sprintf(szScore.data(), "%d", score);
     g_fontTeamScore.Print(g_Positions.team_1_teamScore_pos.x, g_Positions.team_1_teamScore_pos.y, color, color, color,
-                          255, FL_CENTER_X | FL_BACKDROP, 0, szScore);
+                          255, FL_CENTER_X | FL_BACKDROP, 0, szScore.data());
 }
 void CTopBar::drawTeam2Score(int score) {
-    char szScore[16];
+    std::array<char, 16> szScore{};
     int color = MatchRecorder::IsRecording() != 0 ? 255 : 160;
-    sprintf(szScore, "%d", score);
+    sprintf(szScore.data(), "%d", score);
     g_fontTeamScore.Print(g_Positions.team_2_teamScore_pos.x, g_Positions.team_2_teamScore_pos.y, color, color, color,
-                          255, FL_CENTER_X | FL_BACKDROP, 0, szScore);
+                          255, FL_CENTER_X | FL_BACKDROP, 0, szScore.data());
 }
 void CTopBar::drawTeam1Flag(hud_texture_s flag) {
     if (flag.texID != 0) {

@@ -1,4 +1,5 @@
 #include "pch.h"
+#include <array>
 #include "classic_health_bar.h"
 #include "con_vars.h"
 #include "font.h"
@@ -59,12 +60,12 @@ void CClassicHealthBar::DrawHP() {
                                    : (this->x + this->width - (HP_SECTION_WIDTH / 2) - 4);
 
     if (info.hp > 0) {
-        char szHealth[16];
-        sprintf(szHealth, "%d", info.hp);
+        std::array<char, 16> szHealth{};
+        sprintf(szHealth.data(), "%d", info.hp);
         float yOffset = static_cast<float>(this->y) + (static_cast<float>(this->height) / 2.0F) +
                         CConVars::getConVarFloat("healthbar_font_yoffset");
         g_fontHealthBar.Print(centerX, static_cast<int>(yOffset), 255, 255, 255, 255,
-                              FL_CENTER_X | FL_CENTER_Y | FL_BACKDROP, 0, szHealth);
+                              FL_CENTER_X | FL_CENTER_Y | FL_BACKDROP, 0, szHealth.data());
     } else {
         int centerY = this->y + (this->height / 2);
         CHelpers::drawSprite(centerX, centerY, (char *) "smallskull", false, nullptr, 255, 255, 255);
@@ -72,16 +73,16 @@ void CClassicHealthBar::DrawHP() {
 }
 
 void CClassicHealthBar::DrawPlayerName() {
-    char buffer[64];
-    StripTags(buffer, info.szName);
+    std::array<char, 64> buffer{};
+    StripTags(buffer.data(), info.szName);
     float yOffset = this->y + (this->height / 2) + CConVars::getConVarFloat("healthbar_font_yoffset");
 
     if (info.team == 1) {
         g_fontHealthBar.Print(this->x + HP_SECTION_WIDTH + ACCENT_WIDTH, (int) yOffset, 255, 255, 255, 255,
-                              FL_CENTER_Y | FL_BACKDROP, 124, buffer);
+                              FL_CENTER_Y | FL_BACKDROP, 124, buffer.data());
     } else {
         g_fontHealthBar.Print(this->x + this->width - HP_SECTION_WIDTH - ACCENT_WIDTH, (int) yOffset, 255, 255, 255,
-                              255, FL_RIGHT | FL_CENTER_Y | FL_BACKDROP, 124, buffer);
+                              255, FL_RIGHT | FL_CENTER_Y | FL_BACKDROP, 124, buffer.data());
     }
 }
 

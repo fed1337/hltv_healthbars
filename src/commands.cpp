@@ -1,4 +1,5 @@
 #include "pch.h"
+#include <array>
 #include "c_commands.h"
 #include "con_vars.h"
 #include "font.h"
@@ -59,19 +60,19 @@ void cmd_HUD_Reload() {
     g_Positions.team_2_teamScore_pos.x = static_cast<int>(CConVars::getConVarFloat("team_2_teamscore_xpos"));
     g_Positions.team_2_teamScore_pos.y = static_cast<int>(CConVars::getConVarFloat("team_2_teamscore_ypos"));
 
-    char buffer[64];
+    std::array<char, 64> buffer{};
     for (int i = 0; i < 5; i++) {
-        sprintf(buffer, "ct_%d_xpos", i + 1);
-        g_Positions.iArrPosCT[i].x = static_cast<int>(CConVars::getConVarFloat(buffer));
+        sprintf(buffer.data(), "ct_%d_xpos", i + 1);
+        g_Positions.iArrPosCT[i].x = static_cast<int>(CConVars::getConVarFloat(buffer.data()));
 
-        sprintf(buffer, "ct_%d_ypos", i + 1);
-        g_Positions.iArrPosCT[i].y = static_cast<int>(CConVars::getConVarFloat(buffer));
+        sprintf(buffer.data(), "ct_%d_ypos", i + 1);
+        g_Positions.iArrPosCT[i].y = static_cast<int>(CConVars::getConVarFloat(buffer.data()));
 
-        sprintf(buffer, "t_%d_xpos", i + 1);
-        g_Positions.iArrPosT[i].x = static_cast<int>(CConVars::getConVarFloat(buffer));
+        sprintf(buffer.data(), "t_%d_xpos", i + 1);
+        g_Positions.iArrPosT[i].x = static_cast<int>(CConVars::getConVarFloat(buffer.data()));
 
-        sprintf(buffer, "t_%d_ypos", i + 1);
-        g_Positions.iArrPosT[i].y = static_cast<int>(CConVars::getConVarFloat(buffer));
+        sprintf(buffer.data(), "t_%d_ypos", i + 1);
+        g_Positions.iArrPosT[i].y = static_cast<int>(CConVars::getConVarFloat(buffer.data()));
     }
 
     g_HUD_Vars.szClanNames[0] = CConVars::getConVarString("team_1_name");
@@ -128,18 +129,18 @@ void cmd_Toggle() {
 }
 
 void Set_Team1_Flag() {
-    char flagPath[MAX_PATH];
+    std::array<char, MAX_PATH> flagPath{};
 
     // Construct the path: <plugin_path>/flags/<input>.png
     // Using _snprintf to ensure we never exceed MAX_PATH
-    _snprintf(flagPath, sizeof(flagPath), "%sflags/%s.png", g_szPluginPath, ARGV(1));
+    _snprintf(flagPath.data(), flagPath.size(), "%sflags/%s.png", g_szPluginPath, ARGV(1));
     flagPath[MAX_PATH - 1] = '\0'; // Manual null-termination safety
 
-    if (CHelpers::bFileExists(flagPath)) {
+    if (CHelpers::bFileExists(flagPath.data())) {
         unsigned int oldTexture = g_HUD_Vars.team1_flag.texID;
 
         // Load the new texture
-        unsigned int newTexture = LOAD_TEXTURE(g_HUD_Vars.team1_flag, flagPath);
+        unsigned int newTexture = LOAD_TEXTURE(g_HUD_Vars.team1_flag, flagPath.data());
 
         // Only delete the old texture if the new one loaded successfully
         if (newTexture != 0) {
@@ -149,20 +150,20 @@ void Set_Team1_Flag() {
             }
         }
     } else {
-        CONPRINTF("Error - Flag file '%s' not found", flagPath);
+        CONPRINTF("Error - Flag file '%s' not found", flagPath.data());
     }
 }
 
 void Set_Team2_Flag() {
-    char flagPath[MAX_PATH];
-    _snprintf(flagPath, sizeof(flagPath), "%sflags/%s.png", g_szPluginPath, ARGV(1));
+    std::array<char, MAX_PATH> flagPath{};
+    _snprintf(flagPath.data(), flagPath.size(), "%sflags/%s.png", g_szPluginPath, ARGV(1));
     flagPath[MAX_PATH - 1] = '\0';
 
-    if (CHelpers::bFileExists(flagPath)) {
+    if (CHelpers::bFileExists(flagPath.data())) {
         unsigned int oldTexture = g_HUD_Vars.team2_flag.texID;
 
         // Load the new texture
-        unsigned int newTexture = LOAD_TEXTURE(g_HUD_Vars.team2_flag, flagPath);
+        unsigned int newTexture = LOAD_TEXTURE(g_HUD_Vars.team2_flag, flagPath.data());
 
         // Only delete the old texture if the new one loaded successfully
         if (newTexture != 0) {
@@ -172,7 +173,7 @@ void Set_Team2_Flag() {
             }
         }
     } else {
-        CONPRINTF("Error - Flag file '%s' not found", flagPath);
+        CONPRINTF("Error - Flag file '%s' not found", flagPath.data());
     }
 }
 

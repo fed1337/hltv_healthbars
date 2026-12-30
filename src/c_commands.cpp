@@ -48,7 +48,7 @@ struct node_s {
 };
 
 auto CCommands::hookCommand(char *szCommand, void *pfnCommand) -> void * {
-    node_s *pList = *(node_s **) ((DWORD) g_hHW_DLL + g_dwCommandList);
+    node_s *pList = *ModulePtr<node_s *>(g_hHW_DLL, g_dwCommandList);
 
     while (pList != nullptr) {
         if (strcmp(pList->szCommand, szCommand) == 0) {
