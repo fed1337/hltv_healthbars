@@ -1,4 +1,5 @@
 #include "pch.h"
+#include <array>
 #include "con_vars.h"
 #include "font.h"
 #include "helpers.h"
@@ -26,18 +27,6 @@ namespace {
         int deaths;
         int ping;
     };
-
-    int compare_by_frags(const void *a, const void *b) {
-        const auto *ra = static_cast<const score_row_s *>(a);
-        const auto *rb = static_cast<const score_row_s *>(b);
-        if (ra->frags != rb->frags) {
-            return rb->frags - ra->frags;
-        }
-        if (ra->deaths != rb->deaths) {
-            return ra->deaths - rb->deaths;
-        }
-        return ra->slot - rb->slot;
-    }
 
     const int kHalfRows = 5;
     const int kHalfCols = 6;
@@ -132,7 +121,7 @@ namespace {
     void remember_player(int index) {
         hud_player_info_t pi{};
         scoreboard_record_s *record = &g_ScoreboardRecord[index];
-        char stripped[64];
+        std::array<char, 64> stripped{};
         int side;
 
         ENGINE.pfnGetPlayerInfo(index, &pi);
@@ -145,8 +134,8 @@ namespace {
             return;
         }
 
-        StripTags(stripped, pi.name);
-        strncpy(record->name, stripped, sizeof(record->name) - 1);
+        StripTags(stripped.data(), pi.name);
+        strncpy(record->name, stripped.data(), sizeof(record->name) - 1);
         record->name[sizeof(record->name) - 1] = 0;
         record->side = side;
     }
@@ -230,20 +219,20 @@ namespace {
                 hsPercent = (row->headshots * 100) / row->frags;
             }
 
-            char buf[32];
+            std::array<char, 32> buf{};
             int rowTextY = rowY + (rowH / 2) + yOffset;
             g_fontGeneral.Print(x + 6, rowTextY, 255, 255, 255, 255, FL_CENTER_Y, kNickColW - 12, row->name);
 
-            sprintf(buf, "%d", row->frags);
-            half_print_stat(x + kNickColW + (kStatColW / 2), rowTextY, buf);
-            sprintf(buf, "%d", row->headshots);
-            half_print_stat(x + kNickColW + kStatColW + (kStatColW / 2), rowTextY, buf);
-            sprintf(buf, "%d", hsPercent);
-            half_print_stat(x + kNickColW + (2 * kStatColW) + (kStatColW / 2), rowTextY, buf);
-            sprintf(buf, "%d", row->deaths);
-            half_print_stat(x + kNickColW + (3 * kStatColW) + (kStatColW / 2), rowTextY, buf);
-            sprintf(buf, "%d", row->ping);
-            half_print_stat(x + kNickColW + (4 * kStatColW) + (kStatColW / 2), rowTextY, buf);
+            sprintf(buf.data(), "%d", row->frags);
+            half_print_stat(x + kNickColW + (kStatColW / 2), rowTextY, buf.data());
+            sprintf(buf.data(), "%d", row->headshots);
+            half_print_stat(x + kNickColW + kStatColW + (kStatColW / 2), rowTextY, buf.data());
+            sprintf(buf.data(), "%d", hsPercent);
+            half_print_stat(x + kNickColW + (2 * kStatColW) + (kStatColW / 2), rowTextY, buf.data());
+            sprintf(buf.data(), "%d", row->deaths);
+            half_print_stat(x + kNickColW + (3 * kStatColW) + (kStatColW / 2), rowTextY, buf.data());
+            sprintf(buf.data(), "%d", row->ping);
+            half_print_stat(x + kNickColW + (4 * kStatColW) + (kStatColW / 2), rowTextY, buf.data());
         }
 
         half_draw_inner_grid(x, y, rowH, tableW);
@@ -334,12 +323,6 @@ void DrawBasicBoard(int matchTotal) {
         }
     }
 
-    if (n1 > 1) {
-        qsort(slot1, n1, sizeof(score_row_s), compare_by_frags);
-    }
-    if (n2 > 1) {
-        qsort(slot2, n2, sizeof(score_row_s), compare_by_frags);
-    }
     n1 = std::min(n1, kHalfRows);
     n2 = std::min(n2, kHalfRows);
 
@@ -490,18 +473,6 @@ struct clutch_row_s {
     int stats[9];
 };
 
-int compare_clutch_rows(const void *a, const void *b) {
-    const auto *ra = static_cast<const clutch_row_s *>(a);
-    const auto *rb = static_cast<const clutch_row_s *>(b);
-    if (ra->frags != rb->frags) {
-        return rb->frags - ra->frags;
-    }
-    if (ra->deaths != rb->deaths) {
-        return ra->deaths - rb->deaths;
-    }
-    return ra->slot - rb->slot;
-}
-
 int clutch_stat_value(const scoreboard_record_s *record, int matchTotal, int index) {
     int current = index < 4 ? record->multiKills[index] : record->clutchWins[index - 4];
     int bank = index < 4 ? record->bankMultiKills[index] : record->bankClutchWins[index - 4];
@@ -610,13 +581,6 @@ void DrawClutchBoard(int matchTotal) {
         }
     }
 
-    if (n1 > 1) {
-        qsort(slot1, n1, sizeof(clutch_row_s), compare_clutch_rows);
-    }
-    if (n2 > 1) {
-        qsort(slot2, n2, sizeof(clutch_row_s), compare_clutch_rows);
-    }
-
     rowH = static_cast<int>(CConVars::getConVarFloat("general_font_size")) + 10;
     tableW = clutchNickW + (clutchCols * clutchStatW);
     pad = 20;
@@ -694,9 +658,9 @@ void DrawClutchBoard(int matchTotal) {
             g_fontGeneral.Print(tableX + 6, rowTextY, 255, 255, 255, 255, FL_CENTER_Y, clutchNickW - 12,
                                 rows[rowIndex].name);
             for (int col = 0; col < clutchCols; col++) {
-                char buf[16];
-                sprintf(buf, "%d", rows[rowIndex].stats[col]);
-                half_print_stat(tableX + clutchNickW + (col * clutchStatW) + (clutchStatW / 2), rowTextY, buf);
+                std::array<char, 16> buf{};
+                sprintf(buf.data(), "%d", rows[rowIndex].stats[col]);
+                half_print_stat(tableX + clutchNickW + (col * clutchStatW) + (clutchStatW / 2), rowTextY, buf.data());
             }
         }
 
@@ -858,12 +822,6 @@ void DrawWeaponBoard(int matchTotal) {
         }
     }
 
-    if (n1 > 1) {
-        qsort(slot1, n1, sizeof(clutch_row_s), compare_clutch_rows);
-    }
-    if (n2 > 1) {
-        qsort(slot2, n2, sizeof(clutch_row_s), compare_clutch_rows);
-    }
     n1 = std::min(n1, kHalfRows);
     n2 = std::min(n2, kHalfRows);
 
@@ -938,12 +896,12 @@ void DrawWeaponBoard(int matchTotal) {
             g_fontGeneral.Print(tableX + 6, rowTextY, 255, 255, 255, 255, FL_CENTER_Y, weaponNickW - 12,
                                 rows[rowIndex].name);
             for (int col = 0; col < columnCount; col++) {
-                char buf[16];
+                std::array<char, 16> buf{};
                 int kills;
                 int headshots;
                 weapon_slice_stat(record, matchTotal, columns[col].name, &kills, &headshots);
-                sprintf(buf, "%d/%d", kills, headshots);
-                half_print_stat(tableX + weaponNickW + (col * weaponStatW) + (weaponStatW / 2), rowTextY, buf);
+                sprintf(buf.data(), "%d/%d", kills, headshots);
+                half_print_stat(tableX + weaponNickW + (col * weaponStatW) + (weaponStatW / 2), rowTextY, buf.data());
             }
         }
 
