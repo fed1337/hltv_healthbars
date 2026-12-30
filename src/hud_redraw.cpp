@@ -63,5 +63,13 @@ auto Hook_HUD_Redraw(float flArg, int iArg) -> int {
         CScoreboard::DrawTotalClutch();
     }
 
+    if (CConVars::getConVarFloat("draw_half_weapons") == 1.F) {
+        CScoreboard::DrawHalfWeapons();
+    }
+
+    if (CConVars::getConVarFloat("draw_total_weapons") == 1.F) {
+        CScoreboard::DrawTotalWeapons();
+    }
+
     return result;
 }

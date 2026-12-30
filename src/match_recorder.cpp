@@ -448,6 +448,7 @@ void MatchRecorder::OnDeath(int killer, int victim, int headshot, char *weapon) 
             player->total.headshots++;
         }
         AddWeaponKill(&player->total, weapon, headshot);
+        CScoreboard::OnWeaponKill(killer, weapon, headshot);
         SideBucket(player, killerSide)->kills++;
         if (headshot != 0) {
             SideBucket(player, killerSide)->headshots++;

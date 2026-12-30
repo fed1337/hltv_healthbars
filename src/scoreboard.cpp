@@ -78,6 +78,29 @@ namespace {
                                 record->bankHeadshots != 0);
     }
 
+    void add_weapon_stat(scoreboard_weapon_s *weapons, int *count, char *name, int kills, int headshots) {
+        int i;
+
+        if (name == nullptr || name[0] == 0) {
+            return;
+        }
+        for (i = 0; i < *count; i++) {
+            if (strcmp(weapons[i].name, name) == 0) {
+                weapons[i].kills += kills;
+                weapons[i].headshots += headshots;
+                return;
+            }
+        }
+        if (*count >= 32) {
+            return;
+        }
+        strncpy(weapons[*count].name, name, sizeof(weapons[*count].name) - 1);
+        weapons[*count].name[sizeof(weapons[*count].name) - 1] = 0;
+        weapons[*count].kills = kills;
+        weapons[*count].headshots = headshots;
+        (*count)++;
+    }
+
     void add_current_half_to_bank(scoreboard_record_s *record) {
         int i;
 
@@ -90,6 +113,10 @@ namespace {
         for (i = 0; i < 5; i++) {
             record->bankClutchWins[i] += record->clutchWins[i];
         }
+        for (i = 0; i < record->weaponCount; i++) {
+            add_weapon_stat(record->bankWeapons, &record->bankWeaponCount, record->weapons[i].name,
+                            record->weapons[i].kills, record->weapons[i].headshots);
+        }
     }
 
     void clear_current_half(scoreboard_record_s *record) {
@@ -98,6 +125,8 @@ namespace {
         record->headshots = 0;
         ZeroMemory(record->multiKills, sizeof(record->multiKills));
         ZeroMemory(record->clutchWins, sizeof(record->clutchWins));
+        ZeroMemory(record->weapons, sizeof(record->weapons));
+        record->weaponCount = 0;
     }
 
     void remember_player(int index) {
@@ -682,6 +711,266 @@ void DrawClutchBoard(int matchTotal) {
     }
 }
 
+void weapon_slice_stat(const scoreboard_record_s *record, int matchTotal, char *name, int *kills, int *headshots) {
+    int i;
+
+    *kills = 0;
+    *headshots = 0;
+    if (matchTotal == 0 || g_currentHalfSaved == 0) {
+        for (i = 0; i < record->weaponCount; i++) {
+            if (strcmp(record->weapons[i].name, name) == 0) {
+                *kills += record->weapons[i].kills;
+                *headshots += record->weapons[i].headshots;
+            }
+        }
+    }
+    if (matchTotal != 0) {
+        for (i = 0; i < record->bankWeaponCount; i++) {
+            if (strcmp(record->bankWeapons[i].name, name) == 0) {
+                *kills += record->bankWeapons[i].kills;
+                *headshots += record->bankWeapons[i].headshots;
+            }
+        }
+    }
+}
+
+int compare_weapon_columns(const void *a, const void *b) {
+    const auto *wa = static_cast<const scoreboard_weapon_s *>(a);
+    const auto *wb = static_cast<const scoreboard_weapon_s *>(b);
+    if (wa->kills != wb->kills) {
+        return wb->kills - wa->kills;
+    }
+    return strcmp(wa->name, wb->name);
+}
+
+void DrawWeaponBoard(int matchTotal) {
+    const int weaponCols = 10;
+    const int weaponNickW = 240;
+    const int weaponStatW = 64;
+    clutch_row_s slot1[SCOREBOARD_MAX_INDEX];
+    clutch_row_s slot2[SCOREBOARD_MAX_INDEX];
+    scoreboard_weapon_s columns[32];
+    int columnCount = 0;
+    int n1 = 0;
+    int n2 = 0;
+    int slot1Side = MatchRecorder::GetTeam1Side();
+    int slot2Side = (slot1Side == 1) ? 2 : 1;
+    int rowH;
+    int tableW;
+    int pad;
+    int titleH;
+    int tableH;
+    int gap;
+    int panelW;
+    int panelH;
+    int panelX;
+    int panelY;
+    int yOffset;
+    int tableX;
+    int y;
+    char *name1;
+    char *name2;
+
+    g_ScreenInfo.iSize = sizeof(g_ScreenInfo);
+    ENGINE.pfnGetScreenInfo(&g_ScreenInfo);
+    if (g_ScreenInfo.iWidth <= 0 || g_ScreenInfo.iHeight <= 0) {
+        return;
+    }
+
+    if (MatchRecorder::IsOverlaySwapped() != 0) {
+        int tmp = slot1Side;
+        slot1Side = slot2Side;
+        slot2Side = tmp;
+    }
+
+    CScoreboard::SyncRecordState();
+
+    for (int i = 1; i <= SCOREBOARD_MAX_INDEX; i++) {
+        scoreboard_record_s *record = &g_ScoreboardRecord[i];
+        int w;
+
+        if (MatchRecorder::IsRecording() != 0) {
+            remember_player(i);
+        }
+        if (matchTotal == 0 || g_currentHalfSaved == 0) {
+            for (w = 0; w < record->weaponCount; w++) {
+                add_weapon_stat(columns, &columnCount, record->weapons[w].name, record->weapons[w].kills,
+                                record->weapons[w].headshots);
+            }
+        }
+        if (matchTotal != 0) {
+            for (w = 0; w < record->bankWeaponCount; w++) {
+                add_weapon_stat(columns, &columnCount, record->bankWeapons[w].name, record->bankWeapons[w].kills,
+                                record->bankWeapons[w].headshots);
+            }
+        }
+    }
+
+    if (columnCount > 1) {
+        qsort(columns, columnCount, sizeof(scoreboard_weapon_s), compare_weapon_columns);
+    }
+    columnCount = std::min(columnCount, weaponCols);
+
+    for (int i = 1; i <= SCOREBOARD_MAX_INDEX; i++) {
+        hud_player_info_t pi{};
+        scoreboard_record_s *record = &g_ScoreboardRecord[i];
+        int side;
+        int slot;
+        int connected = 0;
+
+        if (!recorded_has_row(record) || record->name[0] == 0) {
+            continue;
+        }
+
+        ENGINE.pfnGetPlayerInfo(i, &pi);
+        connected = pi.name != nullptr && pi.name[0] != 0 && pi.spectator == 0;
+        side = record->side;
+        if (connected) {
+            int liveSide = half_player_side(i);
+            if (liveSide == 1 || liveSide == 2) {
+                side = liveSide;
+            }
+        }
+        if (side != 1 && side != 2) {
+            continue;
+        }
+
+        slot = half_overlay_slot(side);
+        clutch_row_s row{};
+        row.slot = i;
+        strncpy(row.name, record->name, sizeof(row.name) - 1);
+        row.name[sizeof(row.name) - 1] = 0;
+        row.frags = record->frags;
+        row.deaths = record->deaths;
+        if (matchTotal != 0) {
+            row.frags = record->bankFrags;
+            row.deaths = record->bankDeaths;
+            if (g_currentHalfSaved == 0) {
+                row.frags += record->frags;
+                row.deaths += record->deaths;
+            }
+        }
+
+        if (slot == 1 && n1 < SCOREBOARD_MAX_INDEX) {
+            slot1[n1++] = row;
+        } else if (slot == 2 && n2 < SCOREBOARD_MAX_INDEX) {
+            slot2[n2++] = row;
+        }
+    }
+
+    if (n1 > 1) {
+        qsort(slot1, n1, sizeof(clutch_row_s), compare_clutch_rows);
+    }
+    if (n2 > 1) {
+        qsort(slot2, n2, sizeof(clutch_row_s), compare_clutch_rows);
+    }
+    n1 = std::min(n1, kHalfRows);
+    n2 = std::min(n2, kHalfRows);
+
+    rowH = static_cast<int>(CConVars::getConVarFloat("general_font_size")) + 10;
+    tableW = weaponNickW + (weaponCols * weaponStatW);
+    pad = 20;
+    titleH = rowH;
+    tableH = rowH * (kHalfRows + 1);
+    gap = 22;
+    panelW = tableW + (pad * 2);
+    panelH = pad + titleH + titleH + tableH + gap + titleH + tableH + pad;
+    panelX = (g_ScreenInfo.iWidth - panelW) / 2;
+    panelY = (g_ScreenInfo.iHeight - panelH) / 2;
+    yOffset = static_cast<int>(CConVars::getConVarFloat("healthbar_font_yoffset"));
+
+    half_fill_rect(panelX, panelY, panelW, panelH, 0, 0, 0, 128);
+    half_hline(panelX, panelY, panelW);
+    half_hline(panelX, panelY + panelH - 1, panelW);
+    half_vline(panelX, panelY, panelH);
+    half_vline(panelX + panelW - 1, panelY, panelH);
+
+    name1 = CConVars::getConVarString("team_1_name");
+    name2 = CConVars::getConVarString("team_2_name");
+    if (name1 == nullptr || name1[0] == 0) {
+        name1 = (char *) "Team 1";
+    }
+    if (name2 == nullptr || name2[0] == 0) {
+        name2 = (char *) "Team 2";
+    }
+
+    tableX = panelX + pad;
+    y = panelY + pad;
+    g_fontGeneral.Print(panelX + (panelW / 2), y + (rowH / 2) + yOffset, 255, 255, 255, 255, FL_CENTER_X | FL_CENTER_Y,
+                        0, matchTotal != 0 ? (char *) "WEAPON STATS / TOTAL" : (char *) "WEAPON STATS / CURRENT");
+    y += titleH;
+
+    for (int team = 0; team < 2; team++) {
+        clutch_row_s *rows = team == 0 ? slot1 : slot2;
+        int rowCount = team == 0 ? n1 : n2;
+        int side = team == 0 ? slot1Side : slot2Side;
+        char *title = team == 0 ? name1 : name2;
+        int titleR = 255;
+        int titleG = 255;
+        int titleB = 255;
+        int rowR;
+        int rowG;
+        int rowB;
+
+        half_side_color(side, &titleR, &titleG, &titleB);
+        rowR = titleR;
+        rowG = titleG;
+        rowB = titleB;
+        g_fontGeneral.Print(tableX, y + (rowH / 2) + yOffset, titleR, titleG, titleB, 255, FL_CENTER_Y, 0, title);
+        y += rowH;
+
+        int textY = y + (rowH / 2) + yOffset;
+        half_print_stat(tableX + (weaponNickW / 2), textY, (char *) "PLAYER");
+        for (int col = 0; col < columnCount; col++) {
+            int centerX = tableX + weaponNickW + (col * weaponStatW) + (weaponStatW / 2);
+            CHelpers::drawSprite(centerX, y + (rowH / 2), columns[col].name, false, nullptr, 255, 255, 255);
+        }
+
+        for (int rowIndex = 0; rowIndex < kHalfRows; rowIndex++) {
+            int rowY = y + ((rowIndex + 1) * rowH);
+            half_fill_rect(tableX, rowY, tableW, rowH, rowR, rowG, rowB, 192);
+            if (rowIndex >= rowCount) {
+                continue;
+            }
+
+            int rowTextY = rowY + (rowH / 2) + yOffset;
+            scoreboard_record_s *record = &g_ScoreboardRecord[rows[rowIndex].slot];
+            g_fontGeneral.Print(tableX + 6, rowTextY, 255, 255, 255, 255, FL_CENTER_Y, weaponNickW - 12,
+                                rows[rowIndex].name);
+            for (int col = 0; col < columnCount; col++) {
+                char buf[16];
+                int kills;
+                int headshots;
+                weapon_slice_stat(record, matchTotal, columns[col].name, &kills, &headshots);
+                sprintf(buf, "%d/%d", kills, headshots);
+                half_print_stat(tableX + weaponNickW + (col * weaponStatW) + (weaponStatW / 2), rowTextY, buf);
+            }
+        }
+
+        for (int r = 1; r <= kHalfRows; r++) {
+            half_hline(tableX, y + (r * rowH), tableW);
+        }
+        half_vline(tableX + weaponNickW, y, tableH);
+        for (int col = 1; col < weaponCols; col++) {
+            half_vline(tableX + weaponNickW + (col * weaponStatW), y, tableH);
+        }
+        y += tableH + gap;
+    }
+}
+
+void CScoreboard::OnWeaponKill(int player, char *weapon, int headshot) {
+    SyncRecordState();
+    if (MatchRecorder::IsRecording() == 0 || g_currentHalfSaved != 0) {
+        return;
+    }
+    if (player < 1 || player > SCOREBOARD_MAX_INDEX) {
+        return;
+    }
+    add_weapon_stat(g_ScoreboardRecord[player].weapons, &g_ScoreboardRecord[player].weaponCount, weapon, 1,
+                    headshot != 0 ? 1 : 0);
+    remember_player(player);
+}
+
 void CScoreboard::DrawHalf() { DrawBasicBoard(0); }
 
 void CScoreboard::DrawTotal() { DrawBasicBoard(1); }
@@ -689,3 +978,7 @@ void CScoreboard::DrawTotal() { DrawBasicBoard(1); }
 void CScoreboard::DrawHalfClutch() { DrawClutchBoard(0); }
 
 void CScoreboard::DrawTotalClutch() { DrawClutchBoard(1); }
+
+void CScoreboard::DrawHalfWeapons() { DrawWeaponBoard(0); }
+
+void CScoreboard::DrawTotalWeapons() { DrawWeaponBoard(1); }

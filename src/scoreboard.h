@@ -15,6 +15,12 @@ struct scoreboard_entry_s {
 
 extern scoreboard_entry_s g_ScoreboardData[SCOREBOARD_MAX_INDEX + 1];
 
+struct scoreboard_weapon_s {
+    char name[32];
+    int kills;
+    int headshots;
+};
+
 // Recorded overlay snapshot. Match total is bank plus the current recorded half.
 struct scoreboard_record_s {
     char name[64];
@@ -29,6 +35,10 @@ struct scoreboard_record_s {
     int clutchWins[5];
     int bankMultiKills[4];
     int bankClutchWins[5];
+    scoreboard_weapon_s weapons[32];
+    int weaponCount;
+    scoreboard_weapon_s bankWeapons[32];
+    int bankWeaponCount;
     int seenFrags;
     int seenDeaths;
     int seen;
@@ -43,8 +53,11 @@ public:
     static void DrawTotal();
     static void DrawHalfClutch();
     static void DrawTotalClutch();
+    static void DrawHalfWeapons();
+    static void DrawTotalWeapons();
     static void OnMultiKill(int player, int kills);
     static void OnClutchWin(int player, int enemies);
+    static void OnWeaponKill(int player, char *weapon, int headshot);
     static void OnScoreInfo(int playerID, int frags, int deaths, int teamID);
     static void OnDeath(int killer, int victim, int headshot);
     static void SyncRecordState();
