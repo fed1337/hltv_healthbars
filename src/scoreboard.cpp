@@ -202,7 +202,7 @@ namespace {
         half_print_stat(x + (kNickColW / 2), textY, (char *) "PLAYER");
         half_print_stat(x + kNickColW + (kStatColW / 2), textY, (char *) "FRAGS");
         half_print_stat(x + kNickColW + kStatColW + (kStatColW / 2), textY, (char *) "HS");
-        half_print_stat(x + kNickColW + (2 * kStatColW) + (kStatColW / 2), textY, (char *) "HS%");
+        half_print_stat(x + kNickColW + (2 * kStatColW) + (kStatColW / 2), textY, (char *) "HS%%");
         half_print_stat(x + kNickColW + (3 * kStatColW) + (kStatColW / 2), textY, (char *) "DEATH");
         half_print_stat(x + kNickColW + (4 * kStatColW) + (kStatColW / 2), textY, (char *) "PING");
 
