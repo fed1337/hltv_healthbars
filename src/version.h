@@ -1,3 +1,3 @@
 #pragma once
 
-#define HLTV_HEALTHBARS_VERSION "1.6.0"
+#define HLTV_HEALTHBARS_VERSION "1.7.0"

@@ -1,3 +1,19 @@
+## v1.7.0 (2026-12-30)
+
+### Feat
+
+- add current and match-total weapon scoreboards
+
+### Fix
+
+- escape percent in scoreboard header
+- pixel perfect VGUI sizing for 1280x720
+
+### Refactor
+
+- stop sorting half, clutch, and weapon scoreboard rows by frags, deaths, and slot.
+- use std::array and typed module pointer helpers
+
 ## v1.6.0 (2026-12-29)
 
 ### Feat
