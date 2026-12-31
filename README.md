@@ -36,6 +36,7 @@ Mostly used by Counter-Strike 1.6 streamers in the 2010s.
     - Basic stats (Frags, headshots, HS %, Death, Ping) per current period and match total
     - Clutch board per player (2/3/4/5 frags in one round; 1vs1/2/3/4/5 round wins) per current period and match total
     - Weapon board per player (kills/HS by weapon) per current period and match total
+    - Dominance board: 5x5 PvP kill matrix per current period and match total
 
 ## Quickstart
 
@@ -123,6 +124,8 @@ totals, the current half, and the series scores.
 | `hltv_draw_total_clutch`     | Match-total clutch scoreboard                               |
 | `hltv_draw_half_weapons`     | Current-half weapon scoreboard                              |
 | `hltv_draw_total_weapons`    | Match-total weapon scoreboard                               |
+| `hltv_draw_half_dominance`   | Current-half dominance scoreboard                           |
+| `hltv_draw_total_dominance`  | Match-total dominance scoreboard                            |
 | `hltv_enable_roundtimer`     | Round timer; the bomb timer still shows when this is off    |
 | `hltv_c4timer`               | Bomb timer length in seconds; match the server `mp_c4timer` |
 
@@ -183,8 +186,10 @@ Example: a 6 px line whose left edge should sit at screen `709` is `"xpos" "c46"
 | `SHIFT`                 | Hold to show the match-total scoreboard         |
 | `[`                     | Hold to show the current-half clutch scoreboard |
 | `]`                     | Hold to show the match-total clutch scoreboard  |
-| `,`                     | Hold to show the current-half weapon scoreboard |
-| `.`                     | Hold to show the match-total weapon scoreboard  |
+| `;`                     | Hold to show the current-half weapon scoreboard |
+| `'`                     | Hold to show the match-total weapon scoreboard  |
+| `.`                     | Hold to show the current-half dominance board   |
+| `/`                     | Hold to show the match-total dominance board    |
 | `F9`                    | Toggle `hltv_record`                            |
 | `Insert` / `Delete`     | Increment / decrement team 1 series score       |
 | `Page Up` / `Page Down` | Increment / decrement team 2 series score       |

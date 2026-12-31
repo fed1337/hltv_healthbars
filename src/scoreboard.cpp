@@ -16,6 +16,8 @@ ScoreboardRecord scoreboard_record[kScoreboardMaxIndex + 1]; // NOLINT(modernize
 
 static int record_was_on = 0;
 static int current_half_saved = 0;
+static int pair_kills[kScoreboardMaxIndex + 1][kScoreboardMaxIndex + 1]; // NOLINT(modernize-avoid-c-arrays)
+static int bank_pair_kills[kScoreboardMaxIndex + 1][kScoreboardMaxIndex + 1]; // NOLINT(modernize-avoid-c-arrays)
 
 namespace {
 
@@ -368,6 +370,7 @@ void Scoreboard::SyncRecordState() {
                 ClearCurrentHalf(&scoreboard_record[i]);
             }
             current_half_saved = 0;
+            ZeroMemory(pair_kills, sizeof(pair_kills));
         }
         for (i = 1; i <= kScoreboardMaxIndex; i++) {
             RememberPlayer(i);
@@ -426,12 +429,19 @@ int Scoreboard::SaveTotals() {
     for (i = 1; i <= kScoreboardMaxIndex; i++) {
         AddCurrentHalfToBank(&scoreboard_record[i]);
     }
+    for (i = 1; i <= kScoreboardMaxIndex; i++) {
+        for (int victim = 1; victim <= kScoreboardMaxIndex; victim++) {
+            bank_pair_kills[i][victim] += pair_kills[i][victim];
+        }
+    }
     current_half_saved = 1;
     return 1;
 }
 
 void Scoreboard::ClearMatchTotals() {
     ZeroMemory(scoreboard_record, sizeof(scoreboard_record));
+    ZeroMemory(pair_kills, sizeof(pair_kills));
+    ZeroMemory(bank_pair_kills, sizeof(bank_pair_kills));
     current_half_saved = 0;
     record_was_on = MatchRecorder::IsRecording();
 }
@@ -929,6 +939,220 @@ void Scoreboard::OnWeaponKill(int player, char *weapon, int headshot) {
     RememberPlayer(player);
 }
 
+void Scoreboard::OnPairKill(int killer, int victim) {
+    SyncRecordState();
+    if (MatchRecorder::IsRecording() == 0 || current_half_saved != 0) {
+        return;
+    }
+    if (killer < 1 || killer > kScoreboardMaxIndex || victim < 1 || victim > kScoreboardMaxIndex || killer == victim) {
+        return;
+    }
+    pair_kills[killer][victim]++;
+    RememberPlayer(killer);
+    RememberPlayer(victim);
+}
+
+int PairKillValue(int killer, int victim, int match_total) {
+    if (match_total == 0) {
+        return pair_kills[killer][victim];
+    }
+    if (current_half_saved != 0) {
+        return bank_pair_kills[killer][victim];
+    }
+    return bank_pair_kills[killer][victim] + pair_kills[killer][victim];
+}
+
+int RatioBeats(int left_high, int left_low, int right_high, int right_low) {
+    return static_cast<int>(left_high * right_low > right_high * left_low);
+}
+
+void DrawDominanceBoard(int match_total) { // NOLINT(readability-function-cognitive-complexity)
+    const int dom_rows = 5;
+    const int dom_cols = 5;
+    const int dom_nick_w = 180;
+    const int dom_col_w = 96;
+    ClutchRow t_rows[kScoreboardMaxIndex]; // NOLINT(modernize-avoid-c-arrays)
+    ClutchRow ct_rows[kScoreboardMaxIndex]; // NOLINT(modernize-avoid-c-arrays)
+    int t_count = 0;
+    int ct_count = 0;
+    int row_h;
+    int table_w;
+    int pad;
+    int title_h;
+    int table_h;
+    int panel_w;
+    int panel_h;
+    int panel_x;
+    int panel_y;
+    int y_offset;
+    int table_x;
+    int y;
+    int best_dom_row = -1;
+    int best_dom_high = 0;
+    int best_dom_low = 1;
+    int best_dom_kills = 0;
+    int best_bal_row = -1;
+    int best_bal_diff = 0;
+    int best_bal_low = 1;
+    int best_bal_kills = 0;
+
+    screen_info.iSize = sizeof(screen_info);
+    ENGINE.pfnGetScreenInfo(&screen_info);
+    if (screen_info.iWidth <= 0 || screen_info.iHeight <= 0) {
+        return;
+    }
+
+    Scoreboard::SyncRecordState();
+
+    for (int i = 1; i <= kScoreboardMaxIndex; i++) {
+        hud_player_info_t pi{};
+        ScoreboardRecord *record = &scoreboard_record[i];
+        int side;
+        int connected = 0;
+
+        if (MatchRecorder::IsRecording() != 0) {
+            RememberPlayer(i);
+        }
+        if (RecordedHasRow(record) == 0 || record->name[0] == 0) {
+            continue;
+        }
+
+        ENGINE.pfnGetPlayerInfo(i, &pi);
+        connected = static_cast<int>(pi.name != nullptr && pi.name[0] != 0 && pi.spectator == 0);
+        side = record->side;
+        if (connected != 0) {
+            int live_side = HalfPlayerSide(i);
+            if (live_side == 1 || live_side == 2) {
+                side = live_side;
+            }
+        }
+
+        ClutchRow row{};
+        row.slot = i;
+        strncpy(row.name, record->name, sizeof(row.name) - 1);
+        row.name[sizeof(row.name) - 1] = 0;
+        if (side == 1 && t_count < kScoreboardMaxIndex) {
+            t_rows[t_count++] = row;
+        } else if (side == 2 && ct_count < kScoreboardMaxIndex) {
+            ct_rows[ct_count++] = row;
+        }
+    }
+
+    t_count = std::min(t_count, dom_rows);
+    ct_count = std::min(ct_count, dom_cols);
+
+    for (int row_index = 0; row_index < t_count; row_index++) {
+        for (int col = 0; col < ct_count; col++) {
+            int row_kills = PairKillValue(t_rows[row_index].slot, ct_rows[col].slot, match_total);
+            int col_kills = PairKillValue(ct_rows[col].slot, t_rows[row_index].slot, match_total);
+            int high = std::max(row_kills, col_kills);
+            int low = std::max(std::min(row_kills, col_kills), 1);
+            int kills = row_kills + col_kills;
+
+            if (kills == 0) {
+                continue;
+            }
+            if (best_dom_row < 0 || RatioBeats(high, low, best_dom_high, best_dom_low) != 0 ||
+                (high * best_dom_low == best_dom_high * low && kills > best_dom_kills)) {
+                best_dom_row = row_index;
+                best_dom_high = high;
+                best_dom_low = low;
+                best_dom_kills = kills;
+            }
+            if (row_kills > 0 && col_kills > 0) {
+                int diff = high - std::min(row_kills, col_kills);
+                int bal_low = std::min(row_kills, col_kills);
+                if (best_bal_row < 0 || RatioBeats(best_bal_diff, best_bal_low, diff, bal_low) != 0 ||
+                    (diff * best_bal_low == best_bal_diff * bal_low && kills > best_bal_kills)) {
+                    best_bal_row = row_index;
+                    best_bal_diff = diff;
+                    best_bal_low = bal_low;
+                    best_bal_kills = kills;
+                }
+            }
+        }
+    }
+
+    row_h = static_cast<int>(ConVars::GetConVarFloat("general_font_size")) + 10;
+    table_w = dom_nick_w + (dom_cols * dom_col_w);
+    pad = 20;
+    title_h = row_h;
+    table_h = row_h * (dom_rows + 1);
+    panel_w = table_w + (pad * 2);
+    panel_h = pad + title_h + table_h + pad;
+    panel_x = (screen_info.iWidth - panel_w) / 2;
+    panel_y = (screen_info.iHeight - panel_h) / 2;
+    y_offset = static_cast<int>(ConVars::GetConVarFloat("healthbar_font_yoffset"));
+
+    HalfFillRect(panel_x, panel_y, panel_w, panel_h, 0, 0, 0, 128);
+    HalfHLine(panel_x, panel_y, panel_w);
+    HalfHLine(panel_x, panel_y + panel_h - 1, panel_w);
+    HalfVLine(panel_x, panel_y, panel_h);
+    HalfVLine(panel_x + panel_w - 1, panel_y, panel_h);
+
+    table_x = panel_x + pad;
+    y = panel_y + pad;
+    font_general.Print(panel_x + (panel_w / 2), y + (row_h / 2) + y_offset, 255, 255, 255, 255,
+                       FL_CENTER_X | FL_CENTER_Y, 0,
+                       match_total != 0 ? (char *) "DOMINANCE / TOTAL" : (char *) "DOMINANCE / CURRENT");
+    y += title_h;
+
+    int text_y = y + (row_h / 2) + y_offset;
+    for (int col = 0; col < ct_count; col++) {
+        font_general.Print(table_x + dom_nick_w + (col * dom_col_w) + (dom_col_w / 2), text_y, 255, 255, 255, 255,
+                           FL_CENTER_X | FL_CENTER_Y, dom_col_w - 8, ct_rows[col].name);
+    }
+
+    for (int row_index = 0; row_index < dom_rows; row_index++) {
+        int row_y = y + ((row_index + 1) * row_h);
+        int row_text_y = row_y + (row_h / 2) + y_offset;
+        if (row_index < t_count) {
+            font_general.Print(table_x + 6, row_text_y, 255, 255, 255, 255, FL_CENTER_Y, dom_nick_w - 12,
+                               t_rows[row_index].name);
+        }
+        for (int col = 0; col < dom_cols; col++) {
+            int cell_x = table_x + dom_nick_w + (col * dom_col_w);
+            if (row_index < t_count && col < ct_count) {
+                std::array<char, 16> buf{};
+                int row_kills = PairKillValue(t_rows[row_index].slot, ct_rows[col].slot, match_total);
+                int col_kills = PairKillValue(ct_rows[col].slot, t_rows[row_index].slot, match_total);
+                int high = std::max(row_kills, col_kills);
+                int low = std::max(std::min(row_kills, col_kills), 1);
+                int kills = row_kills + col_kills;
+                int is_balance = 0;
+                int is_dominance = 0;
+
+                if (best_bal_row >= 0 && row_kills > 0 && col_kills > 0) {
+                    int diff = high - std::min(row_kills, col_kills);
+                    int bal_low = std::min(row_kills, col_kills);
+                    is_balance =
+                            static_cast<int>(diff * best_bal_low == best_bal_diff * bal_low && kills == best_bal_kills);
+                }
+                if (best_dom_row >= 0 && kills > 0) {
+                    is_dominance =
+                            static_cast<int>(high * best_dom_low == best_dom_high * low && kills == best_dom_kills);
+                }
+                if (is_balance != 0) {
+                    HalfFillRect(cell_x, row_y, dom_col_w, row_h, 0, 128, 0, 192);
+                } else if (is_dominance != 0) {
+                    HalfFillRect(cell_x, row_y, dom_col_w, row_h, 168, 24, 4, 192);
+                }
+
+                sprintf(buf.data(), "%d/%d", row_kills, col_kills);
+                HalfPrintStat(cell_x + (dom_col_w / 2), row_text_y, buf.data());
+            }
+        }
+    }
+
+    for (int r = 1; r <= dom_rows; r++) {
+        HalfHLine(table_x, y + (r * row_h), table_w);
+    }
+    HalfVLine(table_x + dom_nick_w, y, table_h);
+    for (int col = 1; col < dom_cols; col++) {
+        HalfVLine(table_x + dom_nick_w + (col * dom_col_w), y, table_h);
+    }
+}
+
 void Scoreboard::DrawHalf() { DrawBasicBoard(0); }
 
 void Scoreboard::DrawTotal() { DrawBasicBoard(1); }
@@ -940,3 +1164,7 @@ void Scoreboard::DrawTotalClutch() { DrawClutchBoard(1); }
 void Scoreboard::DrawHalfWeapons() { DrawWeaponBoard(0); }
 
 void Scoreboard::DrawTotalWeapons() { DrawWeaponBoard(1); }
+
+void Scoreboard::DrawHalfDominance() { DrawDominanceBoard(0); }
+
+void Scoreboard::DrawTotalDominance() { DrawDominanceBoard(1); }

@@ -325,6 +325,8 @@ void RegisterCommands() {
     cvars->AddConVar("draw_total_clutch", "0", "Draw the match-total clutch scoreboard (1=on, 0=off)");
     cvars->AddConVar("draw_half_weapons", "0", "Draw the current-half weapon scoreboard (1=on, 0=off)");
     cvars->AddConVar("draw_total_weapons", "0", "Draw the match-total weapon scoreboard (1=on, 0=off)");
+    cvars->AddConVar("draw_half_dominance", "0", "Draw the current-half dominance scoreboard (1=on, 0=off)");
+    cvars->AddConVar("draw_total_dominance", "0", "Draw the match-total dominance scoreboard (1=on, 0=off)");
     cvars->AddConVar("record", "0", "Record match stats and follow round wins (1=on, 0=off)");
 
     commands->AddCommand("team_1_flag", "Set team 1 flag from a country code, e.g. hltv_team_1_flag ru", SetTeam1Flag);

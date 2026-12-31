@@ -54,9 +54,12 @@ public:
     static void DrawTotalClutch();
     static void DrawHalfWeapons();
     static void DrawTotalWeapons();
+    static void DrawHalfDominance();
+    static void DrawTotalDominance();
     static void OnMultiKill(int player, int kills);
     static void OnClutchWin(int player, int enemies);
     static void OnWeaponKill(int player, char *weapon, int headshot);
+    static void OnPairKill(int killer, int victim);
     static void OnScoreInfo(int player_id, int frags, int deaths, int team_id);
     static void OnDeath(int killer, int victim, int headshot);
     static void SyncRecordState();

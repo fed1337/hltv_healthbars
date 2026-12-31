@@ -67,5 +67,13 @@ auto HookHudRedraw(float frame_time, int arg) -> int {
         Scoreboard::DrawTotalWeapons();
     }
 
+    if (ConVars::GetConVarFloat("draw_half_dominance") == 1.F) {
+        Scoreboard::DrawHalfDominance();
+    }
+
+    if (ConVars::GetConVarFloat("draw_total_dominance") == 1.F) {
+        Scoreboard::DrawTotalDominance();
+    }
+
     return result;
 }
