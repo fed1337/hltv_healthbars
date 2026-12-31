@@ -31,7 +31,7 @@ void LoadSprites() {
     }
 
     while (ifs.good()) {
-        char c = ifs.get();
+        char c = static_cast<char>(ifs.get());
         if (c == '\n') {
             lines++;
         }

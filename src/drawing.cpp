@@ -5,7 +5,12 @@
 // posted by sp0rky here:
 // http://www.gamedeception.net/threads/6711-fillrgba
 
-void fillrgba(GLfloat x, GLfloat y, int w, int h, UCHAR r, UCHAR g, UCHAR b, UCHAR a) {
+void fillrgba(int x, int y, int w, int h, UCHAR r, UCHAR g, UCHAR b, UCHAR a) {
+    const auto fx = static_cast<GLfloat>(x);
+    const auto fy = static_cast<GLfloat>(y);
+    const auto fw = static_cast<GLfloat>(w);
+    const auto fh = static_cast<GLfloat>(h);
+
     glPushMatrix();
     glLoadIdentity();
     glDisable(GL_TEXTURE_2D);
@@ -14,10 +19,10 @@ void fillrgba(GLfloat x, GLfloat y, int w, int h, UCHAR r, UCHAR g, UCHAR b, UCH
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glColor4ub(r, g, b, a);
     glBegin(GL_QUADS);
-    glVertex2f(x, y);
-    glVertex2f(x + w, y);
-    glVertex2f(x + w, y + h);
-    glVertex2f(x, y + h);
+    glVertex2f(fx, fy);
+    glVertex2f(fx + fw, fy);
+    glVertex2f(fx + fw, fy + fh);
+    glVertex2f(fx, fy + fh);
     glEnd();
     glDisable(GL_BLEND);
 
@@ -25,7 +30,13 @@ void fillrgba(GLfloat x, GLfloat y, int w, int h, UCHAR r, UCHAR g, UCHAR b, UCH
     glEnable(GL_TEXTURE_2D);
 }
 
-void drawBox(GLfloat x, GLfloat y, int w, int h, int thickness, UCHAR r, UCHAR g, UCHAR b, UCHAR a) {
+void drawBox(int x, int y, int w, int h, int thickness, UCHAR r, UCHAR g, UCHAR b, UCHAR a) {
+    const auto fx = static_cast<GLfloat>(x);
+    const auto fy = static_cast<GLfloat>(y);
+    const auto fw = static_cast<GLfloat>(w);
+    const auto fh = static_cast<GLfloat>(h);
+    const auto ft = static_cast<GLfloat>(thickness);
+
     glPushMatrix();
     glLoadIdentity();
     glDisable(GL_TEXTURE_2D);
@@ -33,19 +44,19 @@ void drawBox(GLfloat x, GLfloat y, int w, int h, int thickness, UCHAR r, UCHAR g
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glColor4ub(r, g, b, a);
-    glLineWidth(thickness);
+    glLineWidth(static_cast<GLfloat>(thickness));
     glBegin(GL_LINES);
-    glVertex2f(x - thickness, y - thickness);
-    glVertex2f(x + w, y - thickness);
+    glVertex2f(fx - ft, fy - ft);
+    glVertex2f(fx + fw, fy - ft);
 
-    glVertex2f(x + w + thickness, y - thickness);
-    glVertex2f(x + w + thickness, y + h + thickness);
+    glVertex2f(fx + fw + ft, fy - ft);
+    glVertex2f(fx + fw + ft, fy + fh + ft);
 
-    glVertex2f(x + w, y + h);
-    glVertex2f(x - thickness, y + h);
+    glVertex2f(fx + fw, fy + fh);
+    glVertex2f(fx - ft, fy + fh);
 
-    glVertex2f(x, y + h);
-    glVertex2f(x, y);
+    glVertex2f(fx, fy + fh);
+    glVertex2f(fx, fy);
     glEnd();
     glDisable(GL_BLEND);
 

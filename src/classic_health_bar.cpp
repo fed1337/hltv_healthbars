@@ -36,15 +36,16 @@ void CClassicHealthBar::Draw() {
 void CClassicHealthBar::DrawHPBar() {
     auto percentage = static_cast<float>(info.hp);
     if (info.hp > 100) {
-        percentage = 100;
+        percentage = 100.F;
     }
     if (info.hp < 0) {
-        percentage = 0;
+        percentage = 0.F;
     }
     percentage /= 100.F;
 
     // Bar width is total width minus the reserved HP section
-    this->healthWidth = static_cast<int>(percentage * (this->width - static_cast<float>(HP_SECTION_WIDTH)));
+    this->healthWidth =
+            static_cast<int>(percentage * (static_cast<float>(this->width) - static_cast<float>(HP_SECTION_WIDTH)));
 
     if (info.team == 1) { // T: Fills Left -> Right
         fillrgba(this->x + HP_SECTION_WIDTH, this->y, healthWidth, this->height, COLOR_T.r, COLOR_T.g, COLOR_T.b,
@@ -75,7 +76,8 @@ void CClassicHealthBar::DrawHP() {
 void CClassicHealthBar::DrawPlayerName() {
     std::array<char, 64> buffer{};
     StripTags(buffer.data(), info.szName);
-    float yOffset = this->y + (this->height / 2) + CConVars::getConVarFloat("healthbar_font_yoffset");
+    const int halfHeight = this->height / 2;
+    float yOffset = static_cast<float>(this->y + halfHeight) + CConVars::getConVarFloat("healthbar_font_yoffset");
 
     if (info.team == 1) {
         g_fontHealthBar.Print(this->x + HP_SECTION_WIDTH + ACCENT_WIDTH, (int) yOffset, 255, 255, 255, 255,

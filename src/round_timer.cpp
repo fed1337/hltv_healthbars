@@ -3,15 +3,15 @@
 #include "hud_globals.h"
 #include "round_timer.h"
 
-int currentTick;
-int previousTick;
+DWORD currentTick;
+DWORD previousTick;
 int elapsedTicks;
 
 void Tick() {
     previousTick = currentTick;
     currentTick = GetTickCount();
 
-    int difference = currentTick - previousTick;
+    int difference = static_cast<int>(currentTick - previousTick);
 
     elapsedTicks += difference;
 

@@ -1,32 +1,32 @@
-if(NOT SRC_DIR)
+if (NOT SRC_DIR)
     message(FATAL_ERROR "SRC_DIR is required")
-endif()
+endif ()
 
 find_program(CLANG_FORMAT_EXE NAMES clang-format clang-format-20 clang-format-19 clang-format-18)
-if(NOT CLANG_FORMAT_EXE)
+if (NOT CLANG_FORMAT_EXE)
     message(FATAL_ERROR "clang-format was not found on PATH")
-endif()
+endif ()
 
 file(GLOB_RECURSE FORMAT_FILES
         "${SRC_DIR}/*.cpp"
         "${SRC_DIR}/*.h"
 )
-if(NOT FORMAT_FILES)
+if (NOT FORMAT_FILES)
     message(FATAL_ERROR "No source files found in ${SRC_DIR}")
-endif()
+endif ()
 
-if(FIX)
+if (FIX)
     execute_process(
             COMMAND "${CLANG_FORMAT_EXE}" -i ${FORMAT_FILES}
             RESULT_VARIABLE result
     )
-else()
+else ()
     execute_process(
             COMMAND "${CLANG_FORMAT_EXE}" --dry-run --Werror ${FORMAT_FILES}
             RESULT_VARIABLE result
     )
-endif()
+endif ()
 
-if(NOT result EQUAL 0)
+if (NOT result EQUAL 0)
     message(FATAL_ERROR "clang-format failed with exit code ${result}")
-endif()
+endif ()

@@ -68,7 +68,7 @@ jobs:
           path: build/Release/*.dll
 
   release:
-    needs: [bump, build]
+    needs: [ bump, build ]
     if: needs.bump.outputs.version != ''
     runs-on: ubuntu-latest
 

@@ -13,5 +13,4 @@ private:
     void DrawPlayerName() override;
     void DrawWeapon(BarColors color, bool isDoingAction) override;
     void DrawBackground() override;
-    int healthWidth;
 };

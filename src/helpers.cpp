@@ -43,7 +43,7 @@ auto CHelpers::szGetWeaponName(int weaponmodel) -> char * {
     if (name == nullptr) {
         return weapon;
     }
-    int len = strlen(name);
+    int len = static_cast<int>(strlen(name));
     if (len > 48 || len < 10) {
         return weapon;
     }

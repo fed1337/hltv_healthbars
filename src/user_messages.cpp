@@ -93,7 +93,7 @@ auto TextMsg(const char *szMsgName, int iSize, void *pbuf) -> int {
     char *message = READ_STRING();
     if (strcmp(message, "#Bomb_Planted") == 0) {
         g_HUD_Vars.bBombPlanted = true;
-        g_HUD_Vars.iRoundTime = CConVars::getConVarFloat("c4timer");
+        g_HUD_Vars.iRoundTime = static_cast<int>(CConVars::getConVarFloat("c4timer"));
     } else if (strcmp(message, "#Bomb_Defused") == 0 || strcmp(message, "#Target_Bombed") == 0 ||
                strcmp(message, "#CTs_Win") == 0 || strcmp(message, "#Terrorists_Win") == 0 ||
                strcmp(message, "#Round_Draw") == 0 || strcmp(message, "#Game_Commencing") == 0) {

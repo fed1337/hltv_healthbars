@@ -36,9 +36,9 @@ void RemoveSubstring(char *buffer, char *szStr, char *szSubstr) {
         return; // Always check if tag exists
     }
 
-    int start = match - szStr;
-    int subLen = strlen(szSubstr);
-    int strLen = strlen(szStr); // <--- Need this
+    int start = static_cast<int>(match - szStr);
+    int subLen = static_cast<int>(strlen(szSubstr));
+    int strLen = static_cast<int>(strlen(szStr)); // <--- Need this
 
     int newStrLen = 0;
     for (int i = 0; i < strLen; i++) { // Loop through the WHOLE name

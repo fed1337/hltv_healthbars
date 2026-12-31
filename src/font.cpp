@@ -193,7 +193,7 @@ void CFont::Print(int x, int y, int r, int g, int b, int a, BYTE flags, int maxl
     float drawlen = 0;
     for (char *p = strText.data(); *p != 0; p++) {
         drawlen += cwidth[(unsigned char) *p];
-        if (maxlen > 0 && drawlen >= maxlen) {
+        if (maxlen > 0 && drawlen >= static_cast<float>(maxlen)) {
             *p = 0;
             break;
         }

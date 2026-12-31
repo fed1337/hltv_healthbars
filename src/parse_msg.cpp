@@ -44,7 +44,8 @@ auto READ_CHAR() -> int {
         return -1;
     }
 
-    c = static_cast<signed char>(gpBuf[giRead]);
+    // GoldSrc READ_CHAR stays signed. Do not switch to unsigned without checking message bytes.
+    c = static_cast<int>(static_cast<signed char>(gpBuf[giRead])); // NOLINT(bugprone-signed-char-misuse)
     giRead++;
 
     return c;
@@ -132,7 +133,7 @@ auto READ_STRING() -> char * {
         if (c == -1 || c == 0) {
             break;
         }
-        string[l] = c;
+        string[l] = static_cast<char>(c);
         l++;
     } while (l < sizeof(string) - 1);
 

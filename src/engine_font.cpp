@@ -30,6 +30,7 @@ void CEngineFont::Print(int x, int y, int r, int g, int b, BYTE flags, int maxle
         x -= drawlen;
     }
 
-    ENGINE.pfnDrawSetTextColor(r / 255.F, g / 255.F, b / 255.F);
+    ENGINE.pfnDrawSetTextColor(static_cast<float>(r) / 255.F, static_cast<float>(g) / 255.F,
+                               static_cast<float>(b) / 255.F);
     ENGINE.pfnDrawConsoleString(x, y, buffer.data());
 }

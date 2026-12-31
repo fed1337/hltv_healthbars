@@ -152,9 +152,7 @@ namespace {
         }
     }
 
-    void half_fill_rect(int x, int y, int w, int h, int r, int g, int b, int a) {
-        fillrgba(static_cast<GLfloat>(x), static_cast<GLfloat>(y), w, h, r, g, b, a);
-    }
+    void half_fill_rect(int x, int y, int w, int h, int r, int g, int b, int a) { fillrgba(x, y, w, h, r, g, b, a); }
 
     void half_hline(int x, int y, int w) { half_fill_rect(x, y, w, 1, 255, 255, 255, 255); }
 
