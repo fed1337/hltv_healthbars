@@ -217,6 +217,10 @@ cmake --build build --target fix
 
 On Windows, configure from an x86 Native Tools / Visual Studio developer prompt so Ninja picks the 32-bit compiler.
 
+## License
+
+This project is licensed under the GNU Affero General Public License v3.0. See [LICENSE](LICENSE).
+
 ## Contributing
 
 Issues and pull requests are welcome in any form

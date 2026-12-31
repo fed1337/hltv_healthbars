@@ -107,6 +107,7 @@ jobs:
           cp cstrike/sprites.txt dist/hltv_healthbars/
           cp cstrike/timer.png dist/hltv_healthbars/
           cp README.md dist/
+          cp LICENSE dist/
           cp cstrike/screenshot* dist/hltv_healthbars/
           cd dist
 
