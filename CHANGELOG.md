@@ -1,3 +1,14 @@
+## v1.8.0 (2026-12-31)
+
+### Feat
+
+- add current and match-total dominance scoreboards
+
+### Refactor
+
+- rename identifiers to clang-tidy naming
+- make casts and drawing coordinates explicit & fix formatting
+
 ## v1.7.0 (2026-12-30)
 
 ### Feat
