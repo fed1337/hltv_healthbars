@@ -1,8 +1,8 @@
 #pragma once
 
 // Adds a tag to the linked list
-void AddTag(char *szTag);
+void AddTag(char *tag);
 // Clears the list
 void ClearTags();
 // func for stripping right before printing the names
-void StripTags(char *buffer, char *szName);
+void StripTags(char *buffer, char *name);

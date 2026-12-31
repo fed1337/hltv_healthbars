@@ -5,36 +5,36 @@
 #include "snabbmakaroner.h"
 #include "sprite.h"
 
-auto CHelpers::bHasKitOrBomb(cl_entity_s *ent) -> bool { return (ent->curstate.body == 1); }
+auto Helpers::HasKitOrBomb(cl_entity_s *ent) -> bool { return (ent->curstate.body == 1); }
 
-auto CHelpers::iGetPlayerHP(int index) -> int {
-    auto dwAddy = ((static_cast<DWORD>(index) * static_cast<DWORD>(0x68)) +
-                   static_cast<DWORD>(reinterpret_cast<std::uintptr_t>(g_hClient)) + g_dwHLTV);
+auto Helpers::GetPlayerHP(int index) -> int {
+    auto address = ((static_cast<DWORD>(index) * static_cast<DWORD>(0x68)) +
+                    static_cast<DWORD>(reinterpret_cast<std::uintptr_t>(client_module)) + hltv_offset);
 
-    return *AddressPtr<int>(dwAddy);
+    return *AddressPtr<int>(address);
 }
 
-auto CHelpers::bIsValidEnt(cl_entity_s *ent) -> bool {
+auto Helpers::IsValidEnt(cl_entity_s *ent) -> bool {
     return ((ent != nullptr) && ((ent->curstate.effects & EF_NODRAW) == 0) &&
             (ent->player != 0)
             //&& !ent->curstate.spectator
-            && !(ent->curstate.messagenum < g_oEngine.GetLocalPlayer()->curstate.messagenum));
+            && !(ent->curstate.messagenum < original_engine.GetLocalPlayer()->curstate.messagenum));
 }
 
-auto CHelpers::szGetPlayerModel(int playerNum) -> char * {
-    return const_cast<char *>(ENGINE.PlayerInfo_ValueForKey(playerNum, "model"));
+auto Helpers::GetPlayerModel(int player_num) -> char * {
+    return const_cast<char *>(ENGINE.PlayerInfo_ValueForKey(player_num, "model"));
 }
-auto CHelpers::szGetPlayerName(int playerNum) -> char * {
-    return const_cast<char *>(ENGINE.PlayerInfo_ValueForKey(playerNum, "name"));
+auto Helpers::GetPlayerName(int player_num) -> char * {
+    return const_cast<char *>(ENGINE.PlayerInfo_ValueForKey(player_num, "name"));
 }
 
 // c&p from this tutorial by boecke, also credited P47R!CK & Sruh.
 // http://www.gamedeception.net/threads/5594-Weapon-ESP
-auto CHelpers::szGetWeaponName(int weaponmodel) -> char * {
-    static char weapon[50];
+auto Helpers::GetWeaponName(int weapon_model) -> char * {
+    static char weapon[50]; // NOLINT(modernize-avoid-c-arrays)
     weapon[0] = 0;
 
-    model_s *mdl = STUDIO->GetModelByIndex(weaponmodel);
+    model_s *mdl = STUDIO->GetModelByIndex(weapon_model);
     if (mdl == nullptr) {
         return weapon;
     }
@@ -56,7 +56,7 @@ auto CHelpers::szGetWeaponName(int weaponmodel) -> char * {
 
     return weapon;
 }
-auto CHelpers::iGetTeam(char *model) -> int {
+auto Helpers::GetTeam(char *model) -> int {
     if ((strstr(model, "arc") != nullptr) || (strstr(model, "gue") != nullptr) || (strstr(model, "lee") != nullptr) ||
         (strstr(model, "ter") != nullptr)) {
         return 1;
@@ -72,27 +72,14 @@ auto CHelpers::iGetTeam(char *model) -> int {
 // also posted by boecke,
 // credited people P47R!CK & Sruh
 // http://www.gamedeception.net/threads/5572-Sequence-ESP
-int iArrSequenceInfo[] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 1, 2,
-                          0, 1, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0,
-                          1, 2, 0, 0, 0, 4, 0, 4, 0, 5, 0, 5, 0, 0, 1, 1, 2, 0, 1, 1, 2, 0, 1, 0, 1, 0,
-                          1, 2, 0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3};
-auto CHelpers::iTranslateSequence(int sequence) -> int { return iArrSequenceInfo[sequence]; }
+int sequence_info[] = { // NOLINT(modernize-avoid-c-arrays)
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 1, 2, 0, 1, 1, 2, 0, 1, 2, 0,
+        1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 0, 0, 4, 0, 4, 0, 5, 0, 5, 0, 0, 1, 1,
+        2, 0, 1, 1, 2, 0, 1, 0, 1, 0, 1, 2, 0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3};
+auto Helpers::TranslateSequence(int sequence) -> int { return sequence_info[sequence]; }
 
-void CHelpers::drawConsoleStringCentered(int x, int y, char *szMsg) {
-    int length = 0;
-    int height = 0;
-    ENGINE.pfnDrawConsoleStringLen(szMsg, &length, &height);
-    ENGINE.pfnDrawConsoleString(x - (length / 2), y, szMsg);
-}
-void CHelpers::drawConsoleStringRightAligned(int x, int y, char *szMsg) {
-    int length = 0;
-    int height = 0;
-    ENGINE.pfnDrawConsoleStringLen(szMsg, &length, &height);
-    ENGINE.pfnDrawConsoleString(x - length, y, szMsg);
-}
-
-auto CHelpers::bFileExists(char *szFileName) -> bool {
-    FILE *fp = fopen(szFileName, "r");
+auto Helpers::FileExists(char *file_name) -> bool {
+    FILE *fp = fopen(file_name, "r");
     if (fp != nullptr) {
         fclose(fp);
         return true;
@@ -100,27 +87,27 @@ auto CHelpers::bFileExists(char *szFileName) -> bool {
     return false;
 }
 
-auto CHelpers::bDirectoryExists(char *szDirectory) -> bool {
-    return (GetFileAttributesA(szDirectory) != INVALID_FILE_ATTRIBUTES);
+auto Helpers::DirectoryExists(char *directory) -> bool {
+    return (GetFileAttributesA(directory) != INVALID_FILE_ATTRIBUTES);
 }
 
-void CHelpers::drawSprite(int x, int y, char *szWeapon, bool reversed, dim_s *dim, int r, int g, int b) {
+void Helpers::DrawSprite(int x, int y, char *weapon, bool reversed, Dim *dim, int r, int g, int b) {
     std::array<char, 256> buffer{};
 
-    if (strstr(szWeapon, "nade") != nullptr) {
+    if (strstr(weapon, "nade") != nullptr) {
         sprintf(buffer.data(), "d_grenade");
-    } else if (strcmp(szWeapon, "smallskull") == 0) {
+    } else if (strcmp(weapon, "smallskull") == 0) {
         sprintf(buffer.data(), "smallskull");
-    } else if (strstr(szWeapon, "c4") != nullptr) {
+    } else if (strstr(weapon, "c4") != nullptr) {
         sprintf(buffer.data(), "c4");
-    } else if (strstr(szWeapon, "defuser") != nullptr) {
+    } else if (strstr(weapon, "defuser") != nullptr) {
         sprintf(buffer.data(), "defuser");
-    } else if (strstr(szWeapon, "mp5") != nullptr) {
+    } else if (strstr(weapon, "mp5") != nullptr) {
         sprintf(buffer.data(), "d_mp5navy");
-    } else if (strstr(szWeapon, "shield") != nullptr) {
+    } else if (strstr(weapon, "shield") != nullptr) {
         sprintf(buffer.data(), "d_skull");
     } else {
-        sprintf(buffer.data(), "d_%s", szWeapon);
+        sprintf(buffer.data(), "d_%s", weapon);
     }
 
     const int index = GetSpriteIndex(buffer.data());
@@ -134,51 +121,15 @@ void CHelpers::drawSprite(int x, int y, char *szWeapon, bool reversed, dim_s *di
         x *= -1;
     }
 
-    ENGINE.pfnSPR_Set(g_Sprites[index].hspr, r, g, b);
-    const int width = g_Sprites[index].rc.right - g_Sprites[index].rc.left;
-    const int height = g_Sprites[index].rc.bottom - g_Sprites[index].rc.top;
-    ENGINE.pfnSPR_DrawAdditive(0, x - (width / 2), y - (height / 2), &(g_Sprites[index].rc));
+    ENGINE.pfnSPR_Set(sprites[index].sprite_handle, r, g, b);
+    const int width = sprites[index].rc.right - sprites[index].rc.left;
+    const int height = sprites[index].rc.bottom - sprites[index].rc.top;
+    ENGINE.pfnSPR_DrawAdditive(0, x - (width / 2), y - (height / 2), &(sprites[index].rc));
 
     if (dim != nullptr) {
-        dim->width = ENGINE.pfnSPR_Width(g_Sprites[index].hspr, 0);
-        dim->height = ENGINE.pfnSPR_Height(g_Sprites[index].hspr, 0);
+        dim->width = ENGINE.pfnSPR_Width(sprites[index].sprite_handle, 0);
+        dim->height = ENGINE.pfnSPR_Height(sprites[index].sprite_handle, 0);
     }
 
     glPopMatrix();
-}
-
-auto CHelpers::DumpMemory(void *dwAddress, int size, char *szFileName) -> BOOL {
-    using namespace std;
-    ofstream ofs;
-
-    ofs.open(szFileName, ios_base::binary);
-
-    if (!ofs.is_open()) {
-        return FALSE;
-    }
-
-    ofs.write(static_cast<const char *>(dwAddress), size);
-
-    ofs.close();
-    return TRUE;
-}
-
-auto CHelpers::LoadFileIntoMemory(const char *szFileName) -> void * {
-    using namespace std;
-
-    ifstream ifs;
-    ifs.open(szFileName, ios::in | ios_base::binary | ios::ate);
-
-    if (!ifs.is_open()) {
-        return nullptr;
-    }
-
-    int size = (int) ifs.tellg();
-    char *buffer = new char[size];
-
-    ifs.seekg(0, ios::beg);
-    ifs.read(buffer, size);
-
-    ifs.close();
-    return buffer;
 }

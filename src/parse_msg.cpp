@@ -19,34 +19,33 @@
 //  parsemsg.cpp
 //
 using byte = unsigned char;
-#define true 1
 
-static byte *gpBuf;
-static int giSize;
-static int giRead;
-static int giBadRead;
+static byte *read_buffer;
+static int read_size;
+static int read_index;
+static int bad_read;
 
-auto READ_OK() -> int { return (giBadRead != 0) ? 0 : 1; }
+auto READ_OK() -> int { return (bad_read != 0) ? 0 : 1; }
 
 void BEGIN_READ(void *buf, int size) {
-    giRead = 0;
-    giBadRead = 0;
-    giSize = size;
-    gpBuf = static_cast<byte *>(buf);
+    read_index = 0;
+    bad_read = 0;
+    read_size = size;
+    read_buffer = static_cast<byte *>(buf);
 }
 
 
 auto READ_CHAR() -> int {
     int c;
 
-    if (giRead + 1 > giSize) {
-        giBadRead = true;
+    if (read_index + 1 > read_size) {
+        bad_read = 1;
         return -1;
     }
 
     // GoldSrc READ_CHAR stays signed. Do not switch to unsigned without checking message bytes.
-    c = static_cast<int>(static_cast<signed char>(gpBuf[giRead])); // NOLINT(bugprone-signed-char-misuse)
-    giRead++;
+    c = static_cast<int>(static_cast<signed char>(read_buffer[read_index])); // NOLINT(bugprone-signed-char-misuse)
+    read_index++;
 
     return c;
 }
@@ -54,13 +53,13 @@ auto READ_CHAR() -> int {
 auto READ_BYTE() -> int {
     int c;
 
-    if (giRead + 1 > giSize) {
-        giBadRead = true;
+    if (read_index + 1 > read_size) {
+        bad_read = 1;
         return -1;
     }
 
-    c = static_cast<unsigned char>(gpBuf[giRead]);
-    giRead++;
+    c = static_cast<unsigned char>(read_buffer[read_index]);
+    read_index++;
 
     return c;
 }
@@ -68,14 +67,14 @@ auto READ_BYTE() -> int {
 auto READ_SHORT() -> int {
     int c;
 
-    if (giRead + 2 > giSize) {
-        giBadRead = true;
+    if (read_index + 2 > read_size) {
+        bad_read = 1;
         return -1;
     }
 
-    c = static_cast<short>(gpBuf[giRead] + (gpBuf[giRead + 1] << 8));
+    c = static_cast<short>(read_buffer[read_index] + (read_buffer[read_index + 1] << 8));
 
-    giRead += 2;
+    read_index += 2;
 
     return c;
 }
@@ -86,30 +85,31 @@ auto READ_WORD() -> int { return READ_SHORT(); }
 auto READ_LONG() -> int {
     int c;
 
-    if (giRead + 4 > giSize) {
-        giBadRead = true;
+    if (read_index + 4 > read_size) {
+        bad_read = 1;
         return -1;
     }
 
-    c = gpBuf[giRead] + (gpBuf[giRead + 1] << 8) + (gpBuf[giRead + 2] << 16) + (gpBuf[giRead + 3] << 24);
+    c = read_buffer[read_index] + (read_buffer[read_index + 1] << 8) + (read_buffer[read_index + 2] << 16) +
+        (read_buffer[read_index + 3] << 24);
 
-    giRead += 4;
+    read_index += 4;
 
     return c;
 }
 
 auto READ_FLOAT() -> float {
     union {
-        byte b[4];
+        byte b[4]; // NOLINT(modernize-avoid-c-arrays)
         float f;
         int l;
     } dat;
 
-    dat.b[0] = gpBuf[giRead];
-    dat.b[1] = gpBuf[giRead + 1];
-    dat.b[2] = gpBuf[giRead + 2];
-    dat.b[3] = gpBuf[giRead + 3];
-    giRead += 4;
+    dat.b[0] = read_buffer[read_index];
+    dat.b[1] = read_buffer[read_index + 1];
+    dat.b[2] = read_buffer[read_index + 2];
+    dat.b[3] = read_buffer[read_index + 3];
+    read_index += 4;
 
     //  dat.l = LittleLong (dat.l);
 
@@ -117,7 +117,7 @@ auto READ_FLOAT() -> float {
 }
 
 auto READ_STRING() -> char * {
-    static char string[2048];
+    static char string[2048]; // NOLINT(modernize-avoid-c-arrays)
     int l;
     int c;
 
@@ -125,7 +125,7 @@ auto READ_STRING() -> char * {
 
     l = 0;
     do {
-        if (giRead + 1 > giSize) {
+        if (read_index + 1 > read_size) {
             break; // no more characters
         }
 

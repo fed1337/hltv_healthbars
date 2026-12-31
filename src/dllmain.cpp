@@ -21,36 +21,36 @@
 
 // === Globals ===
 // Offsets
-DWORD g_dwHLTV = 0x12B334; // client.dll (start of info arr)
-DWORD g_dwCommandList = 0x326A48; // -|
-DWORD g_dwUserMessages = 0x1AFF74; //  | (list head)
-DWORD g_dwEngine = 0x166A98; // |
-DWORD g_dwClient = 0x11FE320; //  | - hw.dll
-DWORD g_dwStudio = 0x1829B8; // |
-DWORD g_dwInterface = 0x182A7C; // -|
+DWORD hltv_offset = 0x12B334; // client.dll (start of info arr)
+DWORD command_list_offset = 0x326A48; // -|
+DWORD user_messages_offset = 0x1AFF74; //  | (list head)
+DWORD engine_offset = 0x166A98; // |
+DWORD client_offset = 0x11FE320; //  | - hw.dll
+DWORD studio_offset = 0x1829B8; // |
+DWORD interface_offset = 0x182A7C; // -|
 // OpenGL table
-DWORD g_dw_glDeleteTextures = 0xA5DC2C; // hw.dll
+DWORD gl_delete_textures_offset = 0xA5DC2C; // hw.dll
 
-HANDLE g_hHW_DLL = nullptr;
-HANDLE g_hClient = nullptr;
+HANDLE hw_module = nullptr;
+HANDLE client_module = nullptr;
 
-cl_enginefuncs_s g_oEngine;
-cl_enginefuncs_s *g_pEngine;
+cl_enginefuncs_s original_engine;
+cl_enginefuncs_s *engine_funcs;
 
-cl_clientfuncs_s g_oClient;
-cl_clientfuncs_s *g_pClient;
+cl_clientfuncs_s original_client;
+cl_clientfuncs_s *client_funcs;
 
-engine_studio_api_s *g_pStudio;
-r_studio_interface_s *g_pInterface;
+engine_studio_api_s *studio_api;
+r_studio_interface_s *studio_interface;
 
-hud_globals_s g_HUD_Vars;
-char g_szPluginPath[MAX_PATH];
-sprite_data_s *g_Sprites = nullptr;
-char **g_pszPlayerNames = nullptr;
+HudGlobals hud_vars;
+char plugin_path[MAX_PATH]; // NOLINT(modernize-avoid-c-arrays)
+SpriteData *sprites = nullptr;
 
 void InitializeHack();
 
-BOOL APIENTRY DllMain(HMODULE hModule, DWORD ul_reason_for_call, LPVOID lpReserved) {
+BOOL APIENTRY DllMain(HMODULE hModule, DWORD ul_reason_for_call, // NOLINT(readability-identifier-naming)
+                      LPVOID lpReserved) { // NOLINT(readability-identifier-naming)
     switch (ul_reason_for_call) {
         case DLL_PROCESS_ATTACH:
             CreateThread(nullptr, 0, reinterpret_cast<LPTHREAD_START_ROUTINE>(InitializeHack), nullptr, 0, nullptr);
@@ -66,40 +66,34 @@ BOOL APIENTRY DllMain(HMODULE hModule, DWORD ul_reason_for_call, LPVOID lpReserv
 
 void InitializeHack() {
     do {
-        g_hHW_DLL = GetModuleHandleA("hw.dll");
-        g_hClient = GetModuleHandleA("client.dll");
+        hw_module = GetModuleHandleA("hw.dll");
+        client_module = GetModuleHandleA("client.dll");
         Sleep(10);
-    } while (g_hHW_DLL == nullptr);
+    } while (hw_module == nullptr);
 
     // get the Counter-Strike path
-    std::array<char, 256> szPath{};
-    int len = static_cast<int>(GetModuleFileNameA(nullptr, szPath.data(), static_cast<DWORD>(szPath.size())));
-    szPath[len - 6] = 0; // remove "hl.exe"
-    sprintf(g_szPluginPath, "%shltv_healthbars\\", szPath.data());
+    std::array<char, 256> path{};
+    int len = static_cast<int>(GetModuleFileNameA(nullptr, path.data(), static_cast<DWORD>(path.size())));
+    path[len - 6] = 0; // remove "hl.exe"
+    sprintf(plugin_path, "%shltv_healthbars\\", path.data());
 
     // struct pointers
-    g_pEngine = ModulePtr<cl_enginefuncs_s>(g_hHW_DLL, g_dwEngine);
-    g_pClient = ModulePtr<cl_clientfuncs_s>(g_hHW_DLL, g_dwClient);
-    g_pStudio = ModulePtr<engine_studio_api_s>(g_hHW_DLL, g_dwStudio);
-    g_pInterface = ModulePtr<r_studio_interface_s>(g_hHW_DLL, g_dwInterface);
+    engine_funcs = ModulePtr<cl_enginefuncs_s>(hw_module, engine_offset);
+    client_funcs = ModulePtr<cl_clientfuncs_s>(hw_module, client_offset);
+    studio_api = ModulePtr<engine_studio_api_s>(hw_module, studio_offset);
+    studio_interface = ModulePtr<r_studio_interface_s>(hw_module, interface_offset);
 
 
     // copies for later calling the original functions from our hooked ones
-    memcpy(&g_oEngine, g_pEngine, sizeof(g_oEngine));
-    memcpy(&g_oClient, g_pClient, sizeof(g_oClient));
+    memcpy(&original_engine, engine_funcs, sizeof(original_engine));
+    memcpy(&original_client, client_funcs, sizeof(original_client));
 
     // HLTV variables & positions
     // not sure if properly intialized, hence
-    ZeroMemory(&g_HUD_Vars, sizeof(g_HUD_Vars));
-    ZeroMemory(&g_Positions, sizeof(g_Positions));
-    ZeroMemory(&g_ScoreboardData, sizeof(g_ScoreboardData));
-    ZeroMemory(&g_ScoreboardRecord, sizeof(g_ScoreboardRecord));
-
-    // names are later copied every now and then for use with the strip tag function
-    g_pszPlayerNames = new char *[32];
-    for (int i = 0; i < 32; i++) {
-        g_pszPlayerNames[i] = new char[64];
-    }
+    ZeroMemory(&hud_vars, sizeof(hud_vars));
+    ZeroMemory(&positions, sizeof(positions));
+    ZeroMemory(&scoreboard_data, sizeof(scoreboard_data));
+    ZeroMemory(&scoreboard_record, sizeof(scoreboard_record));
 
     CONPRINTF(
             "\r\n================================================\r\nHLTV Health Bars Overlay v%s\r\n"
@@ -113,8 +107,8 @@ void InitializeHack() {
     LoadSprites();
 
     // TODO check if files actually exist
-    if (!CHelpers::bDirectoryExists(g_szPluginPath)) {
+    if (!Helpers::DirectoryExists(plugin_path)) {
         CONPRINTF("** WARNING ** The plugin directory could not be found:\r\n");
-        CONPRINTF("\"%s\"", g_szPluginPath);
+        CONPRINTF("\"%s\"", plugin_path);
     }
 }

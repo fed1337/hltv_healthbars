@@ -5,15 +5,15 @@
 #include "snabbmakaroner.h"
 #include "sprite.h"
 
-int g_iSpriteCount = 0;
+int sprite_count = 0;
 
 void LoadSprites() {
     using namespace std;
 
-    std::array<char, MAX_PATH> spritePath{};
-    sprintf(spritePath.data(), "%s%s", g_szPluginPath, "sprites.txt");
+    std::array<char, MAX_PATH> sprite_path{};
+    sprintf(sprite_path.data(), "%s%s", plugin_path, "sprites.txt");
 
-    if (!CHelpers::bFileExists(spritePath.data())) {
+    if (!Helpers::FileExists(sprite_path.data())) {
         CONPRINTF("Couldn't find sprites.txt. \r\n");
         return;
     }
@@ -21,9 +21,9 @@ void LoadSprites() {
     ifstream ifs;
 
     int lines = 0;
-    g_iSpriteCount = 0;
+    sprite_count = 0;
 
-    ifs.open(spritePath.data());
+    ifs.open(sprite_path.data());
 
     if (!ifs.is_open()) {
         printf("Couldn't open file sprites.txt\r\n");
@@ -38,34 +38,33 @@ void LoadSprites() {
     }
     lines++;
 
-    g_iSpriteCount = lines;
+    sprite_count = lines;
 
     ifs.close();
 
-    g_Sprites = new sprite_data_s[lines];
+    sprites = new SpriteData[lines];
 
-    FILE *fp = fopen(spritePath.data(), "r");
+    FILE *fp = fopen(sprite_path.data(), "r");
 
     int i = 0;
     while ((feof(fp) == 0) && i < lines) {
-        fscanf(fp, "%s", g_Sprites[i].szSpriteName);
-        fscanf(fp, "%d", &g_Sprites[i].iRes);
+        fscanf(fp, "%s", sprites[i].sprite_name);
+        fscanf(fp, "%d", &sprites[i].res);
 
-        fscanf(fp, "%s", g_Sprites[i].szSpriteFile);
+        fscanf(fp, "%s", sprites[i].sprite_file);
 
-        fscanf(fp, "%d %d %d %d", &g_Sprites[i].rc.left, &g_Sprites[i].rc.right, &g_Sprites[i].rc.top,
-               &g_Sprites[i].rc.bottom);
+        fscanf(fp, "%d %d %d %d", &sprites[i].rc.left, &sprites[i].rc.right, &sprites[i].rc.top, &sprites[i].rc.bottom);
 
         /*CONPRINTF("== Sprite loaded ==\r\n");
 
         CONPRINTF("%s %d %s %d %d %d %d\r\n",
-            g_Sprites[i].szSpriteName,
-            g_Sprites[i].iRes,
-            g_Sprites[i].szSpriteFile,
-            g_Sprites[i].rc.left,
-            g_Sprites[i].rc.right,
-            g_Sprites[i].rc.top,
-            g_Sprites[i].rc.bottom);
+            sprites[i].sprite_name,
+            sprites[i].res,
+            sprites[i].sprite_file,
+            sprites[i].rc.left,
+            sprites[i].rc.right,
+            sprites[i].rc.top,
+            sprites[i].rc.bottom);
 
         CONPRINTF("===================\r\n");*/
 
@@ -74,22 +73,22 @@ void LoadSprites() {
 }
 
 void InitializeSprites() {
-    if (g_Sprites == nullptr) {
+    if (sprites == nullptr) {
         CONPRINTF("Could not initialize sprites, null pointer \r\n");
         return;
     }
-    for (int i = 0; i < g_iSpriteCount; i++) {
+    for (int i = 0; i < sprite_count; i++) {
         std::array<char, 64> buffer{};
-        sprintf(buffer.data(), "sprites/%s.spr", g_Sprites[i].szSpriteFile);
-        g_Sprites[i].hspr = ENGINE.pfnSPR_Load(buffer.data());
+        sprintf(buffer.data(), "sprites/%s.spr", sprites[i].sprite_file);
+        sprites[i].sprite_handle = ENGINE.pfnSPR_Load(buffer.data());
     }
     CONPRINTF("Sprites initialized \r\n");
 }
 
 
-auto GetSpriteIndex(char *szSpriteName) -> int {
-    for (int i = 0; i < g_iSpriteCount; i++) {
-        if (g_Sprites[i].iRes == 640 && (strstr(g_Sprites[i].szSpriteName, szSpriteName) != nullptr))
+auto GetSpriteIndex(char *sprite_name) -> int {
+    for (int i = 0; i < sprite_count; i++) {
+        if (sprites[i].res == 640 && (strstr(sprites[i].sprite_name, sprite_name) != nullptr))
         // note: these don't have the path and .spr added
         {
             return i;

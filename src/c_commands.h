@@ -2,21 +2,21 @@
 
 // just keeps track of added commands for printing a listing in console
 // EDITED to work with XOR'd strings
-using pfnCommand = int (*)(void);
+using CommandFn = int (*)(void);
 
-struct commandInfo_s {
-    commandInfo_s *pNext;
-    char *szCommand;
-    char *szDescription;
+struct CommandInfo {
+    CommandInfo *next;
+    char *command;
+    char *description;
 };
 
-class CCommands {
+class Commands {
 public:
-    CCommands() {}
-    void addCommand(char *szCommand, char *szDescription, void *pfnCommand);
-    void printHelp();
-    static auto hookCommand(char *szCommand, void *pfnCommand) -> void *;
+    Commands() {}
+    void AddCommand(char *command, char *description, void *command_fn);
+    void PrintHelp();
+    static auto HookCommand(char *command, void *command_fn) -> void *;
 
 private:
-    commandInfo_s *head{nullptr};
+    CommandInfo *head_{nullptr};
 };

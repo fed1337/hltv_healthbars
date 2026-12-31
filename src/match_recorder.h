@@ -1,43 +1,43 @@
 #pragma once
 
-struct weapon_stat_s {
-    char name[32];
+struct WeaponStat {
+    char name[32]; // NOLINT(modernize-avoid-c-arrays)
     int kills;
     int headshots;
 };
 
-struct side_stat_s {
+struct SideStat {
     int kills;
     int headshots;
     int deaths;
-    int multiKills[4];
-    int clutchWins[5];
-    weapon_stat_s weapons[32];
-    int weaponCount;
+    int multi_kills[4]; // NOLINT(modernize-avoid-c-arrays)
+    int clutch_wins[5]; // NOLINT(modernize-avoid-c-arrays)
+    WeaponStat weapons[32]; // NOLINT(modernize-avoid-c-arrays)
+    int weapon_count;
 };
 
-struct player_record_s {
-    side_stat_s total;
-    side_stat_s asT;
-    side_stat_s asCT;
+struct PlayerRecord {
+    SideStat total;
+    SideStat as_t;
+    SideStat as_ct;
 };
 
-struct kill_event_s {
+struct KillEvent {
     int killer;
     int victim;
-    int killerSide;
+    int killer_side;
     int headshot;
-    char weapon[32];
-    int roundIndex;
+    char weapon[32]; // NOLINT(modernize-avoid-c-arrays)
+    int round_index;
 };
 
-struct round_record_s {
+struct RoundRecord {
     int index;
-    int winnerSide;
-    int liveScoreT;
-    int liveScoreCT;
-    int team1Score;
-    int team2Score;
+    int winner_side;
+    int live_score_t;
+    int live_score_ct;
+    int team1_score;
+    int team2_score;
     int recording;
 };
 
@@ -52,9 +52,4 @@ public:
     static int IsRecording();
     static int GetTeam1Side();
     static int IsOverlaySwapped();
-    static player_record_s *GetPlayerRecord(int index);
-    static int GetRoundCount();
-    static round_record_s *GetRound(int index);
-    static int GetKillCount();
-    static kill_event_s *GetKill(int index);
 };

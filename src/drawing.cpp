@@ -5,7 +5,7 @@
 // posted by sp0rky here:
 // http://www.gamedeception.net/threads/6711-fillrgba
 
-void fillrgba(int x, int y, int w, int h, UCHAR r, UCHAR g, UCHAR b, UCHAR a) {
+void FillRgba(int x, int y, int w, int h, UCHAR r, UCHAR g, UCHAR b, UCHAR a) {
     const auto fx = static_cast<GLfloat>(x);
     const auto fy = static_cast<GLfloat>(y);
     const auto fw = static_cast<GLfloat>(w);
@@ -30,7 +30,7 @@ void fillrgba(int x, int y, int w, int h, UCHAR r, UCHAR g, UCHAR b, UCHAR a) {
     glEnable(GL_TEXTURE_2D);
 }
 
-void drawBox(int x, int y, int w, int h, int thickness, UCHAR r, UCHAR g, UCHAR b, UCHAR a) {
+void DrawBox(int x, int y, int w, int h, int thickness, UCHAR r, UCHAR g, UCHAR b, UCHAR a) {
     const auto fx = static_cast<GLfloat>(x);
     const auto fy = static_cast<GLfloat>(y);
     const auto fw = static_cast<GLfloat>(w);

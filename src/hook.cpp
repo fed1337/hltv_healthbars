@@ -6,10 +6,10 @@
 #include "hud_vidinit.h"
 #include "snabbmakaroner.h"
 
-using pfn_glDeleteTextures = void(WINAPI *)(GLsizei n, const GLuint *textures);
-pfn_glDeleteTextures original = nullptr;
+using GlDeleteTexturesFn = void(WINAPI *)(GLsizei n, const GLuint *textures);
+GlDeleteTexturesFn original = nullptr;
 
-void WINAPI Hook_glDeleteTextures(GLsizei n, const GLuint *textures) {
+void WINAPI HookGlDeleteTextures(GLsizei n, const GLuint *textures) {
     for (int i = 0; i < n; i++) {
         CONPRINTF("Freeing texture %d\r\n", textures[i]);
     }
@@ -17,20 +17,11 @@ void WINAPI Hook_glDeleteTextures(GLsizei n, const GLuint *textures) {
 }
 
 void Hook() {
-    g_pClient->HUD_Frame = hook_hud_frame;
-    g_pClient->HUD_Redraw = Hook_HUD_Redraw;
-    g_pClient->HUD_VidInit = Hook_HUD_VidInit;
+    client_funcs->HUD_Frame = HookHudFrame;
+    client_funcs->HUD_Redraw = HookHudRedraw;
+    client_funcs->HUD_VidInit = HookHudVidInit;
 
-    auto *offset = ModulePtr<DWORD>(g_hHW_DLL, g_dw_glDeleteTextures);
-    original = reinterpret_cast<pfn_glDeleteTextures>(AddressPtr<void>(*offset));
-    *offset = static_cast<DWORD>(reinterpret_cast<std::uintptr_t>(&Hook_glDeleteTextures));
-}
-
-void Unhook() {
-    g_pClient->HUD_Frame = CLIENT.HUD_Frame;
-    g_pClient->HUD_Redraw = CLIENT.HUD_Redraw;
-    g_pClient->HUD_VidInit = CLIENT.HUD_VidInit;
-
-    *ModulePtr<DWORD>(g_hHW_DLL, g_dw_glDeleteTextures) =
-            static_cast<DWORD>(reinterpret_cast<std::uintptr_t>(original));
+    auto *offset = ModulePtr<DWORD>(hw_module, gl_delete_textures_offset);
+    original = reinterpret_cast<GlDeleteTexturesFn>(AddressPtr<void>(*offset));
+    *offset = static_cast<DWORD>(reinterpret_cast<std::uintptr_t>(&HookGlDeleteTextures));
 }

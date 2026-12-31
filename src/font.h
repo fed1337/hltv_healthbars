@@ -12,35 +12,35 @@
 #define FL_CENTER_Y (1 << 3)
 #define FL_RIGHT (1 << 4)
 
-class CFont {
+class Font {
 public:
-    CFont();
-    CFont(char *i_name, int i_size, int i_weight = 700);
+    Font();
+    Font(char *name, int size, int weight = 700);
 
     void InitText();
-    void SetFont(char *szFont);
-    void SetSize(int iSize);
-    void SetWeight(int i_weight);
+    void SetFont(char *font_name);
+    void SetSize(int size);
+    void SetWeight(int weight);
 
     void Print(int x, int y, int r, int g, int b, int a, BYTE flags, int maxlen, char *string, ...);
 
 private:
     void Render(float x, float y, int r, int g, int b, int a, const char *string);
 
-    char name[64];
-    int size;
-    int weight;
-    unsigned int textureID;
-    stbtt_bakedchar cdata[96]; // ASCII 32..126
-    float cheight;
-    float cwidth[256];
+    char name_[64]; // NOLINT(modernize-avoid-c-arrays)
+    int size_;
+    int weight_;
+    unsigned int texture_id_;
+    stbtt_bakedchar cdata_[96]; // ASCII 32..126 // NOLINT(modernize-avoid-c-arrays)
+    float cheight_;
+    float cwidth_[256]; // NOLINT(modernize-avoid-c-arrays)
 };
 
 // Global HUD Font Instances
-extern CFont g_fontGeneral;
-extern CFont g_fontHealthBar;
-extern CFont g_fontRoundTimer;
-extern CFont g_fontTeamScore;
-extern CFont g_fontTeamNames;
+extern Font font_general;
+extern Font font_health_bar;
+extern Font font_round_timer;
+extern Font font_team_score;
+extern Font font_team_names;
 
 #endif // CFONT_H

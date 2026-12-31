@@ -2,22 +2,17 @@
 
 #include "textures.h"
 
-class CTopBar {
+class TopBar {
 public:
-    CTopBar();
     static void Draw();
 
 private:
-    int x;
-    int y;
-    int width;
-    int height;
-    static void drawRoundTimer(int time);
-    static void drawTeam1(char *szTeam);
-    static void drawTeam2(char *szTeam);
-    static void drawTeam1Score(int score);
-    static void drawTeam2Score(int score);
-    static void drawTeam1Flag(hud_texture_s flag);
-    static void drawTeam2Flag(hud_texture_s flag);
-    static void drawBackground();
+    static void DrawRoundTimer(int time);
+    static void DrawTeam1(char *team);
+    static void DrawTeam2(char *team);
+    static void DrawTeam1Score(int score);
+    static void DrawTeam2Score(int score);
+    static void DrawTeam1Flag(HudTexture flag);
+    static void DrawTeam2Flag(HudTexture flag);
+    static void DrawBackground();
 };

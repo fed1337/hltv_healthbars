@@ -3,60 +3,60 @@
 #include "dllmain.h"
 #include "snabbmakaroner.h"
 
-void CCommands::addCommand(char *szCommand, char *szDescription, void *pfnCommand) {
-    auto *szPrefixedCommand = new char[64];
-    sprintf(szPrefixedCommand, "%s_%s", PLUGIN_PREFIX, szCommand);
+void Commands::AddCommand(char *command, char *description, void *command_fn) {
+    auto *prefixed_command = new char[64];
+    sprintf(prefixed_command, "%s_%s", PLUGIN_PREFIX, command);
 
-    ENGINE.pfnAddCommand(szPrefixedCommand, static_cast<void (*)()>(pfnCommand));
+    ENGINE.pfnAddCommand(prefixed_command, static_cast<void (*)()>(command_fn));
 
-    auto *cmd = new commandInfo_s();
-    cmd->szCommand = szPrefixedCommand;
-    cmd->szDescription = szDescription;
+    auto *cmd = new CommandInfo();
+    cmd->command = prefixed_command;
+    cmd->description = description;
 
-    if (head == nullptr) {
-        head = cmd;
+    if (head_ == nullptr) {
+        head_ = cmd;
         return;
     }
 
-    commandInfo_s *current = head;
+    CommandInfo *current = head_;
 
-    while (current->pNext != nullptr) {
-        current = current->pNext;
+    while (current->next != nullptr) {
+        current = current->next;
     }
 
-    current->pNext = cmd;
+    current->next = cmd;
 }
 
-void CCommands::printHelp() {
-    commandInfo_s *current = head;
+void Commands::PrintHelp() {
+    CommandInfo *current = head_;
 
     CONPRINTF("========================\r\n");
     while (current != nullptr) {
-        CONPRINTF("%s - %s\n", current->szCommand, current->szDescription);
+        CONPRINTF("%s - %s\n", current->command, current->description);
 
-        current = current->pNext;
+        current = current->next;
     }
     CONPRINTF("========================\r\n");
 }
 
 // Not even the actual size, but it's linked so w/e
-struct node_s {
-    node_s *pNext;
-    char *szCommand;
-    void *pfnCommand;
+struct CommandNode {
+    CommandNode *next;
+    char *command;
+    void *command_fn;
     // more stuff here
 };
 
-auto CCommands::hookCommand(char *szCommand, void *pfnCommand) -> void * {
-    node_s *pList = *ModulePtr<node_s *>(g_hHW_DLL, g_dwCommandList);
+auto Commands::HookCommand(char *command, void *command_fn) -> void * {
+    CommandNode *list = *ModulePtr<CommandNode *>(hw_module, command_list_offset);
 
-    while (pList != nullptr) {
-        if (strcmp(pList->szCommand, szCommand) == 0) {
-            void *ret = pList->pfnCommand;
-            pList->pfnCommand = pfnCommand;
+    while (list != nullptr) {
+        if (strcmp(list->command, command) == 0) {
+            void *ret = list->command_fn;
+            list->command_fn = command_fn;
             return ret;
         }
-        pList = pList->pNext;
+        list = list->next;
     }
 
     return nullptr;

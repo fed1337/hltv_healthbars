@@ -9,66 +9,62 @@
 #include "snabbmakaroner.h"
 #include "sprite.h"
 
-CTopBar *topbar = new CTopBar();
-CHealthBars *healthbars = new CHealthBars();
-CScoreboard *scoreboard = new CScoreboard();
-
 void ReinitializeFonts() {
-    g_fontGeneral.InitText();
-    g_fontHealthBar.InitText();
-    g_fontRoundTimer.InitText();
-    g_fontTeamScore.InitText();
-    g_fontTeamNames.InitText();
-    g_bReinitializeFonts = false;
+    font_general.InitText();
+    font_health_bar.InitText();
+    font_round_timer.InitText();
+    font_team_score.InitText();
+    font_team_names.InitText();
+    reinitialize_fonts = false;
 
     CONPRINTF("Fonts initialized \r\n");
 }
 
-bool g_bReinitializeFonts = true;
-auto Hook_HUD_Redraw(float flArg, int iArg) -> int {
-    if (g_Sprites != nullptr && g_iSpriteCount > 0 && g_Sprites[0].hspr == 0) {
+bool reinitialize_fonts = true;
+auto HookHudRedraw(float frame_time, int arg) -> int {
+    if (sprites != nullptr && sprite_count > 0 && sprites[0].sprite_handle == 0) {
         InitializeSprites();
     }
 
-    if (g_bReinitializeFonts) {
+    if (reinitialize_fonts) {
         ReinitializeFonts();
     }
 
     // Draw the client HUD first so the sniper scope does not cover the overlay.
-    const int result = CLIENT.HUD_Redraw(flArg, iArg);
+    const int result = CLIENT.HUD_Redraw(frame_time, arg);
 
-    CScoreboard::SyncRecordState();
+    Scoreboard::SyncRecordState();
 
-    if (CConVars::getConVarFloat("draw_topbar") == 1.F) {
-        CTopBar::Draw();
+    if (ConVars::GetConVarFloat("draw_topbar") == 1.F) {
+        TopBar::Draw();
     }
 
-    if (CConVars::getConVarFloat("draw_healthbars") == 1.F) {
-        CHealthBars::Draw();
+    if (ConVars::GetConVarFloat("draw_healthbars") == 1.F) {
+        HealthBars::Draw();
     }
 
-    if (CConVars::getConVarFloat("draw_half_scoreboard") == 1.F) {
-        CScoreboard::DrawHalf();
+    if (ConVars::GetConVarFloat("draw_half_scoreboard") == 1.F) {
+        Scoreboard::DrawHalf();
     }
 
-    if (CConVars::getConVarFloat("draw_total_scoreboard") == 1.F) {
-        CScoreboard::DrawTotal();
+    if (ConVars::GetConVarFloat("draw_total_scoreboard") == 1.F) {
+        Scoreboard::DrawTotal();
     }
 
-    if (CConVars::getConVarFloat("draw_half_clutch") == 1.F) {
-        CScoreboard::DrawHalfClutch();
+    if (ConVars::GetConVarFloat("draw_half_clutch") == 1.F) {
+        Scoreboard::DrawHalfClutch();
     }
 
-    if (CConVars::getConVarFloat("draw_total_clutch") == 1.F) {
-        CScoreboard::DrawTotalClutch();
+    if (ConVars::GetConVarFloat("draw_total_clutch") == 1.F) {
+        Scoreboard::DrawTotalClutch();
     }
 
-    if (CConVars::getConVarFloat("draw_half_weapons") == 1.F) {
-        CScoreboard::DrawHalfWeapons();
+    if (ConVars::GetConVarFloat("draw_half_weapons") == 1.F) {
+        Scoreboard::DrawHalfWeapons();
     }
 
-    if (CConVars::getConVarFloat("draw_total_weapons") == 1.F) {
-        CScoreboard::DrawTotalWeapons();
+    if (ConVars::GetConVarFloat("draw_total_weapons") == 1.F) {
+        Scoreboard::DrawTotalWeapons();
     }
 
     return result;

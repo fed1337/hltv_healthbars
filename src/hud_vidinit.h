@@ -2,6 +2,6 @@
 
 #include "pch.h"
 
-extern SCREENINFO g_ScreenInfo;
+extern SCREENINFO screen_info;
 
-auto Hook_HUD_VidInit() -> int;
+auto HookHudVidInit() -> int;

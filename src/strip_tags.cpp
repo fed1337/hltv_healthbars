@@ -1,72 +1,72 @@
 #include "pch.h"
 #include "strip_tags.h"
 
-struct tag_s {
-    tag_s *pNext;
-    char *szTag;
+struct Tag {
+    Tag *next;
+    char *text;
 };
 
-tag_s *head = nullptr;
+Tag *head = nullptr;
 
 // Strip tag
-void AddTag(char *szTag) {
-    char *szStoredTag = new char[64];
-    strcpy(szStoredTag, szTag);
+void AddTag(char *tag) {
+    char *stored_tag = new char[64];
+    strcpy(stored_tag, tag);
 
-    auto *tag = new tag_s();
-    tag->szTag = szStoredTag;
+    auto *node = new Tag();
+    node->text = stored_tag;
 
     if (head == nullptr) {
-        head = tag;
+        head = node;
         return;
     }
 
-    tag_s *current = head;
+    Tag *current = head;
 
-    while (current->pNext != nullptr) {
-        current = current->pNext;
+    while (current->next != nullptr) {
+        current = current->next;
     }
 
-    current->pNext = tag;
+    current->next = node;
 }
 
-void RemoveSubstring(char *buffer, char *szStr, char *szSubstr) {
-    char *match = strstr(szStr, szSubstr);
+void RemoveSubstring(char *buffer, char *text, char *substr) {
+    char *match = strstr(text, substr);
     if (match == nullptr) {
         return; // Always check if tag exists
     }
 
-    int start = static_cast<int>(match - szStr);
-    int subLen = static_cast<int>(strlen(szSubstr));
-    int strLen = static_cast<int>(strlen(szStr)); // <--- Need this
+    int start = static_cast<int>(match - text);
+    int sub_len = static_cast<int>(strlen(substr));
+    int str_len = static_cast<int>(strlen(text)); // <--- Need this
 
-    int newStrLen = 0;
-    for (int i = 0; i < strLen; i++) { // Loop through the WHOLE name
-        if (i < start || i >= start + subLen) {
-            buffer[newStrLen] = szStr[i];
-            newStrLen++;
+    int new_str_len = 0;
+    for (int i = 0; i < str_len; i++) { // Loop through the WHOLE name
+        if (i < start || i >= start + sub_len) {
+            buffer[new_str_len] = text[i];
+            new_str_len++;
         }
     }
-    buffer[newStrLen] = '\0';
+    buffer[new_str_len] = '\0';
 }
 
-void StripTags(char *buffer, char *szName) {
-    tag_s *current = head;
+void StripTags(char *buffer, char *name) {
+    Tag *current = head;
 
-    strcpy(buffer, szName);
+    strcpy(buffer, name);
     while (current != nullptr) {
-        RemoveSubstring(buffer, buffer, current->szTag);
-        current = current->pNext;
+        RemoveSubstring(buffer, buffer, current->text);
+        current = current->next;
     }
 }
 
 void ClearTags() {
-    tag_s *current = head;
+    Tag *current = head;
 
     while (current != nullptr) {
-        tag_s *temp = current;
-        current = current->pNext;
-        delete temp->szTag;
+        Tag *temp = current;
+        current = current->next;
+        delete temp->text;
         delete temp;
     }
     head = nullptr;

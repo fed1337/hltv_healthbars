@@ -1,16 +1,16 @@
 #pragma once
 
-struct playerInfo_s {
-    char *szWeapon;
-    char *szModel;
-    char *szName;
+struct PlayerInfo {
+    char *weapon;
+    char *model;
+    char *name;
     int team;
     int hp;
     int sequence;
-    bool kitbomb;
+    bool kit_bomb;
 };
 
-class CHealthBars {
+class HealthBars {
 public:
     static void Draw();
 };

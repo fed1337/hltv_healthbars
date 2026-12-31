@@ -7,137 +7,137 @@
 #include "drawing.h"
 #include "strip_tags.h"
 
-const BarColors COLOR_T = {168, 24, 4, 192};
-const BarColors COLOR_CT = {4, 24, 168, 192};
-const BarColors COLOR_BG = {0, 0, 0, 128};
-const BarColors COLOR_ACTION = {255, 128, 0, 255};
+const BarColors kColorT = {168, 24, 4, 192};
+const BarColors kColorCt = {4, 24, 168, 192};
+const BarColors kColorBg = {0, 0, 0, 128};
+const BarColors kColorAction = {255, 128, 0, 255};
 
-const int HP_SECTION_WIDTH = 42;
-const int ACCENT_WIDTH = 8;
-const int SPRITE_GAP = 28;
+const int kHpSectionWidth = 42;
+const int kAccentWidth = 8;
+const int kSpriteGap = 28;
 
-void CClassicHealthBar::Draw() {
+void ClassicHealthBar::Draw() {
     DrawBackground();
     DrawHPBar();
 
-    BarColors activeColor = {255, 255, 255, 255}; // Default White
-    bool isDoingAction = false;
+    BarColors active_color = {255, 255, 255, 255}; // Default White
+    bool is_doing_action = false;
 
-    if (info.sequence == SEQUENCE_RELOAD || info.sequence == SEQUENCE_ARM_C4) {
-        activeColor = COLOR_ACTION;
-        isDoingAction = true;
+    if (info_.sequence == kSequenceReload || info_.sequence == kSequenceArmC4) {
+        active_color = kColorAction;
+        is_doing_action = true;
     };
 
-    DrawWeapon(activeColor, isDoingAction);
+    DrawWeapon(active_color, is_doing_action);
     DrawHP();
     DrawPlayerName();
 }
 
-void CClassicHealthBar::DrawHPBar() {
-    auto percentage = static_cast<float>(info.hp);
-    if (info.hp > 100) {
+void ClassicHealthBar::DrawHPBar() {
+    auto percentage = static_cast<float>(info_.hp);
+    if (info_.hp > 100) {
         percentage = 100.F;
     }
-    if (info.hp < 0) {
+    if (info_.hp < 0) {
         percentage = 0.F;
     }
     percentage /= 100.F;
 
     // Bar width is total width minus the reserved HP section
-    this->healthWidth =
-            static_cast<int>(percentage * (static_cast<float>(this->width) - static_cast<float>(HP_SECTION_WIDTH)));
+    this->health_width_ =
+            static_cast<int>(percentage * (static_cast<float>(this->width_) - static_cast<float>(kHpSectionWidth)));
 
-    if (info.team == 1) { // T: Fills Left -> Right
-        fillrgba(this->x + HP_SECTION_WIDTH, this->y, healthWidth, this->height, COLOR_T.r, COLOR_T.g, COLOR_T.b,
-                 COLOR_T.a);
+    if (info_.team == 1) { // T: Fills Left -> Right
+        FillRgba(this->x_ + kHpSectionWidth, this->y_, health_width_, this->height_, kColorT.r, kColorT.g, kColorT.b,
+                 kColorT.a);
     } else { // CT: Fills Right -> Left
-        fillrgba(this->x + (this->width - HP_SECTION_WIDTH - healthWidth), this->y, healthWidth, this->height,
-                 COLOR_CT.r, COLOR_CT.g, COLOR_CT.b, COLOR_CT.a);
+        FillRgba(this->x_ + (this->width_ - kHpSectionWidth - health_width_), this->y_, health_width_, this->height_,
+                 kColorCt.r, kColorCt.g, kColorCt.b, kColorCt.a);
     }
 }
 
-void CClassicHealthBar::DrawHP() {
-    int centerX = (info.team == 1) ? (this->x + (HP_SECTION_WIDTH / 2) + 4)
-                                   : (this->x + this->width - (HP_SECTION_WIDTH / 2) - 4);
+void ClassicHealthBar::DrawHP() {
+    int center_x = (info_.team == 1) ? (this->x_ + (kHpSectionWidth / 2) + 4)
+                                     : (this->x_ + this->width_ - (kHpSectionWidth / 2) - 4);
 
-    if (info.hp > 0) {
-        std::array<char, 16> szHealth{};
-        sprintf(szHealth.data(), "%d", info.hp);
-        float yOffset = static_cast<float>(this->y) + (static_cast<float>(this->height) / 2.0F) +
-                        CConVars::getConVarFloat("healthbar_font_yoffset");
-        g_fontHealthBar.Print(centerX, static_cast<int>(yOffset), 255, 255, 255, 255,
-                              FL_CENTER_X | FL_CENTER_Y | FL_BACKDROP, 0, szHealth.data());
+    if (info_.hp > 0) {
+        std::array<char, 16> health_text{};
+        sprintf(health_text.data(), "%d", info_.hp);
+        float y_offset = static_cast<float>(this->y_) + (static_cast<float>(this->height_) / 2.0F) +
+                         ConVars::GetConVarFloat("healthbar_font_yoffset");
+        font_health_bar.Print(center_x, static_cast<int>(y_offset), 255, 255, 255, 255,
+                              FL_CENTER_X | FL_CENTER_Y | FL_BACKDROP, 0, health_text.data());
     } else {
-        int centerY = this->y + (this->height / 2);
-        CHelpers::drawSprite(centerX, centerY, (char *) "smallskull", false, nullptr, 255, 255, 255);
+        int center_y = this->y_ + (this->height_ / 2);
+        Helpers::DrawSprite(center_x, center_y, (char *) "smallskull", false, nullptr, 255, 255, 255);
     }
 }
 
-void CClassicHealthBar::DrawPlayerName() {
+void ClassicHealthBar::DrawPlayerName() {
     std::array<char, 64> buffer{};
-    StripTags(buffer.data(), info.szName);
-    const int halfHeight = this->height / 2;
-    float yOffset = static_cast<float>(this->y + halfHeight) + CConVars::getConVarFloat("healthbar_font_yoffset");
+    StripTags(buffer.data(), info_.name);
+    const int half_height = this->height_ / 2;
+    float y_offset = static_cast<float>(this->y_ + half_height) + ConVars::GetConVarFloat("healthbar_font_yoffset");
 
-    if (info.team == 1) {
-        g_fontHealthBar.Print(this->x + HP_SECTION_WIDTH + ACCENT_WIDTH, (int) yOffset, 255, 255, 255, 255,
+    if (info_.team == 1) {
+        font_health_bar.Print(this->x_ + kHpSectionWidth + kAccentWidth, (int) y_offset, 255, 255, 255, 255,
                               FL_CENTER_Y | FL_BACKDROP, 124, buffer.data());
     } else {
-        g_fontHealthBar.Print(this->x + this->width - HP_SECTION_WIDTH - ACCENT_WIDTH, (int) yOffset, 255, 255, 255,
+        font_health_bar.Print(this->x_ + this->width_ - kHpSectionWidth - kAccentWidth, (int) y_offset, 255, 255, 255,
                               255, FL_RIGHT | FL_CENTER_Y | FL_BACKDROP, 124, buffer.data());
     }
 }
 
-void CClassicHealthBar::DrawWeapon(BarColors color, bool isDoingAction) {
-    if (info.hp <= 0) {
+void ClassicHealthBar::DrawWeapon(BarColors color, bool is_doing_action) {
+    if (info_.hp <= 0) {
         return;
     }
 
-    bool isHoldingC4 = (strcmp(info.szWeapon, "c4") == 0);
+    bool is_holding_c4 = (strcmp(info_.weapon, "c4") == 0);
     color = {255, 255, 255, 255};
 
-    if (info.sequence == SEQUENCE_RELOAD || info.sequence == SEQUENCE_ARM_C4) {
-        color = COLOR_ACTION;
+    if (info_.sequence == kSequenceReload || info_.sequence == kSequenceArmC4) {
+        color = kColorAction;
     }
-    if (info.team == 1) { // T: Left side
-        CHelpers::drawSprite(this->x + this->width + SPRITE_GAP, this->y + (this->height / 2), info.szWeapon, false,
-                             nullptr, color.r, color.g, color.b);
-        if (info.kitbomb && !isHoldingC4) {
-            CHelpers::drawSprite(this->x + this->width + SPRITE_GAP + 42, this->y + (this->height / 2), (char *) "c4",
-                                 false, nullptr, 255, 255, 255);
+    if (info_.team == 1) { // T: Left side
+        Helpers::DrawSprite(this->x_ + this->width_ + kSpriteGap, this->y_ + (this->height_ / 2), info_.weapon, false,
+                            nullptr, color.r, color.g, color.b);
+        if (info_.kit_bomb && !is_holding_c4) {
+            Helpers::DrawSprite(this->x_ + this->width_ + kSpriteGap + 42, this->y_ + (this->height_ / 2),
+                                (char *) "c4", false, nullptr, 255, 255, 255);
         }
     } else { // CT: Right side
-        CHelpers::drawSprite(this->x - SPRITE_GAP, this->y + (this->height / 2), info.szWeapon, true, nullptr, color.r,
-                             color.g, color.b);
-        if (info.kitbomb) {
-            CHelpers::drawSprite(this->x - SPRITE_GAP - 42, this->y + (this->height / 2), (char *) "defuser", true,
-                                 nullptr, 255, 255, 255);
+        Helpers::DrawSprite(this->x_ - kSpriteGap, this->y_ + (this->height_ / 2), info_.weapon, true, nullptr, color.r,
+                            color.g, color.b);
+        if (info_.kit_bomb) {
+            Helpers::DrawSprite(this->x_ - kSpriteGap - 42, this->y_ + (this->height_ / 2), (char *) "defuser", true,
+                                nullptr, 255, 255, 255);
         }
     }
 }
 
-void CClassicHealthBar::DrawBackground() {
-    if (info.team == 1) {
+void ClassicHealthBar::DrawBackground() {
+    if (info_.team == 1) {
         // Vertical Accent Bar
-        fillrgba(this->x, this->y, ACCENT_WIDTH, this->height, COLOR_T.r, COLOR_T.g, COLOR_T.b, 255);
+        FillRgba(this->x_, this->y_, kAccentWidth, this->height_, kColorT.r, kColorT.g, kColorT.b, 255);
         // HP BG (The black box behind numbers)
-        fillrgba(this->x + ACCENT_WIDTH, this->y, HP_SECTION_WIDTH - ACCENT_WIDTH, this->height, 0, 0, 0, 192);
+        FillRgba(this->x_ + kAccentWidth, this->y_, kHpSectionWidth - kAccentWidth, this->height_, 0, 0, 0, 192);
         // Main Bar BG
-        fillrgba(this->x + HP_SECTION_WIDTH, this->y, this->width - HP_SECTION_WIDTH, this->height, COLOR_BG.r,
-                 COLOR_BG.g, COLOR_BG.b, COLOR_BG.a);
+        FillRgba(this->x_ + kHpSectionWidth, this->y_, this->width_ - kHpSectionWidth, this->height_, kColorBg.r,
+                 kColorBg.g, kColorBg.b, kColorBg.a);
         // Border
-        // drawBox(this->x, this->y, this->width, this->height, 1, COLOR_T.r, COLOR_T.g, COLOR_T.b, 255);
+        // DrawBox(this->x_, this->y_, this->width_, this->height_, 1, kColorT.r, kColorT.g, kColorT.b, 255);
     } else {
         // Vertical Accent Bar
-        fillrgba(this->x + this->width - ACCENT_WIDTH, this->y, ACCENT_WIDTH, this->height, COLOR_CT.r, COLOR_CT.g,
-                 COLOR_CT.b, 255);
+        FillRgba(this->x_ + this->width_ - kAccentWidth, this->y_, kAccentWidth, this->height_, kColorCt.r, kColorCt.g,
+                 kColorCt.b, 255);
         // HP BG
-        fillrgba(this->x + this->width - HP_SECTION_WIDTH, this->y, HP_SECTION_WIDTH - ACCENT_WIDTH, this->height, 0, 0,
-                 0, 192);
+        FillRgba(this->x_ + this->width_ - kHpSectionWidth, this->y_, kHpSectionWidth - kAccentWidth, this->height_, 0,
+                 0, 0, 192);
         // Main Bar BG
-        fillrgba(this->x, this->y, this->width - HP_SECTION_WIDTH, this->height, COLOR_BG.r, COLOR_BG.g, COLOR_BG.b,
-                 COLOR_BG.a);
+        FillRgba(this->x_, this->y_, this->width_ - kHpSectionWidth, this->height_, kColorBg.r, kColorBg.g, kColorBg.b,
+                 kColorBg.a);
         // Border
-        // drawBox(this->x, this->y, this->width, this->height, 1, COLOR_CT.r, COLOR_CT.g, COLOR_CT.b, 255);
+        // DrawBox(this->x_, this->y_, this->width_, this->height_, 1, kColorCt.r, kColorCt.g, kColorCt.b, 255);
     }
 }

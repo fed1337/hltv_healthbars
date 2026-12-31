@@ -2,15 +2,15 @@
 
 #include "health_bar.h"
 
-class CClassicHealthBar final : public CHealthBar {
+class ClassicHealthBar final : public HealthBar {
 public:
-    CClassicHealthBar(int x, int y, int width, int height, playerInfo_s info) : CHealthBar(x, y, width, height, info) {}
+    ClassicHealthBar(int x, int y, int width, int height, PlayerInfo info) : HealthBar(x, y, width, height, info) {}
     void Draw() override;
 
 private:
     void DrawHPBar() override;
     void DrawHP() override;
     void DrawPlayerName() override;
-    void DrawWeapon(BarColors color, bool isDoingAction) override;
+    void DrawWeapon(BarColors color, bool is_doing_action) override;
     void DrawBackground() override;
 };

@@ -11,17 +11,17 @@
 #include "snabbmakaroner.h"
 #include "strip_tags.h"
 
-scoreboard_entry_s g_ScoreboardData[SCOREBOARD_MAX_INDEX + 1];
-scoreboard_record_s g_ScoreboardRecord[SCOREBOARD_MAX_INDEX + 1];
+ScoreboardEntry scoreboard_data[kScoreboardMaxIndex + 1]; // NOLINT(modernize-avoid-c-arrays)
+ScoreboardRecord scoreboard_record[kScoreboardMaxIndex + 1]; // NOLINT(modernize-avoid-c-arrays)
 
-static int g_recordWasOn = 0;
-static int g_currentHalfSaved = 0;
+static int record_was_on = 0;
+static int current_half_saved = 0;
 
 namespace {
 
-    struct score_row_s {
+    struct ScoreRow {
         int slot;
-        char name[64];
+        char name[64]; // NOLINT(modernize-avoid-c-arrays)
         int frags;
         int headshots;
         int deaths;
@@ -33,41 +33,41 @@ namespace {
     const int kNickColW = 300;
     const int kStatColW = 80;
 
-    int half_player_side(int index) {
-        char *model = CHelpers::szGetPlayerModel(index);
+    int HalfPlayerSide(int index) {
+        char *model = Helpers::GetPlayerModel(index);
         if (model != nullptr && model[0] != 0) {
-            int team = CHelpers::iGetTeam(model);
+            int team = Helpers::GetTeam(model);
             if (team == 1 || team == 2) {
                 return team;
             }
         }
 
-        int teamId = g_ScoreboardData[index].teamId;
-        if (teamId == 1) {
+        int team_id = scoreboard_data[index].team_id;
+        if (team_id == 1) {
             return 1;
         }
-        if (teamId == 2) {
+        if (team_id == 2) {
             return 2;
         }
         return 0;
     }
 
-    int half_overlay_slot(int side) {
-        int team1Side = MatchRecorder::GetTeam1Side();
-        int slot = (team1Side == side) ? 1 : 2;
+    int HalfOverlaySlot(int side) {
+        int team1_side = MatchRecorder::GetTeam1Side();
+        int slot = (team1_side == side) ? 1 : 2;
         if (MatchRecorder::IsOverlaySwapped() != 0) {
             slot = 3 - slot;
         }
         return slot;
     }
 
-    int recorded_has_row(const scoreboard_record_s *record) {
+    int RecordedHasRow(const ScoreboardRecord *record) {
         return static_cast<int>(record->name[0] != 0 || record->frags != 0 || record->deaths != 0 ||
-                                record->headshots != 0 || record->bankFrags != 0 || record->bankDeaths != 0 ||
-                                record->bankHeadshots != 0);
+                                record->headshots != 0 || record->bank_frags != 0 || record->bank_deaths != 0 ||
+                                record->bank_headshots != 0);
     }
 
-    void add_weapon_stat(scoreboard_weapon_s *weapons, int *count, char *name, int kills, int headshots) {
+    void AddWeaponStat(ScoreboardWeapon *weapons, int *count, char *name, int kills, int headshots) {
         int i;
 
         if (name == nullptr || name[0] == 0) {
@@ -90,37 +90,37 @@ namespace {
         (*count)++;
     }
 
-    void add_current_half_to_bank(scoreboard_record_s *record) {
+    void AddCurrentHalfToBank(ScoreboardRecord *record) {
         int i;
 
-        record->bankFrags += record->frags;
-        record->bankDeaths += record->deaths;
-        record->bankHeadshots += record->headshots;
+        record->bank_frags += record->frags;
+        record->bank_deaths += record->deaths;
+        record->bank_headshots += record->headshots;
         for (i = 0; i < 4; i++) {
-            record->bankMultiKills[i] += record->multiKills[i];
+            record->bank_multi_kills[i] += record->multi_kills[i];
         }
         for (i = 0; i < 5; i++) {
-            record->bankClutchWins[i] += record->clutchWins[i];
+            record->bank_clutch_wins[i] += record->clutch_wins[i];
         }
-        for (i = 0; i < record->weaponCount; i++) {
-            add_weapon_stat(record->bankWeapons, &record->bankWeaponCount, record->weapons[i].name,
-                            record->weapons[i].kills, record->weapons[i].headshots);
+        for (i = 0; i < record->weapon_count; i++) {
+            AddWeaponStat(record->bank_weapons, &record->bank_weapon_count, record->weapons[i].name,
+                          record->weapons[i].kills, record->weapons[i].headshots);
         }
     }
 
-    void clear_current_half(scoreboard_record_s *record) {
+    void ClearCurrentHalf(ScoreboardRecord *record) {
         record->frags = 0;
         record->deaths = 0;
         record->headshots = 0;
-        ZeroMemory(record->multiKills, sizeof(record->multiKills));
-        ZeroMemory(record->clutchWins, sizeof(record->clutchWins));
+        ZeroMemory(record->multi_kills, sizeof(record->multi_kills));
+        ZeroMemory(record->clutch_wins, sizeof(record->clutch_wins));
         ZeroMemory(record->weapons, sizeof(record->weapons));
-        record->weaponCount = 0;
+        record->weapon_count = 0;
     }
 
-    void remember_player(int index) {
+    void RememberPlayer(int index) {
         hud_player_info_t pi{};
-        scoreboard_record_s *record = &g_ScoreboardRecord[index];
+        ScoreboardRecord *record = &scoreboard_record[index];
         std::array<char, 64> stripped{};
         int side;
 
@@ -129,7 +129,7 @@ namespace {
             return;
         }
 
-        side = half_player_side(index);
+        side = HalfPlayerSide(index);
         if (side != 1 && side != 2) {
             return;
         }
@@ -140,7 +140,7 @@ namespace {
         record->side = side;
     }
 
-    void half_side_color(int side, int *r, int *g, int *b) {
+    void HalfSideColor(int side, int *r, int *g, int *b) {
         if (side == 2) {
             *r = 4;
             *g = 24;
@@ -152,130 +152,126 @@ namespace {
         }
     }
 
-    void half_fill_rect(int x, int y, int w, int h, int r, int g, int b, int a) { fillrgba(x, y, w, h, r, g, b, a); }
+    void HalfFillRect(int x, int y, int w, int h, int r, int g, int b, int a) { FillRgba(x, y, w, h, r, g, b, a); }
 
-    void half_hline(int x, int y, int w) { half_fill_rect(x, y, w, 1, 255, 255, 255, 255); }
+    void HalfHLine(int x, int y, int w) { HalfFillRect(x, y, w, 1, 255, 255, 255, 255); }
 
-    void half_vline(int x, int y, int h) { half_fill_rect(x, y, 1, h, 255, 255, 255, 255); }
+    void HalfVLine(int x, int y, int h) { HalfFillRect(x, y, 1, h, 255, 255, 255, 255); }
 
-    void half_draw_inner_grid(int x, int y, int rowH, int tableW) {
-        int colX[kHalfCols + 1];
-        colX[0] = x;
-        colX[1] = x + kNickColW;
+    void HalfDrawInnerGrid(int x, int y, int row_h, int table_w) {
+        int col_x[kHalfCols + 1]; // NOLINT(modernize-avoid-c-arrays)
+        col_x[0] = x;
+        col_x[1] = x + kNickColW;
         for (int i = 2; i <= kHalfCols; i++) {
-            colX[i] = colX[1] + ((i - 1) * kStatColW);
+            col_x[i] = col_x[1] + ((i - 1) * kStatColW);
         }
 
-        int tableH = rowH * (kHalfRows + 1);
+        int table_h = row_h * (kHalfRows + 1);
         for (int r = 1; r <= kHalfRows; r++) {
-            half_hline(x, y + (r * rowH), tableW);
+            HalfHLine(x, y + (r * row_h), table_w);
         }
         for (int c = 1; c < kHalfCols; c++) {
-            half_vline(colX[c], y, tableH);
+            HalfVLine(col_x[c], y, table_h);
         }
     }
 
-    void half_print_stat(int centerX, int y, char *text) {
-        g_fontGeneral.Print(centerX, y, 255, 255, 255, 255, FL_CENTER_X | FL_CENTER_Y, 0, text);
+    void HalfPrintStat(int center_x, int y, char *text) {
+        font_general.Print(center_x, y, 255, 255, 255, 255, FL_CENTER_X | FL_CENTER_Y, 0, text);
     }
 
-    void draw_half_team(int x, int y, char *teamTitle, score_row_s *rows, int rowCount, int side, int rowH) {
-        int titleR = 255;
-        int titleG = 255;
-        int titleB = 255;
-        int rowR = 168;
-        int rowG = 24;
-        int rowB = 4;
-        int yOffset = static_cast<int>(CConVars::getConVarFloat("healthbar_font_yoffset"));
-        half_side_color(side, &titleR, &titleG, &titleB);
-        rowR = titleR;
-        rowG = titleG;
-        rowB = titleB;
+    void DrawHalfTeam(int x, int y, char *team_title, ScoreRow *rows, int row_count, int side, int row_h) {
+        int title_r = 255;
+        int title_g = 255;
+        int title_b = 255;
+        int row_r = 168;
+        int row_g = 24;
+        int row_b = 4;
+        int y_offset = static_cast<int>(ConVars::GetConVarFloat("healthbar_font_yoffset"));
+        HalfSideColor(side, &title_r, &title_g, &title_b);
+        row_r = title_r;
+        row_g = title_g;
+        row_b = title_b;
 
-        g_fontGeneral.Print(x, y + (rowH / 2) + yOffset, titleR, titleG, titleB, 255, FL_CENTER_Y, 0, teamTitle);
-        y += rowH;
+        font_general.Print(x, y + (row_h / 2) + y_offset, title_r, title_g, title_b, 255, FL_CENTER_Y, 0, team_title);
+        y += row_h;
 
-        int tableW = kNickColW + (5 * kStatColW);
-        int textY = y + (rowH / 2) + yOffset;
-        half_print_stat(x + (kNickColW / 2), textY, (char *) "PLAYER");
-        half_print_stat(x + kNickColW + (kStatColW / 2), textY, (char *) "FRAGS");
-        half_print_stat(x + kNickColW + kStatColW + (kStatColW / 2), textY, (char *) "HS");
-        half_print_stat(x + kNickColW + (2 * kStatColW) + (kStatColW / 2), textY, (char *) "HS%%");
-        half_print_stat(x + kNickColW + (3 * kStatColW) + (kStatColW / 2), textY, (char *) "DEATH");
-        half_print_stat(x + kNickColW + (4 * kStatColW) + (kStatColW / 2), textY, (char *) "PING");
+        int table_w = kNickColW + (5 * kStatColW);
+        int text_y = y + (row_h / 2) + y_offset;
+        HalfPrintStat(x + (kNickColW / 2), text_y, (char *) "PLAYER");
+        HalfPrintStat(x + kNickColW + (kStatColW / 2), text_y, (char *) "FRAGS");
+        HalfPrintStat(x + kNickColW + kStatColW + (kStatColW / 2), text_y, (char *) "HS");
+        HalfPrintStat(x + kNickColW + (2 * kStatColW) + (kStatColW / 2), text_y, (char *) "HS%%");
+        HalfPrintStat(x + kNickColW + (3 * kStatColW) + (kStatColW / 2), text_y, (char *) "DEATH");
+        HalfPrintStat(x + kNickColW + (4 * kStatColW) + (kStatColW / 2), text_y, (char *) "PING");
 
         for (int i = 0; i < kHalfRows; i++) {
-            int rowY = y + ((i + 1) * rowH);
-            half_fill_rect(x, rowY, tableW, rowH, rowR, rowG, rowB, 192);
-            if (i >= rowCount) {
+            int row_y = y + ((i + 1) * row_h);
+            HalfFillRect(x, row_y, table_w, row_h, row_r, row_g, row_b, 192);
+            if (i >= row_count) {
                 continue;
             }
 
-            score_row_s *row = &rows[i];
-            int hsPercent = 0;
+            ScoreRow *row = &rows[i];
+            int hs_percent = 0;
             if (row->frags > 0) {
-                hsPercent = (row->headshots * 100) / row->frags;
+                hs_percent = (row->headshots * 100) / row->frags;
             }
 
             std::array<char, 32> buf{};
-            int rowTextY = rowY + (rowH / 2) + yOffset;
-            g_fontGeneral.Print(x + 6, rowTextY, 255, 255, 255, 255, FL_CENTER_Y, kNickColW - 12, row->name);
+            int row_text_y = row_y + (row_h / 2) + y_offset;
+            font_general.Print(x + 6, row_text_y, 255, 255, 255, 255, FL_CENTER_Y, kNickColW - 12, row->name);
 
             sprintf(buf.data(), "%d", row->frags);
-            half_print_stat(x + kNickColW + (kStatColW / 2), rowTextY, buf.data());
+            HalfPrintStat(x + kNickColW + (kStatColW / 2), row_text_y, buf.data());
             sprintf(buf.data(), "%d", row->headshots);
-            half_print_stat(x + kNickColW + kStatColW + (kStatColW / 2), rowTextY, buf.data());
-            sprintf(buf.data(), "%d", hsPercent);
-            half_print_stat(x + kNickColW + (2 * kStatColW) + (kStatColW / 2), rowTextY, buf.data());
+            HalfPrintStat(x + kNickColW + kStatColW + (kStatColW / 2), row_text_y, buf.data());
+            sprintf(buf.data(), "%d", hs_percent);
+            HalfPrintStat(x + kNickColW + (2 * kStatColW) + (kStatColW / 2), row_text_y, buf.data());
             sprintf(buf.data(), "%d", row->deaths);
-            half_print_stat(x + kNickColW + (3 * kStatColW) + (kStatColW / 2), rowTextY, buf.data());
+            HalfPrintStat(x + kNickColW + (3 * kStatColW) + (kStatColW / 2), row_text_y, buf.data());
             sprintf(buf.data(), "%d", row->ping);
-            half_print_stat(x + kNickColW + (4 * kStatColW) + (kStatColW / 2), rowTextY, buf.data());
+            HalfPrintStat(x + kNickColW + (4 * kStatColW) + (kStatColW / 2), row_text_y, buf.data());
         }
 
-        half_draw_inner_grid(x, y, rowH, tableW);
+        HalfDrawInnerGrid(x, y, row_h, table_w);
     }
 
 } // namespace
 
-CScoreboard::CScoreboard() : bIsVisible(false) {}
+void DrawBasicBoard(int match_total) { // NOLINT(readability-function-cognitive-complexity)
+    screen_info.iSize = sizeof(screen_info);
+    ENGINE.pfnGetScreenInfo(&screen_info);
 
-void CScoreboard::setVisible(bool value) { bIsVisible = value; }
-
-void DrawBasicBoard(int matchTotal) {
-    g_ScreenInfo.iSize = sizeof(g_ScreenInfo);
-    ENGINE.pfnGetScreenInfo(&g_ScreenInfo);
-
-    if (g_ScreenInfo.iWidth <= 0 || g_ScreenInfo.iHeight <= 0) {
+    if (screen_info.iWidth <= 0 || screen_info.iHeight <= 0) {
         return;
     }
 
-    score_row_s slot1[SCOREBOARD_MAX_INDEX];
-    score_row_s slot2[SCOREBOARD_MAX_INDEX];
+    ScoreRow slot1[kScoreboardMaxIndex]; // NOLINT(modernize-avoid-c-arrays)
+    ScoreRow slot2[kScoreboardMaxIndex]; // NOLINT(modernize-avoid-c-arrays)
     int n1 = 0;
     int n2 = 0;
-    int slot1Side = MatchRecorder::GetTeam1Side();
-    int slot2Side = (slot1Side == 1) ? 2 : 1;
+    int slot1_side = MatchRecorder::GetTeam1Side();
+    int slot2_side = (slot1_side == 1) ? 2 : 1;
     if (MatchRecorder::IsOverlaySwapped() != 0) {
-        int tmp = slot1Side;
-        slot1Side = slot2Side;
-        slot2Side = tmp;
+        int tmp = slot1_side;
+        slot1_side = slot2_side;
+        slot2_side = tmp;
     }
 
-    CScoreboard::SyncRecordState();
+    Scoreboard::SyncRecordState();
 
-    for (int i = 1; i <= SCOREBOARD_MAX_INDEX; i++) {
+    for (int i = 1; i <= kScoreboardMaxIndex; i++) {
         hud_player_info_t pi{};
-        scoreboard_record_s *record = &g_ScoreboardRecord[i];
+        ScoreboardRecord *record = &scoreboard_record[i];
         int side;
         int slot;
         int connected = 0;
 
         if (MatchRecorder::IsRecording() != 0) {
-            remember_player(i);
+            RememberPlayer(i);
         }
 
-        if (recorded_has_row(record) == 0 || record->name[0] == 0) {
+        if (RecordedHasRow(record) == 0 || record->name[0] == 0) {
             continue;
         }
 
@@ -283,18 +279,18 @@ void DrawBasicBoard(int matchTotal) {
         connected = static_cast<int>(pi.name != nullptr && pi.name[0] != 0 && pi.spectator == 0);
         side = record->side;
         if (connected != 0) {
-            int liveSide = half_player_side(i);
-            if (liveSide == 1 || liveSide == 2) {
-                side = liveSide;
+            int live_side = HalfPlayerSide(i);
+            if (live_side == 1 || live_side == 2) {
+                side = live_side;
             }
         }
         if (side != 1 && side != 2) {
             continue;
         }
 
-        slot = half_overlay_slot(side);
+        slot = HalfOverlaySlot(side);
 
-        score_row_s row{};
+        ScoreRow row{};
         row.slot = i;
         strncpy(row.name, record->name, sizeof(row.name) - 1);
         row.name[sizeof(row.name) - 1] = 0;
@@ -303,20 +299,20 @@ void DrawBasicBoard(int matchTotal) {
         row.frags = record->frags;
         row.headshots = record->headshots;
         row.deaths = record->deaths;
-        if (matchTotal != 0) {
-            row.frags = record->bankFrags;
-            row.headshots = record->bankHeadshots;
-            row.deaths = record->bankDeaths;
-            if (g_currentHalfSaved == 0) {
+        if (match_total != 0) {
+            row.frags = record->bank_frags;
+            row.headshots = record->bank_headshots;
+            row.deaths = record->bank_deaths;
+            if (current_half_saved == 0) {
                 row.frags += record->frags;
                 row.headshots += record->headshots;
                 row.deaths += record->deaths;
             }
         }
 
-        if (slot == 1 && n1 < SCOREBOARD_MAX_INDEX) {
+        if (slot == 1 && n1 < kScoreboardMaxIndex) {
             slot1[n1++] = row;
-        } else if (slot == 2 && n2 < SCOREBOARD_MAX_INDEX) {
+        } else if (slot == 2 && n2 < kScoreboardMaxIndex) {
             slot2[n2++] = row;
         }
     }
@@ -324,26 +320,26 @@ void DrawBasicBoard(int matchTotal) {
     n1 = std::min(n1, kHalfRows);
     n2 = std::min(n2, kHalfRows);
 
-    const int rowH = static_cast<int>(CConVars::getConVarFloat("general_font_size")) + 10;
-    const int tableW = kNickColW + (5 * kStatColW);
+    const int row_h = static_cast<int>(ConVars::GetConVarFloat("general_font_size")) + 10;
+    const int table_w = kNickColW + (5 * kStatColW);
     const int pad = 20;
-    const int titleH = rowH;
-    const int tableH = rowH * (kHalfRows + 1);
+    const int title_h = row_h;
+    const int table_h = row_h * (kHalfRows + 1);
     const int gap = 22;
-    const int panelW = tableW + (pad * 2);
-    const int panelH = pad + titleH + titleH + tableH + gap + titleH + tableH + pad;
-    const int panelX = (g_ScreenInfo.iWidth - panelW) / 2;
-    const int panelY = (g_ScreenInfo.iHeight - panelH) / 2;
-    const int yOffset = static_cast<int>(CConVars::getConVarFloat("healthbar_font_yoffset"));
+    const int panel_w = table_w + (pad * 2);
+    const int panel_h = pad + title_h + title_h + table_h + gap + title_h + table_h + pad;
+    const int panel_x = (screen_info.iWidth - panel_w) / 2;
+    const int panel_y = (screen_info.iHeight - panel_h) / 2;
+    const int y_offset = static_cast<int>(ConVars::GetConVarFloat("healthbar_font_yoffset"));
 
-    half_fill_rect(panelX, panelY, panelW, panelH, 0, 0, 0, 128);
-    half_hline(panelX, panelY, panelW);
-    half_hline(panelX, panelY + panelH - 1, panelW);
-    half_vline(panelX, panelY, panelH);
-    half_vline(panelX + panelW - 1, panelY, panelH);
+    HalfFillRect(panel_x, panel_y, panel_w, panel_h, 0, 0, 0, 128);
+    HalfHLine(panel_x, panel_y, panel_w);
+    HalfHLine(panel_x, panel_y + panel_h - 1, panel_w);
+    HalfVLine(panel_x, panel_y, panel_h);
+    HalfVLine(panel_x + panel_w - 1, panel_y, panel_h);
 
-    char *name1 = CConVars::getConVarString("team_1_name");
-    char *name2 = CConVars::getConVarString("team_2_name");
+    char *name1 = ConVars::GetConVarString("team_1_name");
+    char *name2 = ConVars::GetConVarString("team_2_name");
     if (name1 == nullptr || name1[0] == 0) {
         name1 = (char *) "Team 1";
     }
@@ -351,192 +347,194 @@ void DrawBasicBoard(int matchTotal) {
         name2 = (char *) "Team 2";
     }
 
-    int tableX = panelX + pad;
-    int y = panelY + pad;
-    g_fontGeneral.Print(panelX + (panelW / 2), y + (rowH / 2) + yOffset, 255, 255, 255, 255, FL_CENTER_X | FL_CENTER_Y,
-                        0, matchTotal != 0 ? (char *) "STATS / TOTAL" : (char *) "STATS / CURRENT");
-    y += titleH;
-    draw_half_team(tableX, y, name1, slot1, n1, slot1Side, rowH);
-    y += titleH + tableH + gap;
-    draw_half_team(tableX, y, name2, slot2, n2, slot2Side, rowH);
+    int table_x = panel_x + pad;
+    int y = panel_y + pad;
+    font_general.Print(panel_x + (panel_w / 2), y + (row_h / 2) + y_offset, 255, 255, 255, 255,
+                       FL_CENTER_X | FL_CENTER_Y, 0,
+                       match_total != 0 ? (char *) "STATS / TOTAL" : (char *) "STATS / CURRENT");
+    y += title_h;
+    DrawHalfTeam(table_x, y, name1, slot1, n1, slot1_side, row_h);
+    y += title_h + table_h + gap;
+    DrawHalfTeam(table_x, y, name2, slot2, n2, slot2_side, row_h);
 }
 
-void CScoreboard::SyncRecordState() {
+void Scoreboard::SyncRecordState() {
     int recording = MatchRecorder::IsRecording();
     int i;
 
-    if (recording != 0 && g_recordWasOn == 0) {
-        if (g_currentHalfSaved != 0) {
-            for (i = 1; i <= SCOREBOARD_MAX_INDEX; i++) {
-                clear_current_half(&g_ScoreboardRecord[i]);
+    if (recording != 0 && record_was_on == 0) {
+        if (current_half_saved != 0) {
+            for (i = 1; i <= kScoreboardMaxIndex; i++) {
+                ClearCurrentHalf(&scoreboard_record[i]);
             }
-            g_currentHalfSaved = 0;
+            current_half_saved = 0;
         }
-        for (i = 1; i <= SCOREBOARD_MAX_INDEX; i++) {
-            remember_player(i);
+        for (i = 1; i <= kScoreboardMaxIndex; i++) {
+            RememberPlayer(i);
         }
     }
 
-    g_recordWasOn = recording;
+    record_was_on = recording;
 }
 
-void CScoreboard::OnScoreInfo(int playerID, int frags, int deaths, int teamID) {
-    scoreboard_entry_s *live = &g_ScoreboardData[playerID];
-    scoreboard_record_s *record = &g_ScoreboardRecord[playerID];
+void Scoreboard::OnScoreInfo(int player_id, int frags, int deaths, int team_id) {
+    ScoreboardEntry *live = &scoreboard_data[player_id];
+    ScoreboardRecord *record = &scoreboard_record[player_id];
     int recording;
 
     SyncRecordState();
     recording = MatchRecorder::IsRecording();
 
-    live->id = playerID;
+    live->id = player_id;
     live->frags = frags;
     live->score = frags;
     live->deaths = deaths;
-    live->teamId = teamID;
+    live->team_id = team_id;
 
-    if (record->seen != 0 && recording != 0 && g_currentHalfSaved == 0 && (frags != 0 || deaths != 0)) {
-        record->frags += frags - record->seenFrags;
-        record->deaths += deaths - record->seenDeaths;
-        remember_player(playerID);
+    if (record->seen != 0 && recording != 0 && current_half_saved == 0 && (frags != 0 || deaths != 0)) {
+        record->frags += frags - record->seen_frags;
+        record->deaths += deaths - record->seen_deaths;
+        RememberPlayer(player_id);
     }
 
-    record->seenFrags = frags;
-    record->seenDeaths = deaths;
+    record->seen_frags = frags;
+    record->seen_deaths = deaths;
     record->seen = 1;
 }
 
-void CScoreboard::OnDeath(int killer, int victim, int headshot) {
+void Scoreboard::OnDeath(int killer, int victim, int headshot) {
     SyncRecordState();
-    if (MatchRecorder::IsRecording() == 0 || g_currentHalfSaved != 0) {
+    if (MatchRecorder::IsRecording() == 0 || current_half_saved != 0) {
         return;
     }
-    if (killer >= 1 && killer <= SCOREBOARD_MAX_INDEX && killer != victim && headshot == 1) {
-        g_ScoreboardRecord[killer].headshots++;
-        remember_player(killer);
+    if (killer >= 1 && killer <= kScoreboardMaxIndex && killer != victim && headshot == 1) {
+        scoreboard_record[killer].headshots++;
+        RememberPlayer(killer);
     }
-    if (victim >= 1 && victim <= SCOREBOARD_MAX_INDEX) {
-        remember_player(victim);
+    if (victim >= 1 && victim <= kScoreboardMaxIndex) {
+        RememberPlayer(victim);
     }
 }
 
-int CScoreboard::SaveTotals() {
+int Scoreboard::SaveTotals() {
     int i;
 
-    if (g_currentHalfSaved != 0) {
+    if (current_half_saved != 0) {
         return 0;
     }
 
-    for (i = 1; i <= SCOREBOARD_MAX_INDEX; i++) {
-        add_current_half_to_bank(&g_ScoreboardRecord[i]);
+    for (i = 1; i <= kScoreboardMaxIndex; i++) {
+        AddCurrentHalfToBank(&scoreboard_record[i]);
     }
-    g_currentHalfSaved = 1;
+    current_half_saved = 1;
     return 1;
 }
 
-void CScoreboard::ClearMatchTotals() {
-    ZeroMemory(g_ScoreboardRecord, sizeof(g_ScoreboardRecord));
-    g_currentHalfSaved = 0;
-    g_recordWasOn = MatchRecorder::IsRecording();
+void Scoreboard::ClearMatchTotals() {
+    ZeroMemory(scoreboard_record, sizeof(scoreboard_record));
+    current_half_saved = 0;
+    record_was_on = MatchRecorder::IsRecording();
 }
 
-void CScoreboard::OnMultiKill(int player, int kills) {
+void Scoreboard::OnMultiKill(int player, int kills) {
     SyncRecordState();
-    if (MatchRecorder::IsRecording() == 0 || g_currentHalfSaved != 0) {
+    if (MatchRecorder::IsRecording() == 0 || current_half_saved != 0) {
         return;
     }
-    if (player < 1 || player > SCOREBOARD_MAX_INDEX || kills < 2 || kills > 5) {
+    if (player < 1 || player > kScoreboardMaxIndex || kills < 2 || kills > 5) {
         return;
     }
-    g_ScoreboardRecord[player].multiKills[kills - 2]++;
-    remember_player(player);
+    scoreboard_record[player].multi_kills[kills - 2]++;
+    RememberPlayer(player);
 }
 
-void CScoreboard::OnClutchWin(int player, int enemies) {
+void Scoreboard::OnClutchWin(int player, int enemies) {
     SyncRecordState();
-    if (MatchRecorder::IsRecording() == 0 || g_currentHalfSaved != 0) {
+    if (MatchRecorder::IsRecording() == 0 || current_half_saved != 0) {
         return;
     }
-    if (player < 1 || player > SCOREBOARD_MAX_INDEX || enemies < 1 || enemies > 5) {
+    if (player < 1 || player > kScoreboardMaxIndex || enemies < 1 || enemies > 5) {
         return;
     }
-    g_ScoreboardRecord[player].clutchWins[enemies - 1]++;
-    remember_player(player);
+    scoreboard_record[player].clutch_wins[enemies - 1]++;
+    RememberPlayer(player);
 }
 
-struct clutch_row_s {
+struct ClutchRow {
     int slot;
-    char name[64];
+    char name[64]; // NOLINT(modernize-avoid-c-arrays)
     int frags;
     int deaths;
-    int stats[9];
+    int stats[9]; // NOLINT(modernize-avoid-c-arrays)
 };
 
-int clutch_stat_value(const scoreboard_record_s *record, int matchTotal, int index) {
-    int current = index < 4 ? record->multiKills[index] : record->clutchWins[index - 4];
-    int bank = index < 4 ? record->bankMultiKills[index] : record->bankClutchWins[index - 4];
+int ClutchStatValue(const ScoreboardRecord *record, int match_total, int index) {
+    int current = index < 4 ? record->multi_kills[index] : record->clutch_wins[index - 4];
+    int bank = index < 4 ? record->bank_multi_kills[index] : record->bank_clutch_wins[index - 4];
 
-    if (matchTotal == 0) {
+    if (match_total == 0) {
         return current;
     }
-    if (g_currentHalfSaved != 0) {
+    if (current_half_saved != 0) {
         return bank;
     }
     return bank + current;
 }
 
-void DrawClutchBoard(int matchTotal) {
-    const int clutchCols = 9;
-    const int clutchNickW = 240;
-    const int clutchStatW = 56;
-    clutch_row_s slot1[SCOREBOARD_MAX_INDEX];
-    clutch_row_s slot2[SCOREBOARD_MAX_INDEX];
+void DrawClutchBoard(int match_total) { // NOLINT(readability-function-cognitive-complexity)
+    const int clutch_cols = 9;
+    const int clutch_nick_w = 240;
+    const int clutch_stat_w = 56;
+    ClutchRow slot1[kScoreboardMaxIndex]; // NOLINT(modernize-avoid-c-arrays)
+    ClutchRow slot2[kScoreboardMaxIndex]; // NOLINT(modernize-avoid-c-arrays)
     int n1 = 0;
     int n2 = 0;
-    int slot1Side = MatchRecorder::GetTeam1Side();
-    int slot2Side = (slot1Side == 1) ? 2 : 1;
-    int rowH;
-    int tableW;
+    int slot1_side = MatchRecorder::GetTeam1Side();
+    int slot2_side = (slot1_side == 1) ? 2 : 1;
+    int row_h;
+    int table_w;
     int pad;
-    int titleH;
-    int tableH;
+    int title_h;
+    int table_h;
     int gap;
-    int panelW;
-    int panelH;
-    int panelX;
-    int panelY;
-    int yOffset;
-    int tableX;
+    int panel_w;
+    int panel_h;
+    int panel_x;
+    int panel_y;
+    int y_offset;
+    int table_x;
     int y;
     char *name1;
     char *name2;
-    const char *headers[9] = {"2K", "3K", "4K", "5K", "1V1", "1V2", "1V3", "1V4", "1V5"};
+    const char *headers[9] = {"2K",  "3K",  "4K",  "5K", "1V1", // NOLINT(modernize-avoid-c-arrays)
+                              "1V2", "1V3", "1V4", "1V5"};
 
-    g_ScreenInfo.iSize = sizeof(g_ScreenInfo);
-    ENGINE.pfnGetScreenInfo(&g_ScreenInfo);
-    if (g_ScreenInfo.iWidth <= 0 || g_ScreenInfo.iHeight <= 0) {
+    screen_info.iSize = sizeof(screen_info);
+    ENGINE.pfnGetScreenInfo(&screen_info);
+    if (screen_info.iWidth <= 0 || screen_info.iHeight <= 0) {
         return;
     }
 
     if (MatchRecorder::IsOverlaySwapped() != 0) {
-        int tmp = slot1Side;
-        slot1Side = slot2Side;
-        slot2Side = tmp;
+        int tmp = slot1_side;
+        slot1_side = slot2_side;
+        slot2_side = tmp;
     }
 
-    CScoreboard::SyncRecordState();
+    Scoreboard::SyncRecordState();
 
-    for (int i = 1; i <= SCOREBOARD_MAX_INDEX; i++) {
+    for (int i = 1; i <= kScoreboardMaxIndex; i++) {
         hud_player_info_t pi{};
-        scoreboard_record_s *record = &g_ScoreboardRecord[i];
+        ScoreboardRecord *record = &scoreboard_record[i];
         int side;
         int slot;
         int connected = 0;
         int col;
 
         if (MatchRecorder::IsRecording() != 0) {
-            remember_player(i);
+            RememberPlayer(i);
         }
-        if (recorded_has_row(record) == 0 || record->name[0] == 0) {
+        if (RecordedHasRow(record) == 0 || record->name[0] == 0) {
             continue;
         }
 
@@ -544,61 +542,61 @@ void DrawClutchBoard(int matchTotal) {
         connected = static_cast<int>(pi.name != nullptr && pi.name[0] != 0 && pi.spectator == 0);
         side = record->side;
         if (connected != 0) {
-            int liveSide = half_player_side(i);
-            if (liveSide == 1 || liveSide == 2) {
-                side = liveSide;
+            int live_side = HalfPlayerSide(i);
+            if (live_side == 1 || live_side == 2) {
+                side = live_side;
             }
         }
         if (side != 1 && side != 2) {
             continue;
         }
 
-        slot = half_overlay_slot(side);
-        clutch_row_s row{};
+        slot = HalfOverlaySlot(side);
+        ClutchRow row{};
         row.slot = i;
         strncpy(row.name, record->name, sizeof(row.name) - 1);
         row.name[sizeof(row.name) - 1] = 0;
         row.frags = record->frags;
         row.deaths = record->deaths;
-        if (matchTotal != 0) {
-            row.frags = record->bankFrags;
-            row.deaths = record->bankDeaths;
-            if (g_currentHalfSaved == 0) {
+        if (match_total != 0) {
+            row.frags = record->bank_frags;
+            row.deaths = record->bank_deaths;
+            if (current_half_saved == 0) {
                 row.frags += record->frags;
                 row.deaths += record->deaths;
             }
         }
         for (col = 0; col < 9; col++) {
-            row.stats[col] = clutch_stat_value(record, matchTotal, col);
+            row.stats[col] = ClutchStatValue(record, match_total, col);
         }
 
-        if (slot == 1 && n1 < SCOREBOARD_MAX_INDEX) {
+        if (slot == 1 && n1 < kScoreboardMaxIndex) {
             slot1[n1++] = row;
-        } else if (slot == 2 && n2 < SCOREBOARD_MAX_INDEX) {
+        } else if (slot == 2 && n2 < kScoreboardMaxIndex) {
             slot2[n2++] = row;
         }
     }
 
-    rowH = static_cast<int>(CConVars::getConVarFloat("general_font_size")) + 10;
-    tableW = clutchNickW + (clutchCols * clutchStatW);
+    row_h = static_cast<int>(ConVars::GetConVarFloat("general_font_size")) + 10;
+    table_w = clutch_nick_w + (clutch_cols * clutch_stat_w);
     pad = 20;
-    titleH = rowH;
-    tableH = rowH * (kHalfRows + 1);
+    title_h = row_h;
+    table_h = row_h * (kHalfRows + 1);
     gap = 22;
-    panelW = tableW + (pad * 2);
-    panelH = pad + titleH + titleH + tableH + gap + titleH + tableH + pad;
-    panelX = (g_ScreenInfo.iWidth - panelW) / 2;
-    panelY = (g_ScreenInfo.iHeight - panelH) / 2;
-    yOffset = static_cast<int>(CConVars::getConVarFloat("healthbar_font_yoffset"));
+    panel_w = table_w + (pad * 2);
+    panel_h = pad + title_h + title_h + table_h + gap + title_h + table_h + pad;
+    panel_x = (screen_info.iWidth - panel_w) / 2;
+    panel_y = (screen_info.iHeight - panel_h) / 2;
+    y_offset = static_cast<int>(ConVars::GetConVarFloat("healthbar_font_yoffset"));
 
-    half_fill_rect(panelX, panelY, panelW, panelH, 0, 0, 0, 128);
-    half_hline(panelX, panelY, panelW);
-    half_hline(panelX, panelY + panelH - 1, panelW);
-    half_vline(panelX, panelY, panelH);
-    half_vline(panelX + panelW - 1, panelY, panelH);
+    HalfFillRect(panel_x, panel_y, panel_w, panel_h, 0, 0, 0, 128);
+    HalfHLine(panel_x, panel_y, panel_w);
+    HalfHLine(panel_x, panel_y + panel_h - 1, panel_w);
+    HalfVLine(panel_x, panel_y, panel_h);
+    HalfVLine(panel_x + panel_w - 1, panel_y, panel_h);
 
-    name1 = CConVars::getConVarString("team_1_name");
-    name2 = CConVars::getConVarString("team_2_name");
+    name1 = ConVars::GetConVarString("team_1_name");
+    name2 = ConVars::GetConVarString("team_2_name");
     if (name1 == nullptr || name1[0] == 0) {
         name1 = (char *) "Team 1";
     }
@@ -606,216 +604,218 @@ void DrawClutchBoard(int matchTotal) {
         name2 = (char *) "Team 2";
     }
 
-    tableX = panelX + pad;
-    y = panelY + pad;
-    g_fontGeneral.Print(panelX + (panelW / 2), y + (rowH / 2) + yOffset, 255, 255, 255, 255, FL_CENTER_X | FL_CENTER_Y,
-                        0, matchTotal != 0 ? (char *) "CLUTCH / TOTAL" : (char *) "CLUTCH / CURRENT");
-    y += titleH;
+    table_x = panel_x + pad;
+    y = panel_y + pad;
+    font_general.Print(panel_x + (panel_w / 2), y + (row_h / 2) + y_offset, 255, 255, 255, 255,
+                       FL_CENTER_X | FL_CENTER_Y, 0,
+                       match_total != 0 ? (char *) "CLUTCH / TOTAL" : (char *) "CLUTCH / CURRENT");
+    y += title_h;
 
     for (int team = 0; team < 2; team++) {
-        clutch_row_s *rows = team == 0 ? slot1 : slot2;
-        int rowCount = team == 0 ? n1 : n2;
-        int side = team == 0 ? slot1Side : slot2Side;
+        ClutchRow *rows = team == 0 ? slot1 : slot2;
+        int row_count = team == 0 ? n1 : n2;
+        int side = team == 0 ? slot1_side : slot2_side;
         char *title = team == 0 ? name1 : name2;
-        int titleR = 255;
-        int titleG = 255;
-        int titleB = 255;
-        int rowR;
-        int rowG;
-        int rowB;
+        int title_r = 255;
+        int title_g = 255;
+        int title_b = 255;
+        int row_r;
+        int row_g;
+        int row_b;
 
         if (n1 > kHalfRows && team == 0) {
-            rowCount = kHalfRows;
+            row_count = kHalfRows;
         }
         if (n2 > kHalfRows && team == 1) {
-            rowCount = kHalfRows;
+            row_count = kHalfRows;
         }
 
-        half_side_color(side, &titleR, &titleG, &titleB);
-        rowR = titleR;
-        rowG = titleG;
-        rowB = titleB;
-        g_fontGeneral.Print(tableX, y + (rowH / 2) + yOffset, titleR, titleG, titleB, 255, FL_CENTER_Y, 0, title);
-        y += rowH;
+        HalfSideColor(side, &title_r, &title_g, &title_b);
+        row_r = title_r;
+        row_g = title_g;
+        row_b = title_b;
+        font_general.Print(table_x, y + (row_h / 2) + y_offset, title_r, title_g, title_b, 255, FL_CENTER_Y, 0, title);
+        y += row_h;
 
-        int textY = y + (rowH / 2) + yOffset;
-        half_print_stat(tableX + (clutchNickW / 2), textY, (char *) "PLAYER");
-        for (int col = 0; col < clutchCols; col++) {
-            half_print_stat(tableX + clutchNickW + (col * clutchStatW) + (clutchStatW / 2), textY,
-                            (char *) headers[col]);
+        int text_y = y + (row_h / 2) + y_offset;
+        HalfPrintStat(table_x + (clutch_nick_w / 2), text_y, (char *) "PLAYER");
+        for (int col = 0; col < clutch_cols; col++) {
+            HalfPrintStat(table_x + clutch_nick_w + (col * clutch_stat_w) + (clutch_stat_w / 2), text_y,
+                          (char *) headers[col]);
         }
 
-        for (int rowIndex = 0; rowIndex < kHalfRows; rowIndex++) {
-            int rowY = y + ((rowIndex + 1) * rowH);
-            half_fill_rect(tableX, rowY, tableW, rowH, rowR, rowG, rowB, 192);
-            if (rowIndex >= rowCount) {
+        for (int row_index = 0; row_index < kHalfRows; row_index++) {
+            int row_y = y + ((row_index + 1) * row_h);
+            HalfFillRect(table_x, row_y, table_w, row_h, row_r, row_g, row_b, 192);
+            if (row_index >= row_count) {
                 continue;
             }
 
-            int rowTextY = rowY + (rowH / 2) + yOffset;
-            g_fontGeneral.Print(tableX + 6, rowTextY, 255, 255, 255, 255, FL_CENTER_Y, clutchNickW - 12,
-                                rows[rowIndex].name);
-            for (int col = 0; col < clutchCols; col++) {
+            int row_text_y = row_y + (row_h / 2) + y_offset;
+            font_general.Print(table_x + 6, row_text_y, 255, 255, 255, 255, FL_CENTER_Y, clutch_nick_w - 12,
+                               rows[row_index].name);
+            for (int col = 0; col < clutch_cols; col++) {
                 std::array<char, 16> buf{};
-                sprintf(buf.data(), "%d", rows[rowIndex].stats[col]);
-                half_print_stat(tableX + clutchNickW + (col * clutchStatW) + (clutchStatW / 2), rowTextY, buf.data());
+                sprintf(buf.data(), "%d", rows[row_index].stats[col]);
+                HalfPrintStat(table_x + clutch_nick_w + (col * clutch_stat_w) + (clutch_stat_w / 2), row_text_y,
+                              buf.data());
             }
         }
 
         for (int r = 1; r <= kHalfRows; r++) {
-            half_hline(tableX, y + (r * rowH), tableW);
+            HalfHLine(table_x, y + (r * row_h), table_w);
         }
-        half_vline(tableX + clutchNickW, y, tableH);
-        for (int col = 1; col < clutchCols; col++) {
-            half_vline(tableX + clutchNickW + (col * clutchStatW), y, tableH);
+        HalfVLine(table_x + clutch_nick_w, y, table_h);
+        for (int col = 1; col < clutch_cols; col++) {
+            HalfVLine(table_x + clutch_nick_w + (col * clutch_stat_w), y, table_h);
         }
-        y += tableH + gap;
+        y += table_h + gap;
     }
 }
 
-void weapon_slice_stat(const scoreboard_record_s *record, int matchTotal, char *name, int *kills, int *headshots) {
+void WeaponSliceStat(const ScoreboardRecord *record, int match_total, char *name, int *kills, int *headshots) {
     int i;
 
     *kills = 0;
     *headshots = 0;
-    if (matchTotal == 0 || g_currentHalfSaved == 0) {
-        for (i = 0; i < record->weaponCount; i++) {
+    if (match_total == 0 || current_half_saved == 0) {
+        for (i = 0; i < record->weapon_count; i++) {
             if (strcmp(record->weapons[i].name, name) == 0) {
                 *kills += record->weapons[i].kills;
                 *headshots += record->weapons[i].headshots;
             }
         }
     }
-    if (matchTotal != 0) {
-        for (i = 0; i < record->bankWeaponCount; i++) {
-            if (strcmp(record->bankWeapons[i].name, name) == 0) {
-                *kills += record->bankWeapons[i].kills;
-                *headshots += record->bankWeapons[i].headshots;
+    if (match_total != 0) {
+        for (i = 0; i < record->bank_weapon_count; i++) {
+            if (strcmp(record->bank_weapons[i].name, name) == 0) {
+                *kills += record->bank_weapons[i].kills;
+                *headshots += record->bank_weapons[i].headshots;
             }
         }
     }
 }
 
-int compare_weapon_columns(const void *a, const void *b) {
-    const auto *wa = static_cast<const scoreboard_weapon_s *>(a);
-    const auto *wb = static_cast<const scoreboard_weapon_s *>(b);
+int CompareWeaponColumns(const void *a, const void *b) {
+    const auto *wa = static_cast<const ScoreboardWeapon *>(a);
+    const auto *wb = static_cast<const ScoreboardWeapon *>(b);
     if (wa->kills != wb->kills) {
         return wb->kills - wa->kills;
     }
     return strcmp(wa->name, wb->name);
 }
 
-void DrawWeaponBoard(int matchTotal) {
-    const int weaponCols = 10;
-    const int weaponNickW = 240;
-    const int weaponStatW = 64;
-    clutch_row_s slot1[SCOREBOARD_MAX_INDEX];
-    clutch_row_s slot2[SCOREBOARD_MAX_INDEX];
-    scoreboard_weapon_s columns[32];
-    int columnCount = 0;
+void DrawWeaponBoard(int match_total) { // NOLINT(readability-function-cognitive-complexity)
+    const int weapon_cols = 10;
+    const int weapon_nick_w = 240;
+    const int weapon_stat_w = 64;
+    ClutchRow slot1[kScoreboardMaxIndex]; // NOLINT(modernize-avoid-c-arrays)
+    ClutchRow slot2[kScoreboardMaxIndex]; // NOLINT(modernize-avoid-c-arrays)
+    ScoreboardWeapon columns[32]; // NOLINT(modernize-avoid-c-arrays)
+    int column_count = 0;
     int n1 = 0;
     int n2 = 0;
-    int slot1Side = MatchRecorder::GetTeam1Side();
-    int slot2Side = (slot1Side == 1) ? 2 : 1;
-    int rowH;
-    int tableW;
+    int slot1_side = MatchRecorder::GetTeam1Side();
+    int slot2_side = (slot1_side == 1) ? 2 : 1;
+    int row_h;
+    int table_w;
     int pad;
-    int titleH;
-    int tableH;
+    int title_h;
+    int table_h;
     int gap;
-    int panelW;
-    int panelH;
-    int panelX;
-    int panelY;
-    int yOffset;
-    int tableX;
+    int panel_w;
+    int panel_h;
+    int panel_x;
+    int panel_y;
+    int y_offset;
+    int table_x;
     int y;
     char *name1;
     char *name2;
 
-    g_ScreenInfo.iSize = sizeof(g_ScreenInfo);
-    ENGINE.pfnGetScreenInfo(&g_ScreenInfo);
-    if (g_ScreenInfo.iWidth <= 0 || g_ScreenInfo.iHeight <= 0) {
+    screen_info.iSize = sizeof(screen_info);
+    ENGINE.pfnGetScreenInfo(&screen_info);
+    if (screen_info.iWidth <= 0 || screen_info.iHeight <= 0) {
         return;
     }
 
     if (MatchRecorder::IsOverlaySwapped() != 0) {
-        int tmp = slot1Side;
-        slot1Side = slot2Side;
-        slot2Side = tmp;
+        int tmp = slot1_side;
+        slot1_side = slot2_side;
+        slot2_side = tmp;
     }
 
-    CScoreboard::SyncRecordState();
+    Scoreboard::SyncRecordState();
 
-    for (int i = 1; i <= SCOREBOARD_MAX_INDEX; i++) {
-        scoreboard_record_s *record = &g_ScoreboardRecord[i];
+    for (int i = 1; i <= kScoreboardMaxIndex; i++) {
+        ScoreboardRecord *record = &scoreboard_record[i];
         int w;
 
         if (MatchRecorder::IsRecording() != 0) {
-            remember_player(i);
+            RememberPlayer(i);
         }
-        if (matchTotal == 0 || g_currentHalfSaved == 0) {
-            for (w = 0; w < record->weaponCount; w++) {
-                add_weapon_stat(columns, &columnCount, record->weapons[w].name, record->weapons[w].kills,
-                                record->weapons[w].headshots);
+        if (match_total == 0 || current_half_saved == 0) {
+            for (w = 0; w < record->weapon_count; w++) {
+                AddWeaponStat(columns, &column_count, record->weapons[w].name, record->weapons[w].kills,
+                              record->weapons[w].headshots);
             }
         }
-        if (matchTotal != 0) {
-            for (w = 0; w < record->bankWeaponCount; w++) {
-                add_weapon_stat(columns, &columnCount, record->bankWeapons[w].name, record->bankWeapons[w].kills,
-                                record->bankWeapons[w].headshots);
+        if (match_total != 0) {
+            for (w = 0; w < record->bank_weapon_count; w++) {
+                AddWeaponStat(columns, &column_count, record->bank_weapons[w].name, record->bank_weapons[w].kills,
+                              record->bank_weapons[w].headshots);
             }
         }
     }
 
-    if (columnCount > 1) {
-        qsort(columns, columnCount, sizeof(scoreboard_weapon_s), compare_weapon_columns);
+    if (column_count > 1) {
+        qsort(columns, column_count, sizeof(ScoreboardWeapon), CompareWeaponColumns);
     }
-    columnCount = std::min(columnCount, weaponCols);
+    column_count = std::min(column_count, weapon_cols);
 
-    for (int i = 1; i <= SCOREBOARD_MAX_INDEX; i++) {
+    for (int i = 1; i <= kScoreboardMaxIndex; i++) {
         hud_player_info_t pi{};
-        scoreboard_record_s *record = &g_ScoreboardRecord[i];
+        ScoreboardRecord *record = &scoreboard_record[i];
         int side;
         int slot;
         int connected = 0;
 
-        if (!recorded_has_row(record) || record->name[0] == 0) {
+        if (RecordedHasRow(record) == 0 || record->name[0] == 0) {
             continue;
         }
 
         ENGINE.pfnGetPlayerInfo(i, &pi);
-        connected = pi.name != nullptr && pi.name[0] != 0 && pi.spectator == 0;
+        connected = static_cast<int>(pi.name != nullptr && pi.name[0] != 0 && pi.spectator == 0);
         side = record->side;
-        if (connected) {
-            int liveSide = half_player_side(i);
-            if (liveSide == 1 || liveSide == 2) {
-                side = liveSide;
+        if (connected != 0) {
+            int live_side = HalfPlayerSide(i);
+            if (live_side == 1 || live_side == 2) {
+                side = live_side;
             }
         }
         if (side != 1 && side != 2) {
             continue;
         }
 
-        slot = half_overlay_slot(side);
-        clutch_row_s row{};
+        slot = HalfOverlaySlot(side);
+        ClutchRow row{};
         row.slot = i;
         strncpy(row.name, record->name, sizeof(row.name) - 1);
         row.name[sizeof(row.name) - 1] = 0;
         row.frags = record->frags;
         row.deaths = record->deaths;
-        if (matchTotal != 0) {
-            row.frags = record->bankFrags;
-            row.deaths = record->bankDeaths;
-            if (g_currentHalfSaved == 0) {
+        if (match_total != 0) {
+            row.frags = record->bank_frags;
+            row.deaths = record->bank_deaths;
+            if (current_half_saved == 0) {
                 row.frags += record->frags;
                 row.deaths += record->deaths;
             }
         }
 
-        if (slot == 1 && n1 < SCOREBOARD_MAX_INDEX) {
+        if (slot == 1 && n1 < kScoreboardMaxIndex) {
             slot1[n1++] = row;
-        } else if (slot == 2 && n2 < SCOREBOARD_MAX_INDEX) {
+        } else if (slot == 2 && n2 < kScoreboardMaxIndex) {
             slot2[n2++] = row;
         }
     }
@@ -823,26 +823,26 @@ void DrawWeaponBoard(int matchTotal) {
     n1 = std::min(n1, kHalfRows);
     n2 = std::min(n2, kHalfRows);
 
-    rowH = static_cast<int>(CConVars::getConVarFloat("general_font_size")) + 10;
-    tableW = weaponNickW + (weaponCols * weaponStatW);
+    row_h = static_cast<int>(ConVars::GetConVarFloat("general_font_size")) + 10;
+    table_w = weapon_nick_w + (weapon_cols * weapon_stat_w);
     pad = 20;
-    titleH = rowH;
-    tableH = rowH * (kHalfRows + 1);
+    title_h = row_h;
+    table_h = row_h * (kHalfRows + 1);
     gap = 22;
-    panelW = tableW + (pad * 2);
-    panelH = pad + titleH + titleH + tableH + gap + titleH + tableH + pad;
-    panelX = (g_ScreenInfo.iWidth - panelW) / 2;
-    panelY = (g_ScreenInfo.iHeight - panelH) / 2;
-    yOffset = static_cast<int>(CConVars::getConVarFloat("healthbar_font_yoffset"));
+    panel_w = table_w + (pad * 2);
+    panel_h = pad + title_h + title_h + table_h + gap + title_h + table_h + pad;
+    panel_x = (screen_info.iWidth - panel_w) / 2;
+    panel_y = (screen_info.iHeight - panel_h) / 2;
+    y_offset = static_cast<int>(ConVars::GetConVarFloat("healthbar_font_yoffset"));
 
-    half_fill_rect(panelX, panelY, panelW, panelH, 0, 0, 0, 128);
-    half_hline(panelX, panelY, panelW);
-    half_hline(panelX, panelY + panelH - 1, panelW);
-    half_vline(panelX, panelY, panelH);
-    half_vline(panelX + panelW - 1, panelY, panelH);
+    HalfFillRect(panel_x, panel_y, panel_w, panel_h, 0, 0, 0, 128);
+    HalfHLine(panel_x, panel_y, panel_w);
+    HalfHLine(panel_x, panel_y + panel_h - 1, panel_w);
+    HalfVLine(panel_x, panel_y, panel_h);
+    HalfVLine(panel_x + panel_w - 1, panel_y, panel_h);
 
-    name1 = CConVars::getConVarString("team_1_name");
-    name2 = CConVars::getConVarString("team_2_name");
+    name1 = ConVars::GetConVarString("team_1_name");
+    name2 = ConVars::GetConVarString("team_2_name");
     if (name1 == nullptr || name1[0] == 0) {
         name1 = (char *) "Team 1";
     }
@@ -850,91 +850,93 @@ void DrawWeaponBoard(int matchTotal) {
         name2 = (char *) "Team 2";
     }
 
-    tableX = panelX + pad;
-    y = panelY + pad;
-    g_fontGeneral.Print(panelX + (panelW / 2), y + (rowH / 2) + yOffset, 255, 255, 255, 255, FL_CENTER_X | FL_CENTER_Y,
-                        0, matchTotal != 0 ? (char *) "WEAPON STATS / TOTAL" : (char *) "WEAPON STATS / CURRENT");
-    y += titleH;
+    table_x = panel_x + pad;
+    y = panel_y + pad;
+    font_general.Print(panel_x + (panel_w / 2), y + (row_h / 2) + y_offset, 255, 255, 255, 255,
+                       FL_CENTER_X | FL_CENTER_Y, 0,
+                       match_total != 0 ? (char *) "WEAPON STATS / TOTAL" : (char *) "WEAPON STATS / CURRENT");
+    y += title_h;
 
     for (int team = 0; team < 2; team++) {
-        clutch_row_s *rows = team == 0 ? slot1 : slot2;
-        int rowCount = team == 0 ? n1 : n2;
-        int side = team == 0 ? slot1Side : slot2Side;
+        ClutchRow *rows = team == 0 ? slot1 : slot2;
+        int row_count = team == 0 ? n1 : n2;
+        int side = team == 0 ? slot1_side : slot2_side;
         char *title = team == 0 ? name1 : name2;
-        int titleR = 255;
-        int titleG = 255;
-        int titleB = 255;
-        int rowR;
-        int rowG;
-        int rowB;
+        int title_r = 255;
+        int title_g = 255;
+        int title_b = 255;
+        int row_r;
+        int row_g;
+        int row_b;
 
-        half_side_color(side, &titleR, &titleG, &titleB);
-        rowR = titleR;
-        rowG = titleG;
-        rowB = titleB;
-        g_fontGeneral.Print(tableX, y + (rowH / 2) + yOffset, titleR, titleG, titleB, 255, FL_CENTER_Y, 0, title);
-        y += rowH;
+        HalfSideColor(side, &title_r, &title_g, &title_b);
+        row_r = title_r;
+        row_g = title_g;
+        row_b = title_b;
+        font_general.Print(table_x, y + (row_h / 2) + y_offset, title_r, title_g, title_b, 255, FL_CENTER_Y, 0, title);
+        y += row_h;
 
-        int textY = y + (rowH / 2) + yOffset;
-        half_print_stat(tableX + (weaponNickW / 2), textY, (char *) "PLAYER");
-        for (int col = 0; col < columnCount; col++) {
-            int centerX = tableX + weaponNickW + (col * weaponStatW) + (weaponStatW / 2);
-            CHelpers::drawSprite(centerX, y + (rowH / 2), columns[col].name, false, nullptr, 255, 255, 255);
+        int text_y = y + (row_h / 2) + y_offset;
+        HalfPrintStat(table_x + (weapon_nick_w / 2), text_y, (char *) "PLAYER");
+        for (int col = 0; col < column_count; col++) {
+            int center_x = table_x + weapon_nick_w + (col * weapon_stat_w) + (weapon_stat_w / 2);
+            Helpers::DrawSprite(center_x, y + (row_h / 2), columns[col].name, false, nullptr, 255, 255, 255);
         }
 
-        for (int rowIndex = 0; rowIndex < kHalfRows; rowIndex++) {
-            int rowY = y + ((rowIndex + 1) * rowH);
-            half_fill_rect(tableX, rowY, tableW, rowH, rowR, rowG, rowB, 192);
-            if (rowIndex >= rowCount) {
+        for (int row_index = 0; row_index < kHalfRows; row_index++) {
+            int row_y = y + ((row_index + 1) * row_h);
+            HalfFillRect(table_x, row_y, table_w, row_h, row_r, row_g, row_b, 192);
+            if (row_index >= row_count) {
                 continue;
             }
 
-            int rowTextY = rowY + (rowH / 2) + yOffset;
-            scoreboard_record_s *record = &g_ScoreboardRecord[rows[rowIndex].slot];
-            g_fontGeneral.Print(tableX + 6, rowTextY, 255, 255, 255, 255, FL_CENTER_Y, weaponNickW - 12,
-                                rows[rowIndex].name);
-            for (int col = 0; col < columnCount; col++) {
+            int row_text_y = row_y + (row_h / 2) + y_offset;
+            ScoreboardRecord *record = &scoreboard_record[rows[row_index].slot];
+            font_general.Print(table_x + 6, row_text_y, 255, 255, 255, 255, FL_CENTER_Y, weapon_nick_w - 12,
+                               rows[row_index].name);
+            for (int col = 0; col < column_count; col++) {
                 std::array<char, 16> buf{};
                 int kills;
                 int headshots;
-                weapon_slice_stat(record, matchTotal, columns[col].name, &kills, &headshots);
+                WeaponSliceStat(record, match_total, columns[col].name, &kills, &headshots);
                 sprintf(buf.data(), "%d/%d", kills, headshots);
-                half_print_stat(tableX + weaponNickW + (col * weaponStatW) + (weaponStatW / 2), rowTextY, buf.data());
+                HalfPrintStat(table_x + weapon_nick_w + (col * weapon_stat_w) + (weapon_stat_w / 2), row_text_y,
+                              buf.data());
             }
         }
 
         for (int r = 1; r <= kHalfRows; r++) {
-            half_hline(tableX, y + (r * rowH), tableW);
+            HalfHLine(table_x, y + (r * row_h), table_w);
         }
-        half_vline(tableX + weaponNickW, y, tableH);
-        for (int col = 1; col < weaponCols; col++) {
-            half_vline(tableX + weaponNickW + (col * weaponStatW), y, tableH);
+        HalfVLine(table_x + weapon_nick_w, y, table_h);
+        for (int col = 1; col < weapon_cols; col++) {
+            HalfVLine(table_x + weapon_nick_w + (col * weapon_stat_w), y, table_h);
         }
-        y += tableH + gap;
+        y += table_h + gap;
     }
 }
 
-void CScoreboard::OnWeaponKill(int player, char *weapon, int headshot) {
+void Scoreboard::OnWeaponKill(int player, char *weapon, int headshot) {
     SyncRecordState();
-    if (MatchRecorder::IsRecording() == 0 || g_currentHalfSaved != 0) {
+    if (MatchRecorder::IsRecording() == 0 || current_half_saved != 0) {
         return;
     }
-    if (player < 1 || player > SCOREBOARD_MAX_INDEX) {
+    if (player < 1 || player > kScoreboardMaxIndex) {
         return;
     }
-    add_weapon_stat(g_ScoreboardRecord[player].weapons, &g_ScoreboardRecord[player].weaponCount, weapon, 1,
-                    headshot != 0 ? 1 : 0);
-    remember_player(player);
+    AddWeaponStat(scoreboard_record[player].weapons, &scoreboard_record[player].weapon_count, weapon, 1,
+                  headshot != 0 ? 1 : 0);
+    RememberPlayer(player);
 }
 
-void CScoreboard::DrawHalf() { DrawBasicBoard(0); }
+void Scoreboard::DrawHalf() { DrawBasicBoard(0); }
 
-void CScoreboard::DrawTotal() { DrawBasicBoard(1); }
+void Scoreboard::DrawTotal() { DrawBasicBoard(1); }
 
-void CScoreboard::DrawHalfClutch() { DrawClutchBoard(0); }
+void Scoreboard::DrawHalfClutch() { DrawClutchBoard(0); }
 
-void CScoreboard::DrawTotalClutch() { DrawClutchBoard(1); }
+void Scoreboard::DrawTotalClutch() { DrawClutchBoard(1); }
 
-void CScoreboard::DrawHalfWeapons() { DrawWeaponBoard(0); }
+void Scoreboard::DrawHalfWeapons() { DrawWeaponBoard(0); }
 
-void CScoreboard::DrawTotalWeapons() { DrawWeaponBoard(1); }
+void Scoreboard::DrawTotalWeapons() { DrawWeaponBoard(1); }

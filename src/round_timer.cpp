@@ -3,25 +3,25 @@
 #include "hud_globals.h"
 #include "round_timer.h"
 
-DWORD currentTick;
-DWORD previousTick;
-int elapsedTicks;
+DWORD current_tick;
+DWORD previous_tick;
+int elapsed_ticks;
 
 void Tick() {
-    previousTick = currentTick;
-    currentTick = GetTickCount();
+    previous_tick = current_tick;
+    current_tick = GetTickCount();
 
-    int difference = static_cast<int>(currentTick - previousTick);
+    int difference = static_cast<int>(current_tick - previous_tick);
 
-    elapsedTicks += difference;
+    elapsed_ticks += difference;
 
-    if (elapsedTicks >= 1000) {
-        if (g_HUD_Vars.iRoundTime > 0) {
-            g_HUD_Vars.iRoundTime--;
+    if (elapsed_ticks >= 1000) {
+        if (hud_vars.round_time > 0) {
+            hud_vars.round_time--;
         } else {
-            g_HUD_Vars.iRoundTime = 0;
+            hud_vars.round_time = 0;
         }
 
-        elapsedTicks = 0;
+        elapsed_ticks = 0;
     }
 }

@@ -9,18 +9,18 @@
 #include "sprite.h"
 #include "textures.h"
 
-SCREENINFO g_ScreenInfo;
+SCREENINFO screen_info;
 
 void LoadTimerIcon() {
     std::array<char, MAX_PATH> path{};
-    _snprintf(path.data(), path.size(), "%stimer.png", g_szPluginPath);
+    _snprintf(path.data(), path.size(), "%stimer.png", plugin_path);
     path[MAX_PATH - 1] = '\0';
 
-    if (CHelpers::bFileExists(path.data())) {
+    if (Helpers::FileExists(path.data())) {
         // Use your existing LOAD_TEXTURE macro
-        LOAD_TEXTURE(g_HUD_Vars.timer_icon, path.data());
+        LOAD_TEXTURE(hud_vars.timer_icon, path.data());
 
-        if (g_HUD_Vars.timer_icon.texID == 0) {
+        if (hud_vars.timer_icon.tex_id == 0) {
             CONPRINTF("Failed to load timer texture at %s", path.data());
         }
     } else {
@@ -28,13 +28,13 @@ void LoadTimerIcon() {
     }
 }
 
-auto Hook_HUD_VidInit() -> int {
+auto HookHudVidInit() -> int {
     // update screen width&height
-    g_ScreenInfo.iSize = sizeof(g_ScreenInfo);
-    ENGINE.pfnGetScreenInfo(&g_ScreenInfo);
+    screen_info.iSize = sizeof(screen_info);
+    ENGINE.pfnGetScreenInfo(&screen_info);
 
     // reload fonts on next redraw
-    g_bReinitializeFonts = true;
+    reinitialize_fonts = true;
     LoadTimerIcon();
     const int ret = CLIENT.HUD_VidInit();
     InitializeSprites();

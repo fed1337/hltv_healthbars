@@ -10,56 +10,47 @@
 #include "user_messages.h"
 
 // the complete struct is probably in the SDK somewhere, bleh
-struct UserMessageList_s {
+struct UserMessageList {
     int whatisthis;
     int idonteven;
-    char pszFuncName[16];
-    UserMessageList_s *pNext;
-    pfnUserMsgHook pfnUserMessage;
+    char func_name[16]; // NOLINT(modernize-avoid-c-arrays)
+    UserMessageList *next;
+    pfnUserMsgHook user_message_fn;
 };
 
-// inspired by stev3s post on addCommand hooking
-pfnUserMsgHook HookUserMsg(char *szMsgName, void *pfnUserMessage) {
-    UserMessageList_s *pList = *ModulePtr<UserMessageList_s *>(g_hHW_DLL, g_dwUserMessages);
-    while (pList != nullptr) {
-        if (strcmp(pList->pszFuncName, szMsgName) == 0) {
-            pfnUserMsgHook ret = pList->pfnUserMessage;
-            pList->pfnUserMessage = static_cast<pfnUserMsgHook>(pfnUserMessage);
+// inspired by stev3s post on AddCommand hooking
+pfnUserMsgHook HookUserMsg(char *msg_name, void *user_message_fn) {
+    UserMessageList *list = *ModulePtr<UserMessageList *>(hw_module, user_messages_offset);
+    while (list != nullptr) {
+        if (strcmp(list->func_name, msg_name) == 0) {
+            pfnUserMsgHook ret = list->user_message_fn;
+            list->user_message_fn = static_cast<pfnUserMsgHook>(user_message_fn);
             return ret;
         }
-        pList = pList->pNext;
+        list = list->next;
     }
     return nullptr;
 }
 
-void DumpUserMessages() {
-    UserMessageList_s *pList = *ModulePtr<UserMessageList_s *>(g_hHW_DLL, 0x1AFF74);
-    CONPRINT("UserMsg list:\r\n");
-    while (pList != nullptr) {
-        CONPRINTF("%s (Located at: %X \r\n", pList->pszFuncName, pList->pfnUserMessage);
-        pList = pList->pNext;
-    }
-}
-
 // === Hooked usermessages below ===
 // Team score is updated
-pfnUserMsgHook oTeamScore;
-auto TeamScore(const char *szMsgName, int iSize, void *pbuf) -> int {
-    BEGIN_READ(pbuf, iSize);
-    char *teamName = READ_STRING();
+pfnUserMsgHook original_team_score;
+auto TeamScore(const char *msg_name, int size, void *buffer) -> int {
+    BEGIN_READ(buffer, size);
+    char *team_name = READ_STRING();
     int score = READ_BYTE();
     int side = 0;
 
-    if (strcmp(teamName, "TERRORIST") == 0) {
-        g_HUD_Vars.iTeamScores[0] = score;
+    if (strcmp(team_name, "TERRORIST") == 0) {
+        hud_vars.team_scores[0] = score;
         side = 1;
-    } else if (strcmp(teamName, "CT") == 0) {
-        g_HUD_Vars.iTeamScores[1] = score;
+    } else if (strcmp(team_name, "CT") == 0) {
+        hud_vars.team_scores[1] = score;
         side = 2;
     }
 
     {
-        int result = oTeamScore(szMsgName, iSize, pbuf);
+        int result = original_team_score(msg_name, size, buffer);
         if (side != 0) {
             MatchRecorder::OnTeamScore(side, score);
         }
@@ -68,125 +59,125 @@ auto TeamScore(const char *szMsgName, int iSize, void *pbuf) -> int {
 }
 
 // Round time is updated
-pfnUserMsgHook oRoundTime;
-auto RoundTime(const char *szMsgName, int iSize, void *pbuf) -> int {
-    BEGIN_READ(pbuf, iSize);
+pfnUserMsgHook original_round_time;
+auto RoundTime(const char *msg_name, int size, void *buffer) -> int {
+    BEGIN_READ(buffer, size);
     int time = READ_SHORT();
 
     // Uppdate round time
-    g_HUD_Vars.iRoundTime = time;
-    // Do not clear bBombPlanted here: RoundTime repeats for the whole round; clearing it made the top bar alternate
+    hud_vars.round_time = time;
+    // Do not clear bomb_planted here: RoundTime repeats for the whole round; clearing it made the top bar alternate
     // between DrawTexture and pfnSPR_Draw, which broke sprite rendering for the rest of the HUD redraw.
 
     {
-        int result = oRoundTime(szMsgName, iSize, pbuf);
+        int result = original_round_time(msg_name, size, buffer);
         MatchRecorder::OnRoundTime(time);
         return result;
     }
 }
 
 // Centered text
-pfnUserMsgHook oTextMsg;
-auto TextMsg(const char *szMsgName, int iSize, void *pbuf) -> int {
-    BEGIN_READ(pbuf, iSize);
+pfnUserMsgHook original_text_msg;
+auto TextMsg(const char *msg_name, int size, void *buffer) -> int {
+    BEGIN_READ(buffer, size);
     (void) READ_BYTE(); // TextMsg destination; the byte still has to be consumed
     char *message = READ_STRING();
     if (strcmp(message, "#Bomb_Planted") == 0) {
-        g_HUD_Vars.bBombPlanted = true;
-        g_HUD_Vars.iRoundTime = static_cast<int>(CConVars::getConVarFloat("c4timer"));
+        hud_vars.bomb_planted = true;
+        hud_vars.round_time = static_cast<int>(ConVars::GetConVarFloat("c4timer"));
     } else if (strcmp(message, "#Bomb_Defused") == 0 || strcmp(message, "#Target_Bombed") == 0 ||
                strcmp(message, "#CTs_Win") == 0 || strcmp(message, "#Terrorists_Win") == 0 ||
                strcmp(message, "#Round_Draw") == 0 || strcmp(message, "#Game_Commencing") == 0) {
-        g_HUD_Vars.bBombPlanted = false;
+        hud_vars.bomb_planted = false;
     }
 
     {
-        int gameCommencing = static_cast<int>(strcmp(message, "#Game_Commencing") == 0);
-        int result = oTextMsg(szMsgName, iSize, pbuf);
-        if (gameCommencing != 0) {
+        int game_commencing = static_cast<int>(strcmp(message, "#Game_Commencing") == 0);
+        int result = original_text_msg(msg_name, size, buffer);
+        if (game_commencing != 0) {
             MatchRecorder::OnGameCommencing();
         }
         return result;
     }
 }
 
-pfnUserMsgHook oScoreInfo;
-auto try_scoreinfo(void *pbuf, int iSize, int skipBytes, int *playerID, int *frags, int *deaths, int *classID,
-                   int *teamID) -> bool {
-    BEGIN_READ(pbuf, iSize);
-    for (int s = 0; s < skipBytes; s++) {
+pfnUserMsgHook original_score_info;
+auto TryScoreInfo(void *buffer, int size, int skip_bytes, int *player_id, int *frags, int *deaths, int *class_id,
+                  int *team_id) -> bool {
+    BEGIN_READ(buffer, size);
+    for (int s = 0; s < skip_bytes; s++) {
         READ_BYTE();
     }
-    *playerID = READ_BYTE();
+    *player_id = READ_BYTE();
     *frags = READ_SHORT();
     *deaths = READ_SHORT();
-    *classID = READ_SHORT();
-    *teamID = READ_SHORT();
-    return READ_OK() != 0 && *playerID >= 1 && *playerID <= SCOREBOARD_MAX_INDEX;
+    *class_id = READ_SHORT();
+    *team_id = READ_SHORT();
+    return READ_OK() != 0 && *player_id >= 1 && *player_id <= kScoreboardMaxIndex;
 }
 
 // HL/CS ScoreInfo: byte index + 4 shorts (see halflife dlls/player.cpp). Some paths pass an extra leading byte
-// (e.g. iSize 10); try skip 0/1 so reads stay aligned with the game scoreboard.
-auto ScoreInfo(const char *szMsgName, int iSize, void *pbuf) -> int {
-    int playerID = 0;
+// (e.g. size 10); try skip 0/1 so reads stay aligned with the game scoreboard.
+auto ScoreInfo(const char *msg_name, int size, void *buffer) -> int {
+    int player_id = 0;
     int frags = 0;
     int deaths = 0;
-    int classID = 0;
-    int teamID = 0;
+    int class_id = 0;
+    int team_id = 0;
     bool ok = false;
 
-    if (iSize >= 9) {
+    if (size >= 9) {
         for (int skip = 0; skip <= 1 && !ok; skip++) {
-            if (try_scoreinfo(pbuf, iSize, skip, &playerID, &frags, &deaths, &classID, &teamID)) {
+            if (TryScoreInfo(buffer, size, skip, &player_id, &frags, &deaths, &class_id, &team_id)) {
                 ok = true;
             }
         }
     }
 
     if (ok) {
-        CScoreboard::OnScoreInfo(playerID, frags, deaths, teamID);
-        (void) classID;
+        Scoreboard::OnScoreInfo(player_id, frags, deaths, team_id);
+        (void) class_id;
     }
 
-    return oScoreInfo(szMsgName, iSize, pbuf);
+    return original_score_info(msg_name, size, buffer);
 }
 
-pfnUserMsgHook oDeathMsg;
-auto DeathMsg(const char *szMsgName, int iSize, void *pbuf) -> int {
-    BEGIN_READ(pbuf, iSize);
+pfnUserMsgHook original_death_msg;
+auto DeathMsg(const char *msg_name, int size, void *buffer) -> int {
+    BEGIN_READ(buffer, size);
 
-    int KillerID = READ_BYTE();
-    int VictimID = READ_BYTE();
-    int IsHeadshot = READ_BYTE();
-    char *TruncatedWeaponName = READ_STRING();
-    std::array<char, 32> weaponName{};
+    int killer_id = READ_BYTE();
+    int victim_id = READ_BYTE();
+    int is_headshot = READ_BYTE();
+    char *truncated_weapon_name = READ_STRING();
+    std::array<char, 32> weapon_name{};
     int i;
 
-    for (i = 0; i < 31 && TruncatedWeaponName[i] != 0; i++) {
-        weaponName[i] = TruncatedWeaponName[i];
+    for (i = 0; i < 31 && truncated_weapon_name[i] != 0; i++) {
+        weapon_name[i] = truncated_weapon_name[i];
     }
-    weaponName[i] = 0;
+    weapon_name[i] = 0;
 
     {
-        int result = oDeathMsg(szMsgName, iSize, pbuf);
-        CScoreboard::OnDeath(KillerID, VictimID, IsHeadshot);
-        MatchRecorder::OnDeath(KillerID, VictimID, IsHeadshot, weaponName.data());
+        int result = original_death_msg(msg_name, size, buffer);
+        Scoreboard::OnDeath(killer_id, victim_id, is_headshot);
+        MatchRecorder::OnDeath(killer_id, victim_id, is_headshot, weapon_name.data());
         return result;
     }
 }
 
 void HookUserMessages() {
-    oScoreInfo = HookUserMsg("ScoreInfo", ScoreInfo);
-    oTeamScore = HookUserMsg("TeamScore", TeamScore);
-    oRoundTime = HookUserMsg("RoundTime", RoundTime);
-    oTextMsg = HookUserMsg("TextMsg", TextMsg);
-    oDeathMsg = HookUserMsg("DeathMsg", DeathMsg);
+    original_score_info = HookUserMsg("ScoreInfo", ScoreInfo);
+    original_team_score = HookUserMsg("TeamScore", TeamScore);
+    original_round_time = HookUserMsg("RoundTime", RoundTime);
+    original_text_msg = HookUserMsg("TextMsg", TextMsg);
+    original_death_msg = HookUserMsg("DeathMsg", DeathMsg);
 }
 
 void UnhookUserMessages() {
-    HookUserMsg("ScoreInfo", oScoreInfo);
-    HookUserMsg("TeamScore", oTeamScore);
-    HookUserMsg("RoundTime", oRoundTime);
-    HookUserMsg("TextMsg", oTextMsg);
-    HookUserMsg("DeathMsg", oDeathMsg);
+    HookUserMsg("ScoreInfo", original_score_info);
+    HookUserMsg("TeamScore", original_team_score);
+    HookUserMsg("RoundTime", original_round_time);
+    HookUserMsg("TextMsg", original_text_msg);
+    HookUserMsg("DeathMsg", original_death_msg);
 }

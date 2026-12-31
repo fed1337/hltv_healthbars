@@ -2,21 +2,21 @@
 
 // same but with cvars
 
-struct conVarInfo_s {
-    conVarInfo_s *pNext;
-    char *szConVar;
-    char *szDescription;
+struct ConVarInfo {
+    ConVarInfo *next;
+    char *convar;
+    char *description;
 };
 
-class CConVars {
+class ConVars {
 public:
-    CConVars() {}
-    void addConVar(char *szConVar, char *szValue, char *szDescription);
-    static auto getConVarFloat(char *szConVar) -> float;
-    static auto getConVarString(char *szConVar) -> char *;
-    static void setValue(char *szConVar, float value);
-    void printHelp();
+    ConVars() {}
+    void AddConVar(char *convar, char *value, char *description);
+    static auto GetConVarFloat(char *convar) -> float;
+    static auto GetConVarString(char *convar) -> char *;
+    static void SetValue(char *convar, float value);
+    void PrintHelp();
 
 private:
-    conVarInfo_s *head{nullptr};
+    ConVarInfo *head_{nullptr};
 };

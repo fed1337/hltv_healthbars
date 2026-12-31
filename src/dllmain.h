@@ -5,14 +5,14 @@
 #include "hud_globals.h"
 #include "sprite.h"
 
-extern DWORD g_dwHLTV;
-extern DWORD g_dwCommandList;
-extern DWORD g_dwUserMessages;
-extern DWORD g_dwEngine;
-extern DWORD g_dwClient;
-extern DWORD g_dwStudio;
-extern DWORD g_dwInterface;
-extern DWORD g_dw_glDeleteTextures;
+extern DWORD hltv_offset;
+extern DWORD command_list_offset;
+extern DWORD user_messages_offset;
+extern DWORD engine_offset;
+extern DWORD client_offset;
+extern DWORD studio_offset;
+extern DWORD interface_offset;
+extern DWORD gl_delete_textures_offset;
 
 // 4554 stores engine tables at module+offset. Keep the integer address math.
 template<typename T>
@@ -26,21 +26,19 @@ inline T *AddressPtr(DWORD address) {
     return reinterpret_cast<T *>(static_cast<std::uintptr_t>(address)); // NOLINT(performance-no-int-to-ptr)
 }
 
-extern HANDLE g_hHW_DLL;
-extern HANDLE g_hClient;
+extern HANDLE hw_module;
+extern HANDLE client_module;
 
-extern cl_enginefuncs_s g_oEngine;
-extern cl_enginefuncs_s *g_pEngine;
+extern cl_enginefuncs_s original_engine;
+extern cl_enginefuncs_s *engine_funcs;
 
-extern cl_clientfuncs_s g_oClient;
-extern cl_clientfuncs_s *g_pClient;
+extern cl_clientfuncs_s original_client;
+extern cl_clientfuncs_s *client_funcs;
 
-extern engine_studio_api_s *g_pStudio;
-extern r_studio_interface_s *g_pInterface;
+extern engine_studio_api_s *studio_api;
+extern r_studio_interface_s *studio_interface;
 
-extern hud_globals_s g_HUD_Vars;
-extern char g_szPluginPath[MAX_PATH];
+extern HudGlobals hud_vars;
+extern char plugin_path[MAX_PATH]; // NOLINT(modernize-avoid-c-arrays)
 
-extern sprite_data_s *g_Sprites;
-
-extern char **g_pszPlayerNames;
+extern SpriteData *sprites;

@@ -3,11 +3,11 @@
 #include "load_png.h"
 #include "textures.h"
 
-auto LoadTexture(char *file, int *width, int *height) -> unsigned int { return load_png_texture(file, width, height); }
+auto LoadTexture(char *file, int *width, int *height) -> unsigned int { return LoadPngTexture(file, width, height); }
 
 // unbind texture? i'unno lol
-void DrawTexture(hud_texture_s texture, int x, int y, float alpha, int flags) {
-    if (texture.texID == 0) return;
+void DrawTexture(HudTexture texture, int x, int y, float alpha, int flags) {
+    if (texture.tex_id == 0) return;
 
     // Use a local copy for calculations to keep the logic clean
     auto fx = (float) x;
@@ -22,7 +22,7 @@ void DrawTexture(hud_texture_s texture, int x, int y, float alpha, int flags) {
     glPushAttrib(GL_ALL_ATTRIB_BITS);
 
     glEnable(GL_TEXTURE_2D);
-    glBindTexture(GL_TEXTURE_2D, texture.texID);
+    glBindTexture(GL_TEXTURE_2D, texture.tex_id);
 
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);

@@ -4,7 +4,7 @@
 #include "font.h"
 #include "snabbmakaroner.h"
 
-void CEngineFont::Print(int x, int y, int r, int g, int b, BYTE flags, int maxlen, char *string) {
+void EngineFont::Print(int x, int y, int r, int g, int b, BYTE flags, int maxlen, char *string) {
     int drawlen = 0;
     int cheight = 0;
 

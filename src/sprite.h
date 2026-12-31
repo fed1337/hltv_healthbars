@@ -2,16 +2,16 @@
 
 #include "pch.h"
 
-struct sprite_data_s {
-    char szSpriteName[64];
-    int iRes;
-    char szSpriteFile[64];
+struct SpriteData {
+    char sprite_name[64]; // NOLINT(modernize-avoid-c-arrays)
+    int res;
+    char sprite_file[64]; // NOLINT(modernize-avoid-c-arrays)
     wrect_t rc;
-    HSPRITE hspr; // not read from file
+    HSPRITE sprite_handle; // not read from file
 };
 
-extern int g_iSpriteCount;
+extern int sprite_count;
 
 void LoadSprites();
 void InitializeSprites();
-auto GetSpriteIndex(char *szSpriteName) -> int;
+auto GetSpriteIndex(char *sprite_name) -> int;

@@ -6,54 +6,55 @@
 #include "positions.h"
 #include "snabbmakaroner.h"
 
-void CHealthBars::Draw() {
-    if ((g_Positions.iArrPosCT == nullptr) || (g_Positions.iArrPosT == nullptr)) {
+void HealthBars::Draw() {
+    if ((positions.ct_positions == nullptr) || (positions.t_positions == nullptr)) {
         return;
     }
 
-    int addedT = 0;
-    int addedCT = 0;
+    int added_t = 0;
+    int added_ct = 0;
 
     // Max players in GoldSrc is 32, but index 0 is world, so 1-32.
     for (int i = 1; i <= 32; i++) {
         cl_entity_s *ent = ENGINE.GetEntityByIndex(i);
 
-        if (!CHelpers::bIsValidEnt(ent)) {
+        if (!Helpers::IsValidEnt(ent)) {
             continue;
         }
 
         // Populate player info
-        playerInfo_s info = {}; // Initialize to zero
+        PlayerInfo info = {}; // Initialize to zero
 
-        info.szName = CHelpers::szGetPlayerName(i);
-        info.szModel = CHelpers::szGetPlayerModel(i);
-        info.szWeapon = CHelpers::szGetWeaponName(ent->curstate.weaponmodel);
+        info.name = Helpers::GetPlayerName(i);
+        info.model = Helpers::GetPlayerModel(i);
+        info.weapon = Helpers::GetWeaponName(ent->curstate.weaponmodel);
 
         // Null checks
-        if (info.szName == nullptr) {
-            info.szName = "unknown";
+        if (info.name == nullptr) {
+            info.name = "unknown";
         }
-        if (info.szModel == nullptr) {
-            info.szModel = "unknown";
+        if (info.model == nullptr) {
+            info.model = "unknown";
         }
-        if (info.szWeapon == nullptr) {
-            info.szWeapon = "unknown";
+        if (info.weapon == nullptr) {
+            info.weapon = "unknown";
         }
 
-        info.team = CHelpers::iGetTeam(info.szModel);
-        info.hp = CHelpers::iGetPlayerHP(i);
-        info.sequence = CHelpers::iTranslateSequence(ent->curstate.sequence);
-        info.kitbomb = CHelpers::bHasKitOrBomb(ent);
+        info.team = Helpers::GetTeam(info.model);
+        info.hp = Helpers::GetPlayerHP(i);
+        info.sequence = Helpers::TranslateSequence(ent->curstate.sequence);
+        info.kit_bomb = Helpers::HasKitOrBomb(ent);
 
         // Position and Draw
-        if (info.team == 1 && addedT < 5) {
-            CClassicHealthBar card(g_Positions.iArrPosT[addedT].x, g_Positions.iArrPosT[addedT].y, 192, 32, info);
+        if (info.team == 1 && added_t < 5) {
+            ClassicHealthBar card(positions.t_positions[added_t].x, positions.t_positions[added_t].y, 192, 32, info);
             card.Draw();
-            addedT++;
-        } else if (info.team == 2 && addedCT < 5) {
-            CClassicHealthBar card(g_Positions.iArrPosCT[addedCT].x, g_Positions.iArrPosCT[addedCT].y, 192, 32, info);
+            added_t++;
+        } else if (info.team == 2 && added_ct < 5) {
+            ClassicHealthBar card(positions.ct_positions[added_ct].x, positions.ct_positions[added_ct].y, 192, 32,
+                                  info);
             card.Draw();
-            addedCT++;
+            added_ct++;
         }
     }
 }
