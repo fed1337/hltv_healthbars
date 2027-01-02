@@ -1,3 +1,9 @@
+## v1.9.0 (2027-01-02)
+
+### Feat
+
+- add widescreen overview alignment for spectator map
+
 ## v1.8.1 (2027-01-02)
 
 ### Fix
