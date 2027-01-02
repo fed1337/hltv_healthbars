@@ -21,6 +21,9 @@
 // === Globals ===
 // Offsets
 DWORD hltv_offset = 0x12B334; // client.dll (start of info arr)
+DWORD spectator_mode_offset = 0xFCE00; // client.dll (g_iUser1)
+DWORD map_zoom_offset = 0x11E658; // client.dll (gHUD.m_Spectator.m_mapZoom)
+DWORD client_get_screen_info_offset = 0x121BD0; // client.dll (gEngfuncs.pfnGetScreenInfo)
 DWORD command_list_offset = 0x326A48; // -|
 DWORD user_messages_offset = 0x1AFF74; //  | (list head)
 DWORD engine_offset = 0x166A98; // |

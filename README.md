@@ -37,6 +37,7 @@ Mostly used by Counter-Strike 1.6 streamers in the 2010s.
     - Clutch board per player (2/3/4/5 frags in one round; 1vs1/2/3/4/5 round wins) per current period and match total
     - Weapon board per player (kills/HS by weapon) per current period and match total
     - Dominance board: 5x5 PvP kill matrix per current period and match total
+- Widescreen overview fix (tested `de_dust2` should work on every map)
 
 ## Quickstart
 
@@ -126,6 +127,7 @@ totals, the current half, and the series scores.
 | `hltv_draw_total_weapons`    | Match-total weapon scoreboard                               |
 | `hltv_draw_half_dominance`   | Current-half dominance scoreboard                           |
 | `hltv_draw_total_dominance`  | Match-total dominance scoreboard                            |
+| `hltv_widescreen_overview`   | Align the native map overview with players on widescreen    |
 | `hltv_enable_roundtimer`     | Round timer; the bomb timer still shows when this is off    |
 | `hltv_c4timer`               | Bomb timer length in seconds; match the server `mp_c4timer` |
 

@@ -5,6 +5,7 @@
 #include "hud_redraw.h"
 #include "hud_vidinit.h"
 #include "snabbmakaroner.h"
+#include "widescreen_overview.h"
 
 using GlDeleteTexturesFn = void(WINAPI *)(GLsizei n, const GLuint *textures);
 GlDeleteTexturesFn original = nullptr;
@@ -20,6 +21,8 @@ void Hook() {
     client_funcs->HUD_Frame = HookHudFrame;
     client_funcs->HUD_Redraw = HookHudRedraw;
     client_funcs->HUD_VidInit = HookHudVidInit;
+    client_funcs->V_CalcRefdef = HookCalcRefdef;
+    client_funcs->HUD_DrawNormalTriangles = HookDrawNormalTriangles;
 
     auto *offset = ModulePtr<DWORD>(hw_module, gl_delete_textures_offset);
     original = reinterpret_cast<GlDeleteTexturesFn>(AddressPtr<void>(*offset));

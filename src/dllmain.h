@@ -6,6 +6,9 @@
 #include "sprite.h"
 
 extern DWORD hltv_offset;
+extern DWORD spectator_mode_offset;
+extern DWORD map_zoom_offset;
+extern DWORD client_get_screen_info_offset;
 extern DWORD command_list_offset;
 extern DWORD user_messages_offset;
 extern DWORD engine_offset;
