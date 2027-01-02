@@ -17,10 +17,10 @@ jobs:
       - name: Check formatting
         run: |
           files=$(git ls-files 'src/*.cpp' 'src/*.h' 'src/**/*.cpp' 'src/**/*.h')
-          clang-format --dry-run --Werror $files
+          clang-format-20 --dry-run --Werror $files
 
   lint:
-    runs-on: windows-latest
+    runs-on: windows-2022
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -36,4 +36,6 @@ jobs:
         run: cmake -B build -G Ninja
 
       - name: Run clang-tidy
-        run: cmake --build build --target tidy
+        run: |
+          clang-tidy --version
+          cmake --build build --target tidy
