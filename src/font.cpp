@@ -263,10 +263,10 @@ void Font::Render(float x, float y, int r, int g, int b, int a, const char *stri
             const float t0 = static_cast<float>(glyph.y0) / static_cast<float>(kAtlasSize);
             const float s1 = static_cast<float>(glyph.x1) / static_cast<float>(kAtlasSize);
             const float t1 = static_cast<float>(glyph.y1) / static_cast<float>(kAtlasSize);
-            const float x0 = static_cast<float>(round_x);
-            const float y0 = static_cast<float>(round_y);
-            const float x1 = static_cast<float>(round_x + glyph.x1 - glyph.x0);
-            const float y1 = static_cast<float>(round_y + glyph.y1 - glyph.y0);
+            const auto x0 = static_cast<float>(round_x);
+            const auto y0 = static_cast<float>(round_y);
+            const auto x1 = static_cast<float>(round_x + glyph.x1 - glyph.x0);
+            const auto y1 = static_cast<float>(round_y + glyph.y1 - glyph.y0);
 
             glTexCoord2f(s0, t0);
             glVertex2f(x0, y0);

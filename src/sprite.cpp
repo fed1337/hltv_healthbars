@@ -38,22 +38,24 @@ void LoadSprites() {
     }
     lines++;
 
-    sprite_count = lines;
-
     ifs.close();
 
-    sprites = new SpriteData[lines];
-
     FILE *fp = fopen(sprite_path.data(), "r");
+    if (fp == nullptr) {
+        CONPRINTF("Couldn't open file sprites.txt\r\n");
+        return;
+    }
+
+    sprites = new SpriteData[lines]();
 
     int i = 0;
-    while ((feof(fp) == 0) && i < lines) {
-        fscanf(fp, "%s", sprites[i].sprite_name);
-        fscanf(fp, "%d", &sprites[i].res);
-
-        fscanf(fp, "%s", sprites[i].sprite_file);
-
-        fscanf(fp, "%d %d %d %d", &sprites[i].rc.left, &sprites[i].rc.right, &sprites[i].rc.top, &sprites[i].rc.bottom);
+    while (i < lines) {
+        SpriteData &sprite = sprites[i];
+        // The widths leave room for the terminator in the 64-byte fields.
+        if (fscanf(fp, "%63s %d %63s %d %d %d %d", sprite.sprite_name, &sprite.res, sprite.sprite_file, &sprite.rc.left,
+                   &sprite.rc.right, &sprite.rc.top, &sprite.rc.bottom) != 7) {
+            break;
+        }
 
         /*CONPRINTF("== Sprite loaded ==\r\n");
 
@@ -70,6 +72,9 @@ void LoadSprites() {
 
         i++;
     }
+
+    fclose(fp);
+    sprite_count = i;
 }
 
 void InitializeSprites() {
