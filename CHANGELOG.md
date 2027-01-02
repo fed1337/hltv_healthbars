@@ -1,3 +1,9 @@
+## v1.11.1 (2027-01-02)
+
+### Fix
+
+- readme and release icons path
+
 ## v1.11.0 (2027-01-02)
 
 ### Feat
