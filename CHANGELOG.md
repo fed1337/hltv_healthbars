@@ -1,3 +1,9 @@
+## v1.10.0 (2027-01-02)
+
+### Feat
+
+- add wallhack for living players on HLTV and demos
+
 ## v1.9.0 (2027-01-02)
 
 ### Feat
