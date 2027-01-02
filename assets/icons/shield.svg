@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="64" viewBox="0 0 128 64">
+  <defs>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8a8a8"/><stop offset=".3" stop-color="#ececec"/><stop offset="1" stop-color="#8e8e8e"/></linearGradient>
+    <linearGradient id="dark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4c4c4"/><stop offset="1" stop-color="#787878"/></linearGradient>
+    <linearGradient id="side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9a9a9a"/><stop offset=".45" stop-color="#e4e4e4"/><stop offset="1" stop-color="#8e8e8e"/></linearGradient>
+    <filter id="shadow" x="-5%" y="-10%" width="110%" height="125%"><feDropShadow dx="1" dy="1" stdDeviation=".8" flood-color="#000" flood-opacity=".6"/></filter>
+  </defs>
+  <g filter="url(#shadow)">
+    <path fill="url(#side)" d="M44 4 Q64 0 84 4 V56 Q84 61 79 61 H49 Q44 61 44 56 Z"/>
+    <path fill="#484848" d="M50 11 H78 V22 H50 Z"/>
+    <path fill="#c8e0e8" d="M52 13 H76 V20 H52 Z"/>
+    <path fill="#5a5a5a" d="M47 27 H81 v1.2 H47 Z M47 52 H81 v1.2 H47 Z M47 8 h1.2 v48 h-1.2 Z M80 8 h1.2 v48 h-1.2 Z"/>
+    <path fill="#8a8a8a" d="M55 35 H73 V42 H55 Z"/>
+  </g>
+</svg>

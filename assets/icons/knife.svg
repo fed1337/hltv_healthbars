@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="64" viewBox="0 0 128 64">
+  <defs>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8a8a8"/><stop offset=".3" stop-color="#ececec"/><stop offset="1" stop-color="#8e8e8e"/></linearGradient>
+    <linearGradient id="dark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4c4c4"/><stop offset="1" stop-color="#787878"/></linearGradient>
+    <linearGradient id="side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9a9a9a"/><stop offset=".45" stop-color="#e4e4e4"/><stop offset="1" stop-color="#8e8e8e"/></linearGradient>
+    <filter id="shadow" x="-5%" y="-10%" width="110%" height="125%"><feDropShadow dx="1" dy="1" stdDeviation=".8" flood-color="#000" flood-opacity=".6"/></filter>
+  </defs>
+  <g filter="url(#shadow)">
+    <path fill="url(#dark)" d="M6 26 Q6 24 9 24 L46 23 V36 L9 35 Q6 35 6 33 Z"/>
+    <path fill="url(#metal)" d="M46 15 H51 V44 H46 Z"/>
+    <path fill="url(#metal)" d="M51 23 L100 23 L106 27 L122 31 Q108 36 96 36 L51 36 Z"/>
+    <path fill="#f4f4f4" d="M52 32 L112 32.5 Q104 35.5 96 35.5 L52 35.5 Z"/>
+    <path fill="#5a5a5a" d="M12 24 h1 v11 h-1 Z M18 24 h1 v11 h-1 Z M24 24 h1 v11 h-1 Z M30 24 h1 v11 h-1 Z M36 24 h1 v11 h-1 Z M58 27 H94 v1 H58 Z"/>
+    <path fill="#484848" d="M62 23 l2 2.5 l2 -2.5 Z M67 23 l2 2.5 l2 -2.5 Z M72 23 l2 2.5 l2 -2.5 Z M77 23 l2 2.5 l2 -2.5 Z M82 23 l2 2.5 l2 -2.5 Z"/>
+  </g>
+</svg>

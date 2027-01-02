@@ -6,16 +6,16 @@
 A tool for watching HLTV demos and live HLTV servers.
 Mostly used by Counter-Strike 1.6 streamers in the 2010s.
 
-![Screenshot of a HLTV Healthbars Overlay](cstrike/screenshot.webp)
+![Screenshot of a HLTV Healthbars Overlay](assets/screenshot.webp)
 
 <details>
 <summary>More screenshots</summary>
 
-![Current-half scoreboard](cstrike/screenshot2.webp)
+![Current-half scoreboard](assets/screenshot2.webp)
 
-![Clutch scoreboard](cstrike/screenshot3.webp)
+![Clutch scoreboard](assets/screenshot3.webp)
 
-![Weapon scoreboard](cstrike/screenshot4.webp)
+![Weapon scoreboard](assets/screenshot4.webp)
 
 </details>
 

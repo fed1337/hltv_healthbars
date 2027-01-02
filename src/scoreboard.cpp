@@ -452,6 +452,7 @@ void DrawWeaponBoard(int match_total) { // NOLINT(readability-function-cognitive
     const int weapon_cols = 10;
     const int weapon_nick_w = 240;
     const int weapon_stat_w = 64;
+    const int weapon_icon_h = 28;
     ClutchRow slot1[kMaxPlayers]; // NOLINT(modernize-avoid-c-arrays)
     ClutchRow slot2[kMaxPlayers]; // NOLINT(modernize-avoid-c-arrays)
     StatBucket all_players{};
@@ -597,7 +598,8 @@ void DrawWeaponBoard(int match_total) { // NOLINT(readability-function-cognitive
         HalfPrintStat(table_x + (weapon_nick_w / 2), text_y, (char *) "PLAYER");
         for (int col = 0; col < column_count; col++) {
             int center_x = table_x + weapon_nick_w + (col * weapon_stat_w) + (weapon_stat_w / 2);
-            Helpers::DrawSprite(center_x, y + (row_h / 2), columns[col].name, false, nullptr, 255, 255, 255);
+            Helpers::DrawSprite(center_x, y + (row_h / 2), columns[col].name, false, nullptr, 255, 255, 255,
+                                weapon_icon_h);
         }
 
         for (int row_index = 0; row_index < kHalfRows; row_index++) {

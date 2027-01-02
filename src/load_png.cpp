@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "load_png.h"
 
-auto LoadPngTexture(const char *filename, int *width, int *height) -> unsigned int {
+static auto LoadPng(const char *filename, int *width, int *height, GLuint texture) -> GLuint {
     std::vector<unsigned char> image;
     unsigned w = 0;
     unsigned h = 0;
@@ -21,9 +21,10 @@ auto LoadPngTexture(const char *filename, int *width, int *height) -> unsigned i
         *height = static_cast<int>(h);
     }
 
-    // Create OpenGL texture
-    GLuint texture = 0;
-    glGenTextures(1, &texture);
+    // Create OpenGL texture, or fill the one the caller asked for
+    if (texture == 0) {
+        glGenTextures(1, &texture);
+    }
     glBindTexture(GL_TEXTURE_2D, texture);
 
     // Use GL_CLAMP_TO_EDGE for UI elements to prevent bleeding lines at the edges
@@ -36,4 +37,12 @@ auto LoadPngTexture(const char *filename, int *width, int *height) -> unsigned i
 
     glBindTexture(GL_TEXTURE_2D, 0); // Don't leave it bound!
     return texture;
+}
+
+auto LoadPngTexture(const char *filename, int *width, int *height) -> unsigned int {
+    return LoadPng(filename, width, height, 0);
+}
+
+auto LoadPngTextureAs(const char *filename, int *width, int *height, unsigned int texture_id) -> bool {
+    return LoadPng(filename, width, height, texture_id) != 0;
 }

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="64" viewBox="0 0 128 64">
+  <defs>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8a8a8"/><stop offset=".3" stop-color="#ececec"/><stop offset="1" stop-color="#8e8e8e"/></linearGradient>
+    <linearGradient id="dark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4c4c4"/><stop offset="1" stop-color="#787878"/></linearGradient>
+    <linearGradient id="side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9a9a9a"/><stop offset=".45" stop-color="#e4e4e4"/><stop offset="1" stop-color="#8e8e8e"/></linearGradient>
+    <filter id="shadow" x="-5%" y="-10%" width="110%" height="125%"><feDropShadow dx="1" dy="1" stdDeviation=".8" flood-color="#000" flood-opacity=".6"/></filter>
+  </defs>
+  <g filter="url(#shadow)">
+    <!-- stock and pistol grip -->
+    <path fill="url(#dark)" d="M1 25 L29 21.5 L35 21.5 L35 29 L28 30 L2 37.5 Z"/>
+    <path fill="url(#dark)" d="M37 30 L45 30 L41 44 L33.5 43 Z"/>
+    <!-- receiver and dust cover -->
+    <path fill="url(#metal)" d="M34 20 L69 20 L69 30.5 L34 30.5 Z"/>
+    <path fill="url(#metal)" d="M35 20.5 Q35.5 16 40 16 L67 16 L67 20.5 Z"/>
+    <path fill="#484848" d="M53 21.5 H65 V24 H53 Z M35 20.6 H67 V21.2 H35 Z M39 25.5 H50 V26.5 H39 Z"/>
+    <!-- handguards, gas tube, sights -->
+    <path fill="url(#dark)" d="M70 21.5 L92 22 L92 27.5 L80 29 L70 28.5 Z"/>
+    <path fill="url(#dark)" d="M73 16 L90 16.5 L90 20.7 L73 20.7 Z"/>
+    <path fill="#5a5a5a" d="M76 24 H89 V25 H76 Z M77 18 H87 V19 H77 Z"/>
+    <path fill="#d8d8d8" d="M66 13.5 L72 14.5 L73 16 L67 16 Z"/>
+    <path fill="url(#metal)" d="M91 17 L96 17.3 L99 21.8 L91 21.8 Z"/>
+    <path fill="#dcdcdc" d="M108 14 H110.5 L112.5 22 H106.5 Z"/>
+    <!-- barrel -->
+    <path fill="url(#metal)" d="M92 21.8 H122 V25 H92 Z"/>
+    <path fill="url(#metal)" d="M120 21 H127 V25.8 H120 Z"/>
+    <path fill="#8a8a8a" d="M92 26 H112 V27 H92 Z"/>
+    <!-- magazine -->
+    <path fill="url(#side)" d="M52 31 L64 31 C65 38.5 69 45 76 50 L67.5 55.5 C58 49 53 41 52 31 Z"/>
+    <path fill="none" stroke="#5a5a5a" stroke-width="1" d="M56 32 C57 41 62 48 69.5 54 M60 32 C61 40 66 47 73 52"/>
+    <path fill="none" stroke="#b0b0b0" stroke-width="1.4" d="M44.5 31 L45 35.5 L51.5 35.5"/>
+  </g>
+</svg>

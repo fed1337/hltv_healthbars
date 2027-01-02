@@ -96,19 +96,20 @@ jobs:
 
           mkdir -p dist/cstrike/resource/UI
           mkdir -p dist/hltv_healthbars/flags
+          mkdir -p dist/hltv_healthbars/icons
 
           cp artifacts/hltv_healthbars.dll dist/hltv_healthbars/
-          cp -r cstrike/flags/* dist/hltv_healthbars/flags/
+          cp -r assets/flags/* dist/hltv_healthbars/flags/
+          cp -r cstrike/icons/*.png dist/hltv_healthbars/icons/
           cp cstrike/resource/UI/BottomSpectator.res dist/cstrike/resource/UI/
           cp cstrike/resource/UI/ScoreBoard.res dist/cstrike/resource/UI/
           cp cstrike/resource/UI/Spectator.res dist/cstrike/resource/UI/
           cp cstrike/resource/ClientScheme.res dist/cstrike/resource/
           cp cstrike/720.cfg  dist/cstrike/
-          cp cstrike/sprites.txt dist/hltv_healthbars/
-          cp cstrike/timer.png dist/hltv_healthbars/
+          cp assets/sprites.txt dist/hltv_healthbars/
           cp README.md dist/
           cp LICENSE dist/
-          cp cstrike/screenshot* dist/hltv_healthbars/
+          cp assets/screenshot* dist/hltv_healthbars/
           cd dist
 
           zip -r ../hltv_healthbars-${VERSION}.zip .

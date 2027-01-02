@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="64" viewBox="0 0 128 64">
+  <defs>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8a8a8"/><stop offset=".3" stop-color="#ececec"/><stop offset="1" stop-color="#8e8e8e"/></linearGradient>
+    <linearGradient id="dark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4c4c4"/><stop offset="1" stop-color="#787878"/></linearGradient>
+    <linearGradient id="side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9a9a9a"/><stop offset=".45" stop-color="#e4e4e4"/><stop offset="1" stop-color="#8e8e8e"/></linearGradient>
+    <filter id="shadow" x="-5%" y="-10%" width="110%" height="125%"><feDropShadow dx="1" dy="1" stdDeviation=".8" flood-color="#000" flood-opacity=".6"/></filter>
+  </defs>
+  <g filter="url(#shadow)">
+    <g transform="translate(4 2)">
+    <path fill="url(#dark)" d="M6 22 H48 V27 H30 L25 50 H7 L12 29 Z"/>
+    <path fill="url(#metal)" d="M5 11 H54 V22 H5 Z"/>
+    <path fill="#b8b8b8" d="M1 10 L5 11 V18 L2 15 Z"/>
+    <path fill="#484848" d="M24 11 H46 V14.5 H24 Z"/>
+    <path fill="#5a5a5a" d="M8 13 h1 v7 h-1 Z M11 13 h1 v7 h-1 Z M14 13 h1 v7 h-1 Z M14 33 H26 L23.5 45 H11.5 Z"/>
+    <path fill="none" stroke="#b0b0b0" stroke-width="2" d="M30 27 L29 35 H39 L42 27"/>
+    </g>
+    <g transform="translate(124 2) scale(-1 1)">
+    <path fill="url(#dark)" d="M6 22 H48 V27 H30 L25 50 H7 L12 29 Z"/>
+    <path fill="url(#metal)" d="M5 11 H54 V22 H5 Z"/>
+    <path fill="#b8b8b8" d="M1 10 L5 11 V18 L2 15 Z"/>
+    <path fill="#484848" d="M24 11 H46 V14.5 H24 Z"/>
+    <path fill="#5a5a5a" d="M8 13 h1 v7 h-1 Z M11 13 h1 v7 h-1 Z M14 13 h1 v7 h-1 Z M14 33 H26 L23.5 45 H11.5 Z"/>
+    <path fill="none" stroke="#b0b0b0" stroke-width="2" d="M30 27 L29 35 H39 L42 27"/>
+    </g>
+  </g>
+</svg>

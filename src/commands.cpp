@@ -15,6 +15,7 @@
 #include "strip_tags.h"
 #include "textures.h"
 #include "user_messages.h"
+#include "weapon_icons.h"
 
 auto commands = new Commands();
 auto cvars = new ConVars();
@@ -99,6 +100,7 @@ void CmdHudReload() {
 
     ReinitializeFonts();
     InitializeSprites();
+    LoadWeaponIcons();
 
     CONPRINTF("HUD reloaded.\r\n");
 }

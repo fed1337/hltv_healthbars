@@ -14,7 +14,9 @@ const BarColors kColorAction = {255, 128, 0, 255};
 
 const int kHpSectionWidth = 42;
 const int kAccentWidth = 8;
-const int kSpriteGap = 28;
+const int kSpriteGap = 36; // bar edge to the center of a 64x32 weapon icon
+const int kItemGap = 52; // weapon center to the center of the bomb or kit
+const int kSkullHeight = 24;
 
 void ClassicHealthBar::Draw() {
     DrawBackground();
@@ -69,7 +71,7 @@ void ClassicHealthBar::DrawHP() {
                               FL_CENTER_X | FL_CENTER_Y | FL_BACKDROP, 0, health_text.data());
     } else {
         int center_y = this->y_ + (this->height_ / 2);
-        Helpers::DrawSprite(center_x, center_y, (char *) "smallskull", false, nullptr, 255, 255, 255);
+        Helpers::DrawSprite(center_x, center_y, (char *) "smallskull", false, nullptr, 255, 255, 255, kSkullHeight);
     }
 }
 
@@ -103,15 +105,15 @@ void ClassicHealthBar::DrawWeapon(BarColors color, bool is_doing_action) {
         Helpers::DrawSprite(this->x_ + this->width_ + kSpriteGap, this->y_ + (this->height_ / 2), info_.weapon, false,
                             nullptr, color.r, color.g, color.b);
         if (info_.kit_bomb && !is_holding_c4) {
-            Helpers::DrawSprite(this->x_ + this->width_ + kSpriteGap + 42, this->y_ + (this->height_ / 2),
+            Helpers::DrawSprite(this->x_ + this->width_ + kSpriteGap + kItemGap, this->y_ + (this->height_ / 2),
                                 (char *) "c4", false, nullptr, 255, 255, 255);
         }
     } else { // CT: Right side
         Helpers::DrawSprite(this->x_ - kSpriteGap, this->y_ + (this->height_ / 2), info_.weapon, true, nullptr, color.r,
                             color.g, color.b);
         if (info_.kit_bomb) {
-            Helpers::DrawSprite(this->x_ - kSpriteGap - 42, this->y_ + (this->height_ / 2), (char *) "defuser", true,
-                                nullptr, 255, 255, 255);
+            Helpers::DrawSprite(this->x_ - kSpriteGap - kItemGap, this->y_ + (this->height_ / 2), (char *) "defuser",
+                                true, nullptr, 255, 255, 255);
         }
     }
 }

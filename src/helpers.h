@@ -26,7 +26,7 @@ public:
     static auto GetPlayerModel(int player_num) -> char *;
     static auto GetPlayerName(int player_num) -> char *;
     // Drawing
-    static void DrawSprite(int x, int y, char *weapon, bool reversed, Dim *dim, int r, int g, int b);
+    static void DrawSprite(int x, int y, char *weapon, bool reversed, Dim *dim, int r, int g, int b, int height = 32);
     // Misc
     static auto FileExists(char *file_name) -> bool;
     static auto DirectoryExists(char *directory) -> bool;

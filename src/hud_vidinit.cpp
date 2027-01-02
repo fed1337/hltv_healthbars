@@ -8,12 +8,13 @@
 #include "snabbmakaroner.h"
 #include "sprite.h"
 #include "textures.h"
+#include "weapon_icons.h"
 
 SCREENINFO screen_info;
 
 void LoadTimerIcon() {
     std::array<char, MAX_PATH> path{};
-    _snprintf(path.data(), path.size(), "%stimer.png", plugin_path);
+    _snprintf(path.data(), path.size(), "%sicons/timer.png", plugin_path);
     path[MAX_PATH - 1] = '\0';
 
     if (Helpers::FileExists(path.data())) {
@@ -38,5 +39,6 @@ auto HookHudVidInit() -> int {
     LoadTimerIcon();
     const int ret = CLIENT.HUD_VidInit();
     InitializeSprites();
+    LoadWeaponIcons();
     return ret;
 }

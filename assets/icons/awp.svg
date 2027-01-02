@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="64" viewBox="0 0 128 64">
+  <defs>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8a8a8"/><stop offset=".3" stop-color="#ececec"/><stop offset="1" stop-color="#8e8e8e"/></linearGradient>
+    <linearGradient id="dark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4c4c4"/><stop offset="1" stop-color="#787878"/></linearGradient>
+    <linearGradient id="side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9a9a9a"/><stop offset=".45" stop-color="#e4e4e4"/><stop offset="1" stop-color="#8e8e8e"/></linearGradient>
+    <filter id="shadow" x="-5%" y="-10%" width="110%" height="125%"><feDropShadow dx="1" dy="1" stdDeviation=".8" flood-color="#000" flood-opacity=".6"/></filter>
+  </defs>
+  <g filter="url(#shadow)">
+    <!-- thumbhole stock -->
+    <path fill="url(#dark)" fill-rule="evenodd" d="M1 25 L24 24.5 L31 26.5 L44 26 L44 35.5 L39 36 L35 47 L27.5 47 L27 41 L19 40.5 L17 45.5 L1 45.5 Z M24 30.5 L32 30.5 L31 36.5 L24 36 Z"/>
+    <path fill="#5a5a5a" d="M4 25 H5 V45.5 H4 Z M8 28 H19 V29 H8 Z"/>
+    <path fill="url(#dark)" d="M44 26 L84 27 L84 32 L63 33.5 L57 36.5 L44 35.5 Z"/>
+    <path fill="#5a5a5a" d="M62 29.5 H80 V30.5 H62 Z"/>
+    <!-- action and barrel -->
+    <path fill="url(#metal)" d="M39 21 L72 21.5 L75 26.5 L39 26 Z"/>
+    <path fill="#484848" d="M50 22.5 H61 V24.5 H50 Z"/>
+    <path fill="url(#metal)" d="M73 23 L120 24 L120 27 L73 27.5 Z"/>
+    <path fill="url(#metal)" d="M118 22.8 H127 V28.2 H118 Z"/>
+    <path fill="#484848" d="M121 24 H122 V27 H121 Z M124 24 H125 V27 H124 Z"/>
+    <!-- scope -->
+    <path fill="url(#metal)" d="M33 9.5 L42 9.5 L45 12 L66 12 L70 8.5 L83 8.5 L83 20 L70 20 L66 17 L45 17 L42 19.5 L33 19.5 Z"/>
+    <path fill="#5a5a5a" d="M35.5 9.5 H36.5 V19.5 H35.5 Z M79.5 8.5 H80.5 V20 H79.5 Z"/>
+    <path fill="url(#metal)" d="M53 8.5 H59 V12.5 H53 Z"/>
+    <path fill="#a0a0a0" d="M47 17 H50 V21.5 H47 Z M62 17 H65 V21.5 H62 Z"/>
+    <!-- magazine, trigger guard, bolt -->
+    <path fill="url(#dark)" d="M47 36 L57 36.5 L56.5 41.5 L47.5 41 Z"/>
+    <path fill="none" stroke="#b0b0b0" stroke-width="1.4" d="M38.5 38.5 L45.5 39.5 L47 36"/>
+    <path fill="none" stroke="#e0e0e0" stroke-width="2" stroke-linecap="round" d="M44 25 L41 31"/>
+  </g>
+</svg>

@@ -9,6 +9,7 @@
 #include "hud_redraw.h"
 #include "snabbmakaroner.h"
 #include "sprite.h"
+#include "weapon_icons.h"
 
 void ReinitializeFonts() {
     font_general.InitText();
@@ -26,6 +27,8 @@ auto HookHudRedraw(float frame_time, int arg) -> int {
     if (sprites != nullptr && sprite_count > 0 && sprites[0].sprite_handle == 0) {
         InitializeSprites();
     }
+
+    EnsureWeaponIconsLoaded();
 
     if (reinitialize_fonts) {
         ReinitializeFonts();
