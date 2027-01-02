@@ -108,7 +108,7 @@ static void RememberPlayer(int index) {
         return;
     }
 
-    StripTags(stripped.data(), pi.name);
+    StripTags(stripped.data(), stripped.size(), pi.name);
     strncpy(record->name, stripped.data(), sizeof(record->name) - 1);
     record->name[sizeof(record->name) - 1] = 0;
     record->side = side;

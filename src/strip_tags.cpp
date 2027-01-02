@@ -10,8 +10,9 @@ Tag *head = nullptr;
 
 // Strip tag
 void AddTag(char *tag) {
-    char *stored_tag = new char[64];
-    strcpy(stored_tag, tag);
+    const size_t tag_size = 64;
+    char *stored_tag = new char[tag_size];
+    snprintf(stored_tag, tag_size, "%s", tag);
 
     auto *node = new Tag();
     node->text = stored_tag;
@@ -50,10 +51,10 @@ void RemoveSubstring(char *buffer, char *text, char *substr) {
     buffer[new_str_len] = '\0';
 }
 
-void StripTags(char *buffer, char *name) {
+void StripTags(char *buffer, size_t size, char *name) {
     Tag *current = head;
 
-    strcpy(buffer, name);
+    snprintf(buffer, size, "%s", name);
     while (current != nullptr) {
         RemoveSubstring(buffer, buffer, current->text);
         current = current->next;

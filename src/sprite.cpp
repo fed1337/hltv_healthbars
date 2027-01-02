@@ -11,7 +11,7 @@ void LoadSprites() {
     using namespace std;
 
     std::array<char, MAX_PATH> sprite_path{};
-    sprintf(sprite_path.data(), "%s%s", plugin_path, "sprites.txt");
+    snprintf(sprite_path.data(), sprite_path.size(), "%s%s", plugin_path, "sprites.txt");
 
     if (!Helpers::FileExists(sprite_path.data())) {
         CONPRINTF("Couldn't find sprites.txt. \r\n");
@@ -83,8 +83,9 @@ void InitializeSprites() {
         return;
     }
     for (int i = 0; i < sprite_count; i++) {
+        // A name too long for the path is cut off, so SPR_Load fails for that entry.
         std::array<char, 64> buffer{};
-        sprintf(buffer.data(), "sprites/%s.spr", sprites[i].sprite_file);
+        snprintf(buffer.data(), buffer.size(), "sprites/%s.spr", sprites[i].sprite_file);
         sprites[i].sprite_handle = ENGINE.pfnSPR_Load(buffer.data());
     }
     CONPRINTF("Sprites initialized \r\n");

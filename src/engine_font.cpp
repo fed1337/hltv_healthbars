@@ -8,12 +8,12 @@ void EngineFont::Print(int x, int y, int r, int g, int b, BYTE flags, int maxlen
     int drawlen = 0;
     int cheight = 0;
 
-    ENGINE.pfnDrawConsoleStringLen(string, &drawlen, &cheight);
+    std::array<char, 256> buffer{};
+    snprintf(buffer.data(), buffer.size(), "%s", string);
+
+    ENGINE.pfnDrawConsoleStringLen(buffer.data(), &drawlen, &cheight);
 
     y -= cheight; // x & y coordinates specify the bottom, not top
-
-    std::array<char, 256> buffer{};
-    strcpy(buffer.data(), string);
 
     while (maxlen != 0 && drawlen > 0 && drawlen > maxlen) {
         buffer[strlen(buffer.data()) - 1] = '\0';

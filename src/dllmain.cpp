@@ -74,7 +74,7 @@ void InitializeHack() {
     std::array<char, 256> path{};
     int len = static_cast<int>(GetModuleFileNameA(nullptr, path.data(), static_cast<DWORD>(path.size())));
     path[len - 6] = 0; // remove "hl.exe"
-    sprintf(plugin_path, "%shltv_healthbars\\", path.data());
+    snprintf(plugin_path, sizeof(plugin_path), "%shltv_healthbars\\", path.data());
 
     // struct pointers
     engine_funcs = ModulePtr<cl_enginefuncs_s>(hw_module, engine_offset);

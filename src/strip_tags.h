@@ -5,4 +5,4 @@ void AddTag(char *tag);
 // Clears the list
 void ClearTags();
 // func for stripping right before printing the names
-void StripTags(char *buffer, char *name);
+void StripTags(char *buffer, size_t size, char *name);

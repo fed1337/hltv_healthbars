@@ -48,7 +48,7 @@ auto Helpers::GetWeaponName(int weapon_model) -> char * {
         return weapon;
     }
 
-    strcpy(weapon, name + 9);
+    snprintf(weapon, sizeof(weapon), "%s", name + 9);
     len -= 9;
     if (len > 4) {
         weapon[len - 4] = static_cast<char>(0);
@@ -95,19 +95,19 @@ void Helpers::DrawSprite(int x, int y, char *weapon, bool reversed, Dim *dim, in
     std::array<char, 256> buffer{};
 
     if (strstr(weapon, "nade") != nullptr) {
-        sprintf(buffer.data(), "d_grenade");
+        snprintf(buffer.data(), buffer.size(), "d_grenade");
     } else if (strcmp(weapon, "smallskull") == 0) {
-        sprintf(buffer.data(), "smallskull");
+        snprintf(buffer.data(), buffer.size(), "smallskull");
     } else if (strstr(weapon, "c4") != nullptr) {
-        sprintf(buffer.data(), "c4");
+        snprintf(buffer.data(), buffer.size(), "c4");
     } else if (strstr(weapon, "defuser") != nullptr) {
-        sprintf(buffer.data(), "defuser");
+        snprintf(buffer.data(), buffer.size(), "defuser");
     } else if (strstr(weapon, "mp5") != nullptr) {
-        sprintf(buffer.data(), "d_mp5navy");
+        snprintf(buffer.data(), buffer.size(), "d_mp5navy");
     } else if (strstr(weapon, "shield") != nullptr) {
-        sprintf(buffer.data(), "d_skull");
+        snprintf(buffer.data(), buffer.size(), "d_skull");
     } else {
-        sprintf(buffer.data(), "d_%s", weapon);
+        snprintf(buffer.data(), buffer.size(), "d_%s", weapon);
     }
 
     const int index = GetSpriteIndex(buffer.data());

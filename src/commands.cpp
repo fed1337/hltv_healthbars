@@ -61,16 +61,16 @@ void CmdHudReload() {
 
     std::array<char, 64> buffer{};
     for (int i = 0; i < 5; i++) {
-        sprintf(buffer.data(), "ct_%d_xpos", i + 1);
+        snprintf(buffer.data(), buffer.size(), "ct_%d_xpos", i + 1);
         positions.ct_positions[i].x = static_cast<int>(ConVars::GetConVarFloat(buffer.data()));
 
-        sprintf(buffer.data(), "ct_%d_ypos", i + 1);
+        snprintf(buffer.data(), buffer.size(), "ct_%d_ypos", i + 1);
         positions.ct_positions[i].y = static_cast<int>(ConVars::GetConVarFloat(buffer.data()));
 
-        sprintf(buffer.data(), "t_%d_xpos", i + 1);
+        snprintf(buffer.data(), buffer.size(), "t_%d_xpos", i + 1);
         positions.t_positions[i].x = static_cast<int>(ConVars::GetConVarFloat(buffer.data()));
 
-        sprintf(buffer.data(), "t_%d_ypos", i + 1);
+        snprintf(buffer.data(), buffer.size(), "t_%d_ypos", i + 1);
         positions.t_positions[i].y = static_cast<int>(ConVars::GetConVarFloat(buffer.data()));
     }
 
@@ -244,7 +244,7 @@ int CALLBACK EnumFontFamiliesExProc(ENUMLOGFONTEX *lpelfe, NEWTEXTMETRICEX *lpnt
     }
 
     CONPRINTF("%s\n", lpelfe->elfFullName);
-    sprintf(font_buffer, reinterpret_cast<char *>(lpelfe->elfFullName));
+    snprintf(font_buffer, sizeof(font_buffer), "%s", reinterpret_cast<char *>(lpelfe->elfFullName));
     return 1;
 }
 void PrintAvailableFonts() {
@@ -365,29 +365,30 @@ void RegisterCommands() {
     cvars->AddConVar("team_2_teamscore_ypos", "0", "Team 2 cumulative score Y position");
 
     // HP bar positions
+    const size_t text_size = 64;
     for (int i = 0; i < 5; i++) {
-        char *temp = new char[64];
-        sprintf(temp, "ct_%d_xpos", i + 1);
-        char *desc = new char[64];
-        sprintf(desc, "CT player %d health bar X position", i + 1);
+        char *temp = new char[text_size];
+        snprintf(temp, text_size, "ct_%d_xpos", i + 1);
+        char *desc = new char[text_size];
+        snprintf(desc, text_size, "CT player %d health bar X position", i + 1);
         cvars->AddConVar(temp, "0", desc);
 
-        temp = new char[64];
-        sprintf(temp, "ct_%d_ypos", i + 1);
-        desc = new char[64];
-        sprintf(desc, "CT player %d health bar Y position", i + 1);
+        temp = new char[text_size];
+        snprintf(temp, text_size, "ct_%d_ypos", i + 1);
+        desc = new char[text_size];
+        snprintf(desc, text_size, "CT player %d health bar Y position", i + 1);
         cvars->AddConVar(temp, "0", desc);
 
-        temp = new char[64];
-        sprintf(temp, "t_%d_xpos", i + 1);
-        desc = new char[64];
-        sprintf(desc, "T player %d health bar X position", i + 1);
+        temp = new char[text_size];
+        snprintf(temp, text_size, "t_%d_xpos", i + 1);
+        desc = new char[text_size];
+        snprintf(desc, text_size, "T player %d health bar X position", i + 1);
         cvars->AddConVar(temp, "0", desc);
 
-        temp = new char[64];
-        sprintf(temp, "t_%d_ypos", i + 1);
-        desc = new char[64];
-        sprintf(desc, "T player %d health bar Y position", i + 1);
+        temp = new char[text_size];
+        snprintf(temp, text_size, "t_%d_ypos", i + 1);
+        desc = new char[text_size];
+        snprintf(desc, text_size, "T player %d health bar Y position", i + 1);
         cvars->AddConVar(temp, "0", desc);
     }
 }

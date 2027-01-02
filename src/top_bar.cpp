@@ -28,7 +28,7 @@ void TopBar::DrawRoundTimer(int time) {
     }
 
     std::array<char, 32> round_time_text{};
-    sprintf(round_time_text.data(), "%d:%02d", time / 60, time % 60);
+    snprintf(round_time_text.data(), round_time_text.size(), "%d:%02d", time / 60, time % 60);
 
     int center_x = positions.round_timer_pos.x;
     int center_y = positions.round_timer_pos.y - 18;
@@ -65,14 +65,14 @@ void TopBar::DrawTeam2(char *team) {
 void TopBar::DrawTeam1Score(int score) {
     std::array<char, 16> score_text{};
     int color = MatchRecorder::IsRecording() != 0 ? 255 : 160;
-    sprintf(score_text.data(), "%d", score);
+    snprintf(score_text.data(), score_text.size(), "%d", score);
     font_team_score.Print(positions.team_1_team_score_pos.x, positions.team_1_team_score_pos.y, color, color, color,
                           255, FL_CENTER_X | FL_BACKDROP, 0, score_text.data());
 }
 void TopBar::DrawTeam2Score(int score) {
     std::array<char, 16> score_text{};
     int color = MatchRecorder::IsRecording() != 0 ? 255 : 160;
-    sprintf(score_text.data(), "%d", score);
+    snprintf(score_text.data(), score_text.size(), "%d", score);
     font_team_score.Print(positions.team_2_team_score_pos.x, positions.team_2_team_score_pos.y, color, color, color,
                           255, FL_CENTER_X | FL_BACKDROP, 0, score_text.data());
 }

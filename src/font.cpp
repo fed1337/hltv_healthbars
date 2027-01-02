@@ -180,16 +180,13 @@ void Font::InitText() {
     }
 }
 
-void Font::Print(int x, int y, int r, int g, int b, int a, BYTE flags, int maxlen, char *string, ...) {
+void Font::Print(int x, int y, int r, int g, int b, int a, BYTE flags, int maxlen, const char *string) {
     if ((string == nullptr) || (texture_id_ == 0U)) {
         return;
     }
 
     std::array<char, 256> text{};
-    va_list args;
-    va_start(args, string);
-    vsprintf(text.data(), string, args);
-    va_end(args);
+    snprintf(text.data(), text.size(), "%s", string);
 
     float drawlen = 0;
     for (char *p = text.data(); *p != 0; p++) {

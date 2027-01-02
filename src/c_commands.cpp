@@ -4,8 +4,9 @@
 #include "snabbmakaroner.h"
 
 void Commands::AddCommand(char *command, char *description, void *command_fn) {
-    auto *prefixed_command = new char[64];
-    sprintf(prefixed_command, "%s_%s", PLUGIN_PREFIX, command);
+    const size_t name_size = 64;
+    auto *prefixed_command = new char[name_size];
+    snprintf(prefixed_command, name_size, "%s_%s", PLUGIN_PREFIX, command);
 
     ENGINE.pfnAddCommand(prefixed_command, static_cast<void (*)()>(command_fn));
 

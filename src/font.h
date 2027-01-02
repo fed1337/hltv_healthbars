@@ -21,7 +21,8 @@ public:
     void SetSize(int size);
     void SetWeight(int weight);
 
-    void Print(int x, int y, int r, int g, int b, int a, BYTE flags, int maxlen, char *string, ...);
+    // Draws string as it is. Format numbers before the call: names can contain '%'.
+    void Print(int x, int y, int r, int g, int b, int a, BYTE flags, int maxlen, const char *string);
 
 private:
     struct Glyph {

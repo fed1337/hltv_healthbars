@@ -62,7 +62,7 @@ void ClassicHealthBar::DrawHP() {
 
     if (info_.hp > 0) {
         std::array<char, 16> health_text{};
-        sprintf(health_text.data(), "%d", info_.hp);
+        snprintf(health_text.data(), health_text.size(), "%d", info_.hp);
         float y_offset = static_cast<float>(this->y_) + (static_cast<float>(this->height_) / 2.0F) +
                          ConVars::GetConVarFloat("healthbar_font_yoffset");
         font_health_bar.Print(center_x, static_cast<int>(y_offset), 255, 255, 255, 255,
@@ -75,7 +75,7 @@ void ClassicHealthBar::DrawHP() {
 
 void ClassicHealthBar::DrawPlayerName() {
     std::array<char, 64> buffer{};
-    StripTags(buffer.data(), info_.name);
+    StripTags(buffer.data(), buffer.size(), info_.name);
     const int half_height = this->height_ / 2;
     float y_offset = static_cast<float>(this->y_ + half_height) + ConVars::GetConVarFloat("healthbar_font_yoffset");
 

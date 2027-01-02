@@ -95,7 +95,7 @@ namespace {
         HalfPrintStat(x + (kNickColW / 2), text_y, (char *) "PLAYER");
         HalfPrintStat(x + kNickColW + (kStatColW / 2), text_y, (char *) "FRAGS");
         HalfPrintStat(x + kNickColW + kStatColW + (kStatColW / 2), text_y, (char *) "HS");
-        HalfPrintStat(x + kNickColW + (2 * kStatColW) + (kStatColW / 2), text_y, (char *) "HS%%");
+        HalfPrintStat(x + kNickColW + (2 * kStatColW) + (kStatColW / 2), text_y, (char *) "HS%");
         HalfPrintStat(x + kNickColW + (3 * kStatColW) + (kStatColW / 2), text_y, (char *) "DEATH");
         HalfPrintStat(x + kNickColW + (4 * kStatColW) + (kStatColW / 2), text_y, (char *) "PING");
 
@@ -116,15 +116,15 @@ namespace {
             int row_text_y = row_y + (row_h / 2) + y_offset;
             font_general.Print(x + 6, row_text_y, 255, 255, 255, 255, FL_CENTER_Y, kNickColW - 12, row->name);
 
-            sprintf(buf.data(), "%d", row->frags);
+            snprintf(buf.data(), buf.size(), "%d", row->frags);
             HalfPrintStat(x + kNickColW + (kStatColW / 2), row_text_y, buf.data());
-            sprintf(buf.data(), "%d", row->headshots);
+            snprintf(buf.data(), buf.size(), "%d", row->headshots);
             HalfPrintStat(x + kNickColW + kStatColW + (kStatColW / 2), row_text_y, buf.data());
-            sprintf(buf.data(), "%d", hs_percent);
+            snprintf(buf.data(), buf.size(), "%d", hs_percent);
             HalfPrintStat(x + kNickColW + (2 * kStatColW) + (kStatColW / 2), row_text_y, buf.data());
-            sprintf(buf.data(), "%d", row->deaths);
+            snprintf(buf.data(), buf.size(), "%d", row->deaths);
             HalfPrintStat(x + kNickColW + (3 * kStatColW) + (kStatColW / 2), row_text_y, buf.data());
-            sprintf(buf.data(), "%d", row->ping);
+            snprintf(buf.data(), buf.size(), "%d", row->ping);
             HalfPrintStat(x + kNickColW + (4 * kStatColW) + (kStatColW / 2), row_text_y, buf.data());
         }
 
@@ -409,7 +409,7 @@ void DrawClutchBoard(int match_total) { // NOLINT(readability-function-cognitive
                                rows[row_index].name);
             for (int col = 0; col < clutch_cols; col++) {
                 std::array<char, 16> buf{};
-                sprintf(buf.data(), "%d", rows[row_index].stats[col]);
+                snprintf(buf.data(), buf.size(), "%d", rows[row_index].stats[col]);
                 HalfPrintStat(table_x + clutch_nick_w + (col * clutch_stat_w) + (clutch_stat_w / 2), row_text_y,
                               buf.data());
             }
@@ -616,7 +616,7 @@ void DrawWeaponBoard(int match_total) { // NOLINT(readability-function-cognitive
                 int kills;
                 int headshots;
                 WeaponSliceStat(slice, columns[col].name, &kills, &headshots);
-                sprintf(buf.data(), "%d/%d", kills, headshots);
+                snprintf(buf.data(), buf.size(), "%d/%d", kills, headshots);
                 HalfPrintStat(table_x + weapon_nick_w + (col * weapon_stat_w) + (weapon_stat_w / 2), row_text_y,
                               buf.data());
             }
@@ -806,7 +806,7 @@ void DrawDominanceBoard(int match_total) { // NOLINT(readability-function-cognit
                     HalfFillRect(cell_x, row_y, dom_col_w, row_h, 168, 24, 4, 192);
                 }
 
-                sprintf(buf.data(), "%d/%d", row_kills, col_kills);
+                snprintf(buf.data(), buf.size(), "%d/%d", row_kills, col_kills);
                 HalfPrintStat(cell_x + (dom_col_w / 2), row_text_y, buf.data());
             }
         }
