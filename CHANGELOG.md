@@ -1,3 +1,15 @@
+## v1.8.1 (2027-01-02)
+
+### Fix
+
+- bound string copies and stop formatting HUD text
+- stop sprite loading at the first incomplete record
+
+### Refactor
+
+- move scoreboard match stats into MatchRecorder
+- drop stb_truetype
+
 ## v1.8.0 (2026-12-31)
 
 ### Feat
