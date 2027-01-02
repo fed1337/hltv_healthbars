@@ -40,6 +40,7 @@ Mostly used by Counter-Strike 1.6 streamers in the 2010s.
     - Dominance board: 5x5 PvP kill matrix per current period and match total
 - Widescreen overview fix (tested `de_dust2` should work on every map)
 - Wallhack for HLTV/demo only
+- High quality weapon sprites
 
 ## Quickstart
 

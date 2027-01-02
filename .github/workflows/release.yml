@@ -100,7 +100,7 @@ jobs:
 
           cp artifacts/hltv_healthbars.dll dist/hltv_healthbars/
           cp -r assets/flags/* dist/hltv_healthbars/flags/
-          cp -r cstrike/icons/*.png dist/hltv_healthbars/icons/
+          cp -r assets/icons/*.png dist/hltv_healthbars/icons/
           cp cstrike/resource/UI/BottomSpectator.res dist/cstrike/resource/UI/
           cp cstrike/resource/UI/ScoreBoard.res dist/cstrike/resource/UI/
           cp cstrike/resource/UI/Spectator.res dist/cstrike/resource/UI/
