@@ -1,7 +1,6 @@
 #include "pch.h"
 #include <array>
 #include "con_vars.h"
-#include "scoreboard.h"
 #include "match_recorder.h"
 #include "dllmain.h"
 #include "hud_globals.h"
@@ -113,7 +112,7 @@ auto TryScoreInfo(void *buffer, int size, int skip_bytes, int *player_id, int *f
     *deaths = READ_SHORT();
     *class_id = READ_SHORT();
     *team_id = READ_SHORT();
-    return READ_OK() != 0 && *player_id >= 1 && *player_id <= kScoreboardMaxIndex;
+    return READ_OK() != 0 && *player_id >= 1 && *player_id <= kMaxPlayers;
 }
 
 // HL/CS ScoreInfo: byte index + 4 shorts (see halflife dlls/player.cpp). Some paths pass an extra leading byte
@@ -135,7 +134,7 @@ auto ScoreInfo(const char *msg_name, int size, void *buffer) -> int {
     }
 
     if (ok) {
-        Scoreboard::OnScoreInfo(player_id, frags, deaths, team_id);
+        MatchRecorder::OnScoreInfo(player_id, frags, deaths, team_id);
         (void) class_id;
     }
 
@@ -160,7 +159,6 @@ auto DeathMsg(const char *msg_name, int size, void *buffer) -> int {
 
     {
         int result = original_death_msg(msg_name, size, buffer);
-        Scoreboard::OnDeath(killer_id, victim_id, is_headshot);
         MatchRecorder::OnDeath(killer_id, victim_id, is_headshot, weapon_name.data());
         return result;
     }

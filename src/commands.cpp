@@ -4,7 +4,6 @@
 #include "con_vars.h"
 #include "font.h"
 #include "helpers.h"
-#include "scoreboard.h"
 #include "match_recorder.h"
 #include "commands.h"
 #include "dllmain.h"
@@ -205,12 +204,11 @@ void CmdSwap() {
 
 void CmdClearRecord() {
     MatchRecorder::Clear();
-    Scoreboard::ClearMatchTotals();
     CONPRINTF("Match record cleared.\r\n");
 }
 
 void CmdSaveTotals() {
-    if (Scoreboard::SaveTotals() != 0) {
+    if (MatchRecorder::SaveTotals() != 0) {
         CONPRINTF("Current half saved to match totals.\r\n");
     } else {
         CONPRINTF("Current half is already saved to match totals.\r\n");

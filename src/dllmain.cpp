@@ -2,7 +2,6 @@
 #include "pch.h"
 #include <array>
 #include "helpers.h"
-#include "scoreboard.h"
 #include "client_funcs.h"
 #include "commands.h"
 #include "dllmain.h"
@@ -92,8 +91,6 @@ void InitializeHack() {
     // not sure if properly intialized, hence
     ZeroMemory(&hud_vars, sizeof(hud_vars));
     ZeroMemory(&positions, sizeof(positions));
-    ZeroMemory(&scoreboard_data, sizeof(scoreboard_data));
-    ZeroMemory(&scoreboard_record, sizeof(scoreboard_record));
 
     CONPRINTF(
             "\r\n================================================\r\nHLTV Health Bars Overlay v%s\r\n"

@@ -114,8 +114,7 @@ void Font::BakeGlyphAtlas(HDC hdc, unsigned char *atlas, Glyph *glyphs) {
             }
 
             std::vector<unsigned char> glyph_buf(glyph_size);
-            if (GetGlyphOutlineA(hdc, ch, format, &metrics, glyph_size, glyph_buf.data(), &transform) !=
-                GDI_ERROR) {
+            if (GetGlyphOutlineA(hdc, ch, format, &metrics, glyph_size, glyph_buf.data(), &transform) != GDI_ERROR) {
                 glyph_w = std::min(packed_w, static_cast<int>(metrics.gmBlackBoxX));
                 glyph_h = std::min(packed_h, static_cast<int>(metrics.gmBlackBoxY));
                 if (format == GGO_GRAY8_BITMAP) {

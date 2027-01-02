@@ -2,6 +2,7 @@
 #include "con_vars.h"
 #include "font.h"
 #include "health_bars.h"
+#include "match_recorder.h"
 #include "scoreboard.h"
 #include "top_bar.h"
 #include "dllmain.h"
@@ -33,7 +34,7 @@ auto HookHudRedraw(float frame_time, int arg) -> int {
     // Draw the client HUD first so the sniper scope does not cover the overlay.
     const int result = CLIENT.HUD_Redraw(frame_time, arg);
 
-    Scoreboard::SyncRecordState();
+    MatchRecorder::SyncRecordState();
 
     if (ConVars::GetConVarFloat("draw_topbar") == 1.F) {
         TopBar::Draw();

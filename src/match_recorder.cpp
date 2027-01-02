@@ -2,10 +2,10 @@
 #include <array>
 #include "con_vars.h"
 #include "helpers.h"
-#include "scoreboard.h"
 #include "match_recorder.h"
 #include "dllmain.h"
 #include "snabbmakaroner.h"
+#include "strip_tags.h"
 
 enum { kSideNone = 0, kSideT = 1, kSideCt = 2 }; // NOLINT(performance-enum-size)
 
@@ -28,6 +28,12 @@ static int clutch_player_ct = 0;
 static int clutch_enemies_t = 0;
 static int clutch_enemies_ct = 0;
 
+static int record_was_on = 0;
+static int current_half_saved = 0;
+static int live_team_id[kMaxPlayers + 1]; // NOLINT(modernize-avoid-c-arrays)
+static int pair_kills[kMaxPlayers + 1][kMaxPlayers + 1]; // NOLINT(modernize-avoid-c-arrays)
+static int bank_pair_kills[kMaxPlayers + 1][kMaxPlayers + 1]; // NOLINT(modernize-avoid-c-arrays)
+
 static PlayerRecord players[33]; // NOLINT(modernize-avoid-c-arrays)
 static RoundRecord rounds[128]; // NOLINT(modernize-avoid-c-arrays)
 static int round_count = 0;
@@ -48,7 +54,7 @@ static void CopyName(char *dst, const char *src) {
 
 static int IsRecordingNow() { return static_cast<int>(ConVars::GetConVarFloat("record") != 0.0F); }
 
-static int GetPlayerSide(int index) {
+int MatchRecorder::GetPlayerSide(int index) {
     char *model;
     int team;
     int team_id;
@@ -65,7 +71,7 @@ static int GetPlayerSide(int index) {
         }
     }
 
-    team_id = scoreboard_data[index].team_id;
+    team_id = live_team_id[index];
     if (team_id == 1) {
         return kSideT;
     }
@@ -82,7 +88,30 @@ static int IsActivePlayer(int index) {
     if (info.name == nullptr || info.name[0] == 0 || info.spectator != 0) {
         return 0;
     }
-    return static_cast<int>(GetPlayerSide(index) != kSideNone);
+    return static_cast<int>(MatchRecorder::GetPlayerSide(index) != kSideNone);
+}
+
+// Stores the display name and side, so the row survives a disconnect.
+static void RememberPlayer(int index) {
+    hud_player_info_t pi{};
+    PlayerRecord *record = &players[index];
+    std::array<char, 64> stripped{};
+    int side;
+
+    ENGINE.pfnGetPlayerInfo(index, &pi);
+    if (pi.name == nullptr || pi.name[0] == 0 || pi.spectator != 0) {
+        return;
+    }
+
+    side = MatchRecorder::GetPlayerSide(index);
+    if (side != kSideT && side != kSideCt) {
+        return;
+    }
+
+    StripTags(stripped.data(), pi.name);
+    strncpy(record->name, stripped.data(), sizeof(record->name) - 1);
+    record->name[sizeof(record->name) - 1] = 0;
+    record->side = side;
 }
 
 static int CountAlive(int side) {
@@ -125,14 +154,9 @@ static int OverlaySlotForSide(int side) {
     return team;
 }
 
-static SideStat *SideBucket(PlayerRecord *player, int side) {
-    if (side == kSideT) {
-        return &player->as_t;
-    }
-    if (side == kSideCt) {
-        return &player->as_ct;
-    }
-    return &player->total;
+// side is kSideT or kSideCt
+static StatBucket *SideBucket(PlayerRecord *player, int side) {
+    return side == kSideT ? &player->as_t : &player->as_ct;
 }
 
 static void ResetLiveState() {
@@ -158,7 +182,7 @@ static void RefreshTeamMapping() {
         if (IsActivePlayer(i) == 0) {
             continue;
         }
-        side = GetPlayerSide(i);
+        side = MatchRecorder::GetPlayerSide(i);
         if (side != kSideNone) {
             prev_round_side[i] = side;
         }
@@ -178,7 +202,7 @@ static void SnapshotPlayers() {
         if (IsActivePlayer(i) == 0) {
             continue;
         }
-        side = GetPlayerSide(i);
+        side = MatchRecorder::GetPlayerSide(i);
         player_side[i] = side;
         round_side[i] = side;
         alive[i] = 1;
@@ -212,21 +236,13 @@ static void StartRound() {
     UpdateClutch();
 }
 
-static void AddWeaponKill(SideStat *bucket, char *weapon, int headshot) {
+static void AddWeaponStat(StatBucket *bucket, const char *name, int kills, int headshots) {
     int i;
-    std::array<char, 32> name{};
-
-    CopyName(name.data(), weapon);
-    if (name[0] == 0) {
-        CopyName(name.data(), "unknown");
-    }
 
     for (i = 0; i < bucket->weapon_count; i++) {
-        if (strcmp(bucket->weapons[i].name, name.data()) == 0) {
-            bucket->weapons[i].kills++;
-            if (headshot != 0) {
-                bucket->weapons[i].headshots++;
-            }
+        if (strcmp(bucket->weapons[i].name, name) == 0) {
+            bucket->weapons[i].kills += kills;
+            bucket->weapons[i].headshots += headshots;
             return;
         }
     }
@@ -235,10 +251,46 @@ static void AddWeaponKill(SideStat *bucket, char *weapon, int headshot) {
         return;
     }
 
-    CopyName(bucket->weapons[bucket->weapon_count].name, name.data());
-    bucket->weapons[bucket->weapon_count].kills = 1;
-    bucket->weapons[bucket->weapon_count].headshots = headshot != 0 ? 1 : 0;
+    CopyName(bucket->weapons[bucket->weapon_count].name, name);
+    bucket->weapons[bucket->weapon_count].kills = kills;
+    bucket->weapons[bucket->weapon_count].headshots = headshots;
     bucket->weapon_count++;
+}
+
+static void AddWeaponKill(StatBucket *bucket, const char *weapon, int headshot) {
+    std::array<char, 32> name{};
+
+    CopyName(name.data(), weapon);
+    if (name[0] == 0) {
+        CopyName(name.data(), "unknown");
+    }
+    AddWeaponStat(bucket, name.data(), 1, headshot != 0 ? 1 : 0);
+}
+
+// Current-half headshots count every kill of another player, teamkills included.
+static void CreditCurrentDeath(int killer, int victim, int headshot) {
+    if (IsRecordingNow() == 0 || current_half_saved != 0) {
+        return;
+    }
+    if (killer >= 1 && killer <= 32 && killer != victim && headshot == 1) {
+        players[killer].current.headshots++;
+        RememberPlayer(killer);
+    }
+    if (victim >= 1 && victim <= 32) {
+        RememberPlayer(victim);
+    }
+}
+
+static void CreditCurrentEnemyKill(int killer, int victim, int headshot, const char *weapon) {
+    if (current_half_saved != 0) {
+        return;
+    }
+    if (weapon[0] != 0) {
+        AddWeaponKill(&players[killer].current, weapon, headshot);
+    }
+    pair_kills[killer][victim]++;
+    RememberPlayer(killer);
+    RememberPlayer(victim);
 }
 
 static void CreditRoundStats(int winner_side) {
@@ -252,11 +304,14 @@ static void CreditRoundStats(int winner_side) {
         kills = round_kills[i];
         if (kills >= 2 && kills <= 5) {
             slot = kills - 2;
-            players[i].total.multi_kills[slot]++;
+            MatchRecorder::SyncRecordState();
+            if (current_half_saved == 0) {
+                players[i].current.multi_kills[slot]++;
+                RememberPlayer(i);
+            }
             if (round_side[i] == kSideT || round_side[i] == kSideCt) {
                 SideBucket(&players[i], round_side[i])->multi_kills[slot]++;
             }
-            Scoreboard::OnMultiKill(i, kills);
         }
     }
 
@@ -270,9 +325,12 @@ static void CreditRoundStats(int winner_side) {
 
     if (clutch_player >= 1 && clutch_enemies >= 1 && clutch_enemies <= 5) {
         slot = clutch_enemies - 1;
-        players[clutch_player].total.clutch_wins[slot]++;
+        MatchRecorder::SyncRecordState();
+        if (current_half_saved == 0) {
+            players[clutch_player].current.clutch_wins[slot]++;
+            RememberPlayer(clutch_player);
+        }
         SideBucket(&players[clutch_player], winner_side)->clutch_wins[slot]++;
-        Scoreboard::OnClutchWin(clutch_player, clutch_enemies);
     }
 }
 
@@ -320,6 +378,97 @@ int MatchRecorder::GetTeam1Side() { return team1_side; }
 
 int MatchRecorder::IsOverlaySwapped() { return overlay_swapped; }
 
+const PlayerRecord &MatchRecorder::GetPlayer(int index) { return players[index]; }
+
+void MatchRecorder::AddStats(StatBucket *into, const StatBucket &from) {
+    int i;
+
+    into->kills += from.kills;
+    into->headshots += from.headshots;
+    into->deaths += from.deaths;
+    for (i = 0; i < 4; i++) {
+        into->multi_kills[i] += from.multi_kills[i];
+    }
+    for (i = 0; i < 5; i++) {
+        into->clutch_wins[i] += from.clutch_wins[i];
+    }
+    for (i = 0; i < from.weapon_count; i++) {
+        AddWeaponStat(into, from.weapons[i].name, from.weapons[i].kills, from.weapons[i].headshots);
+    }
+}
+
+StatBucket MatchRecorder::GetSlice(int player, int match_total) {
+    if (match_total == 0) {
+        return players[player].current;
+    }
+
+    StatBucket slice = players[player].bank;
+    if (current_half_saved == 0) {
+        AddStats(&slice, players[player].current);
+    }
+    return slice;
+}
+
+int MatchRecorder::GetPairKills(int killer, int victim, int match_total) {
+    if (match_total == 0) {
+        return pair_kills[killer][victim];
+    }
+    if (current_half_saved != 0) {
+        return bank_pair_kills[killer][victim];
+    }
+    return bank_pair_kills[killer][victim] + pair_kills[killer][victim];
+}
+
+void MatchRecorder::SyncRecordState() {
+    int recording = IsRecordingNow();
+    int i;
+
+    if (recording != 0 && record_was_on == 0) {
+        if (current_half_saved != 0) {
+            for (i = 1; i <= kMaxPlayers; i++) {
+                ZeroMemory(&players[i].current, sizeof(players[i].current));
+            }
+            current_half_saved = 0;
+            ZeroMemory(pair_kills, sizeof(pair_kills));
+        }
+        for (i = 1; i <= kMaxPlayers; i++) {
+            RememberPlayer(i);
+        }
+    }
+
+    record_was_on = recording;
+}
+
+void MatchRecorder::RefreshPlayers() {
+    int i;
+
+    SyncRecordState();
+    if (IsRecordingNow() == 0) {
+        return;
+    }
+    for (i = 1; i <= kMaxPlayers; i++) {
+        RememberPlayer(i);
+    }
+}
+
+int MatchRecorder::SaveTotals() {
+    int i;
+    int victim;
+
+    if (current_half_saved != 0) {
+        return 0;
+    }
+
+    for (i = 1; i <= kMaxPlayers; i++) {
+        AddStats(&players[i].bank, players[i].current);
+        for (victim = 1; victim <= kMaxPlayers; victim++) {
+            bank_pair_kills[i][victim] += pair_kills[i][victim];
+        }
+    }
+    current_half_saved = 1;
+    return 1;
+}
+
 void MatchRecorder::Clear() {
     ConVars::SetValue("team_1_score", 0);
     ConVars::SetValue("team_2_score", 0);
@@ -327,6 +476,10 @@ void MatchRecorder::Clear() {
     ZeroMemory(rounds, sizeof(rounds));
     ZeroMemory(kills, sizeof(kills));
     ZeroMemory(prev_round_side, sizeof(prev_round_side));
+    ZeroMemory(pair_kills, sizeof(pair_kills));
+    ZeroMemory(bank_pair_kills, sizeof(bank_pair_kills));
+    current_half_saved = 0;
+    record_was_on = IsRecordingNow();
     round_count = 0;
     kill_count = 0;
     round_index = 0;
@@ -398,12 +551,32 @@ void MatchRecorder::OnTeamScore(int side, int score) {
     *live_score = score;
 }
 
+void MatchRecorder::OnScoreInfo(int player, int frags, int deaths, int team_id) {
+    PlayerRecord *record = &players[player];
+
+    SyncRecordState();
+    live_team_id[player] = team_id;
+
+    if (record->seen != 0 && IsRecordingNow() != 0 && current_half_saved == 0 && (frags != 0 || deaths != 0)) {
+        record->current.kills += frags - record->seen_frags;
+        record->current.deaths += deaths - record->seen_deaths;
+        RememberPlayer(player);
+    }
+
+    record->seen_frags = frags;
+    record->seen_deaths = deaths;
+    record->seen = 1;
+}
+
 void MatchRecorder::OnDeath(int killer, int victim, int headshot, char *weapon) {
     int victim_side;
     int killer_side;
     int enemy_kill;
     KillEvent *event;
     PlayerRecord *player;
+
+    SyncRecordState();
+    CreditCurrentDeath(killer, victim, headshot);
 
     if (round_live == 0) {
         StartRound();
@@ -426,10 +599,8 @@ void MatchRecorder::OnDeath(int killer, int victim, int headshot, char *weapon) 
         if (victim_side == kSideNone) {
             victim_side = GetPlayerSide(victim);
         }
-        player = &players[victim];
-        player->total.deaths++;
         if (victim_side == kSideT || victim_side == kSideCt) {
-            SideBucket(player, victim_side)->deaths++;
+            SideBucket(&players[victim], victim_side)->deaths++;
         }
     }
 
@@ -444,13 +615,7 @@ void MatchRecorder::OnDeath(int killer, int victim, int headshot, char *weapon) 
         }
         round_kills[killer]++;
         player = &players[killer];
-        player->total.kills++;
-        if (headshot != 0) {
-            player->total.headshots++;
-        }
-        AddWeaponKill(&player->total, weapon, headshot);
-        Scoreboard::OnWeaponKill(killer, weapon, headshot);
-        Scoreboard::OnPairKill(killer, victim);
+        CreditCurrentEnemyKill(killer, victim, headshot, weapon);
         SideBucket(player, killer_side)->kills++;
         if (headshot != 0) {
             SideBucket(player, killer_side)->headshots++;
