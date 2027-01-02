@@ -1,10 +1,8 @@
 #include "pch.h"
 #include "font.h"
 #include <array>
+#include <cmath>
 #include <vector>
-
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "../external/stb/stb_truetype.h"
 
 #pragma warning(disable : 4244)
 #pragma warning(disable : 4996)
@@ -85,61 +83,62 @@ namespace {
         return false;
     }
 
-    void BakeGlyphAtlas(HDC hdc, unsigned char *atlas, stbtt_bakedchar *baked_chars) {
-        const MAT2 transform = IdentityTransform();
-        int atlas_x = 1;
-        int atlas_y = 1;
-        int row_height = 0;
-
-        for (int i = 0; i < kCharCount; i++) {
-            const UINT ch = static_cast<UINT>(i + kFirstChar);
-            GLYPHMETRICS metrics = {};
-            UINT format = GGO_GRAY8_BITMAP;
-            DWORD glyph_size = 0;
-            const bool has_outline = LoadGlyphBitmap(hdc, ch, transform, &format, &metrics, &glyph_size);
-
-            int glyph_w = static_cast<int>(metrics.gmBlackBoxX);
-            int glyph_h = static_cast<int>(metrics.gmBlackBoxY);
-            const int packed_w = glyph_w;
-            const int packed_h = glyph_h;
-            if (has_outline && (glyph_w > 0) && (glyph_h > 0) && (glyph_size > 0)) {
-                if (atlas_x + glyph_w + 1 >= kAtlasSize) {
-                    atlas_x = 1;
-                    atlas_y += row_height + 1;
-                    row_height = 0;
-                }
-                if (atlas_y + glyph_h + 1 >= kAtlasSize) {
-                    break;
-                }
-
-                std::vector<unsigned char> glyph_buf(glyph_size);
-                if (GetGlyphOutlineA(hdc, ch, format, &metrics, glyph_size, glyph_buf.data(), &transform) !=
-                    GDI_ERROR) {
-                    glyph_w = std::min(packed_w, static_cast<int>(metrics.gmBlackBoxX));
-                    glyph_h = std::min(packed_h, static_cast<int>(metrics.gmBlackBoxY));
-                    if (format == GGO_GRAY8_BITMAP) {
-                        CopyGray8Glyph(glyph_buf.data(), glyph_w, glyph_h, atlas, atlas_x, atlas_y);
-                    } else {
-                        CopyMonoGlyph(glyph_buf.data(), glyph_w, glyph_h, atlas, atlas_x, atlas_y);
-                    }
-
-                    baked_chars[i].x0 = static_cast<unsigned short>(atlas_x);
-                    baked_chars[i].y0 = static_cast<unsigned short>(atlas_y);
-                    baked_chars[i].x1 = static_cast<unsigned short>(atlas_x + glyph_w);
-                    baked_chars[i].y1 = static_cast<unsigned short>(atlas_y + glyph_h);
-
-                    atlas_x += glyph_w + 1;
-                    row_height = std::max(row_height, glyph_h);
-                }
-            }
-
-            baked_chars[i].xoff = static_cast<float>(metrics.gmptGlyphOrigin.x);
-            baked_chars[i].yoff = static_cast<float>(-metrics.gmptGlyphOrigin.y);
-            baked_chars[i].xadvance = static_cast<float>(metrics.gmCellIncX);
-        }
-    }
 
 } // namespace
+
+void Font::BakeGlyphAtlas(HDC hdc, unsigned char *atlas, Glyph *glyphs) {
+    const MAT2 transform = IdentityTransform();
+    int atlas_x = 1;
+    int atlas_y = 1;
+    int row_height = 0;
+
+    for (int i = 0; i < kCharCount; i++) {
+        const UINT ch = static_cast<UINT>(i + kFirstChar);
+        GLYPHMETRICS metrics = {};
+        UINT format = GGO_GRAY8_BITMAP;
+        DWORD glyph_size = 0;
+        const bool has_outline = LoadGlyphBitmap(hdc, ch, transform, &format, &metrics, &glyph_size);
+
+        int glyph_w = static_cast<int>(metrics.gmBlackBoxX);
+        int glyph_h = static_cast<int>(metrics.gmBlackBoxY);
+        const int packed_w = glyph_w;
+        const int packed_h = glyph_h;
+        if (has_outline && (glyph_w > 0) && (glyph_h > 0) && (glyph_size > 0)) {
+            if (atlas_x + glyph_w + 1 >= kAtlasSize) {
+                atlas_x = 1;
+                atlas_y += row_height + 1;
+                row_height = 0;
+            }
+            if (atlas_y + glyph_h + 1 >= kAtlasSize) {
+                break;
+            }
+
+            std::vector<unsigned char> glyph_buf(glyph_size);
+            if (GetGlyphOutlineA(hdc, ch, format, &metrics, glyph_size, glyph_buf.data(), &transform) !=
+                GDI_ERROR) {
+                glyph_w = std::min(packed_w, static_cast<int>(metrics.gmBlackBoxX));
+                glyph_h = std::min(packed_h, static_cast<int>(metrics.gmBlackBoxY));
+                if (format == GGO_GRAY8_BITMAP) {
+                    CopyGray8Glyph(glyph_buf.data(), glyph_w, glyph_h, atlas, atlas_x, atlas_y);
+                } else {
+                    CopyMonoGlyph(glyph_buf.data(), glyph_w, glyph_h, atlas, atlas_x, atlas_y);
+                }
+
+                glyphs[i].x0 = static_cast<unsigned short>(atlas_x);
+                glyphs[i].y0 = static_cast<unsigned short>(atlas_y);
+                glyphs[i].x1 = static_cast<unsigned short>(atlas_x + glyph_w);
+                glyphs[i].y1 = static_cast<unsigned short>(atlas_y + glyph_h);
+
+                atlas_x += glyph_w + 1;
+                row_height = std::max(row_height, glyph_h);
+            }
+        }
+
+        glyphs[i].xoff = static_cast<float>(metrics.gmptGlyphOrigin.x);
+        glyphs[i].yoff = static_cast<float>(-metrics.gmptGlyphOrigin.y);
+        glyphs[i].xadvance = static_cast<float>(metrics.gmCellIncX);
+    }
+}
 
 void Font::InitText() {
     HDC hdc = CreateCompatibleDC(nullptr);
@@ -258,16 +257,27 @@ void Font::Render(float x, float y, int r, int g, int b, int a, const char *stri
     for (int i = 0; string[i] != 0; i++) {
         auto c = (unsigned char) string[i];
         if (c >= 32 && c < 128) {
-            stbtt_aligned_quad q;
-            stbtt_GetBakedQuad(cdata_, 512, 512, c - 32, &x, &y, &q, 1);
-            glTexCoord2f(q.s0, q.t0);
-            glVertex2f(q.x0, q.y0);
-            glTexCoord2f(q.s1, q.t0);
-            glVertex2f(q.x1, q.y0);
-            glTexCoord2f(q.s1, q.t1);
-            glVertex2f(q.x1, q.y1);
-            glTexCoord2f(q.s0, q.t1);
-            glVertex2f(q.x0, q.y1);
+            const Glyph &glyph = cdata_[c - kFirstChar];
+            const int round_x = static_cast<int>(std::floor((x + glyph.xoff) + 0.5F));
+            const int round_y = static_cast<int>(std::floor((y + glyph.yoff) + 0.5F));
+            const float s0 = static_cast<float>(glyph.x0) / static_cast<float>(kAtlasSize);
+            const float t0 = static_cast<float>(glyph.y0) / static_cast<float>(kAtlasSize);
+            const float s1 = static_cast<float>(glyph.x1) / static_cast<float>(kAtlasSize);
+            const float t1 = static_cast<float>(glyph.y1) / static_cast<float>(kAtlasSize);
+            const float x0 = static_cast<float>(round_x);
+            const float y0 = static_cast<float>(round_y);
+            const float x1 = static_cast<float>(round_x + glyph.x1 - glyph.x0);
+            const float y1 = static_cast<float>(round_y + glyph.y1 - glyph.y0);
+
+            glTexCoord2f(s0, t0);
+            glVertex2f(x0, y0);
+            glTexCoord2f(s1, t0);
+            glVertex2f(x1, y0);
+            glTexCoord2f(s1, t1);
+            glVertex2f(x1, y1);
+            glTexCoord2f(s0, t1);
+            glVertex2f(x0, y1);
+            x += glyph.xadvance;
         }
     }
     glEnd();

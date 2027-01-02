@@ -2,7 +2,6 @@
 #define CFONT_H
 
 #include <windows.h>
-#include "../external/stb/stb_truetype.h"
 
 // Alignment and Style Flags
 #define FL_NONE 0
@@ -25,13 +24,19 @@ public:
     void Print(int x, int y, int r, int g, int b, int a, BYTE flags, int maxlen, char *string, ...);
 
 private:
+    struct Glyph {
+        unsigned short x0, y0, x1, y1;
+        float xoff, yoff, xadvance;
+    };
+
+    static void BakeGlyphAtlas(HDC hdc, unsigned char *atlas, Glyph *glyphs);
     void Render(float x, float y, int r, int g, int b, int a, const char *string);
 
     char name_[64]; // NOLINT(modernize-avoid-c-arrays)
     int size_;
     int weight_;
     unsigned int texture_id_;
-    stbtt_bakedchar cdata_[96]; // ASCII 32..126 // NOLINT(modernize-avoid-c-arrays)
+    Glyph cdata_[96]; // ASCII 32..127 // NOLINT(modernize-avoid-c-arrays)
     float cheight_;
     float cwidth_[256]; // NOLINT(modernize-avoid-c-arrays)
 };
