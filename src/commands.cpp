@@ -325,6 +325,7 @@ void RegisterCommands() {
     cvars->AddConVar("draw_total_weapons", "0", "Draw the match-total weapon scoreboard (1=on, 0=off)");
     cvars->AddConVar("draw_half_dominance", "0", "Draw the current-half dominance scoreboard (1=on, 0=off)");
     cvars->AddConVar("draw_total_dominance", "0", "Draw the match-total dominance scoreboard (1=on, 0=off)");
+    cvars->AddConVar("draw_wallhack", "0", "Show living players through walls, HLTV and demos only (1=on, 0=off)");
     cvars->AddConVar("widescreen_overview", "0",
                      "Align the native map overview with players on widescreen (1=on, 0=off)");
     cvars->AddConVar("record", "0", "Record match stats and follow round wins (1=on, 0=off)");

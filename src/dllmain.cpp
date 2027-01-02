@@ -83,7 +83,7 @@ void InitializeHack() {
     engine_funcs = ModulePtr<cl_enginefuncs_s>(hw_module, engine_offset);
     client_funcs = ModulePtr<cl_clientfuncs_s>(hw_module, client_offset);
     studio_api = ModulePtr<engine_studio_api_s>(hw_module, studio_offset);
-    studio_interface = ModulePtr<r_studio_interface_s>(hw_module, interface_offset);
+    studio_interface = *ModulePtr<r_studio_interface_s *>(hw_module, interface_offset); // engine keeps a pointer
 
 
     // copies for later calling the original functions from our hooked ones
