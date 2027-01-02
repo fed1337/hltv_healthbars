@@ -1,3 +1,9 @@
+## v1.11.0 (2027-01-02)
+
+### Feat
+
+- draw weapon icons in health bars and scoreboard
+
 ## v1.10.0 (2027-01-02)
 
 ### Feat
