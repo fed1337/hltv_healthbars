@@ -20,20 +20,20 @@ jobs:
           clang-format --dry-run --Werror $files
 
   lint:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
           submodules: recursive
 
-      - name: Install clang tools
-        run: sudo apt-get update && sudo apt-get install -y clang-tidy-20 cmake ninja-build
+      - name: Setup MSVC (x86)
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x86
 
       - name: Configure
-        run: cmake -B build -G Ninja -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+        run: cmake -B build -G Ninja
 
       - name: Run clang-tidy
-        run: |
-          files=$(git ls-files 'src/*.cpp' 'src/**/*.cpp')
-          clang-tidy -p build -extra-arg="--std=c++14" $files
+        run: cmake --build build --target tidy
